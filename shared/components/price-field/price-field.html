@@ -1,0 +1,40 @@
+<sp-field
+  [label]="label()"
+  [controlId]="id"
+  [hint]="hint()"
+  [error]="error()"
+  [disabled]="disabled()"
+>
+  <button
+    type="button"
+    class="step"
+    [attr.aria-label]="decreaseLabel()"
+    [disabled]="disabled() || atMin()"
+    (click)="nudge(-1)"
+  >
+    <i class="pi pi-minus" aria-hidden="true"></i>
+  </button>
+  <input
+    #field
+    class="sp-control amount"
+    inputmode="decimal"
+    dir="ltr"
+    [id]="id"
+    [value]="text()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() || hint() ? id + '-message' : null"
+    (input)="onInput(field)"
+    (blur)="onTouched()"
+  />
+  <span class="currency">{{ currency() }}</span>
+  <button
+    type="button"
+    class="step"
+    [attr.aria-label]="increaseLabel()"
+    [disabled]="disabled() || atMax()"
+    (click)="nudge(1)"
+  >
+    <i class="pi pi-plus" aria-hidden="true"></i>
+  </button>
+</sp-field>

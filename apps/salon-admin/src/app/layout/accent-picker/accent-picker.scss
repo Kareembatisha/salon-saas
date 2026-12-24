@@ -1,0 +1,45 @@
+@use 'variables' as v;
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: v.$space-2 v.$space-1;
+  margin: 0;
+  padding: v.$space-1 v.$space-2 v.$space-3;
+  border: 0;
+  border-block-end: 1px solid v.$border;
+}
+
+legend {
+  padding: 0 v.$space-1 v.$space-2;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+label {
+  display: grid;
+  justify-items: center;
+  gap: v.$space-1;
+  font-size: v.$text-xs;
+  cursor: pointer;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: v.$control-height-sm;
+  height: v.$control-height-sm;
+  border: 2px solid v.$surface;
+  border-radius: v.$radius-full;
+  background: v.$primary;
+  color: v.$on-primary;
+}
+
+input:checked + .swatch {
+  box-shadow: 0 0 0 2px v.$text;
+}
+
+input:focus-visible + .swatch {
+  outline: 2px solid v.$focus-ring;
+  outline-offset: v.$space-1;
+}

@@ -1,0 +1,148 @@
+@use 'sass:list';
+@use 'variables' as v;
+
+.page {
+  display: grid;
+  // A wide table scrolls inside its card instead of stretching the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: v.$space-4;
+  padding: v.$space-2 v.$space-4 v.$space-5; // same frame as every other page
+}
+
+.page > header,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.page > header {
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 0;
+  font-size: v.$text-xl;
+}
+
+h2 {
+  margin: 0 0 v.$space-4;
+  font-size: v.$text-lg;
+}
+
+section {
+  padding: v.$space-4;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
+  gap: v.$space-4;
+}
+
+.value {
+  color: v.$text-muted;
+  overflow-wrap: anywhere;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: v.$space-3;
+
+  figure {
+    margin: 0;
+    font-size: v.$text-xs;
+  }
+
+  span {
+    display: block;
+    height: v.$space-12;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+  }
+}
+
+.type {
+  margin: 0 0 v.$space-2;
+}
+
+$sizes: (xs: v.$text-xs, sm: v.$text-sm, base: v.$text-base, lg: v.$text-lg, xl: v.$text-xl);
+@each $name, $size in $sizes {
+  .type--#{$name} {
+    font-size: $size;
+  }
+}
+
+.space {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+
+  code {
+    width: v.$space-10;
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+
+  &__bar {
+    height: v.$space-2;
+    background: v.$primary;
+  }
+}
+
+$steps: (1, 2, 3, 4, 5, 6, 8, 10, 12);
+@each $step in $steps {
+  .space__bar--#{$step} {
+    width: $step * 4px;
+  }
+}
+
+.row--spaced {
+  margin-block-start: v.$space-3;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-5;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  cursor: pointer;
+}
+
+.search {
+  display: block;
+  max-width: 320px;
+  margin-block-end: v.$space-3;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: end;
+}
+
+.loading {
+  display: grid;
+  gap: v.$space-3;
+  align-content: start;
+}
+
+.panel {
+  display: grid;
+  gap: v.$space-4;
+}
+
+p-table {
+  display: block;
+  overflow-x: auto;
+}

@@ -1,0 +1,9 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+i {
+  color: v.$text-muted;
+}

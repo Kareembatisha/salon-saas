@@ -1,0 +1,22 @@
+<sp-field [label]="label()" [controlId]="id" [hint]="hint()" [error]="error()" [disabled]="disabled()">
+  @if (icon()) {
+    <i [class]="icon()" aria-hidden="true"></i>
+  }
+  <input
+    #box
+    class="sp-control"
+    autocomplete="off"
+    [id]="id"
+    [value]="value()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() || hint() ? id + '-message' : null"
+    (input)="commit(box.value)"
+    (blur)="onTouched()"
+  />
+  @if (value() && !disabled()) {
+    <button type="button" class="sp-clear" [attr.aria-label]="'COMMON.CLEAR' | translate" (click)="clear()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  }
+</sp-field>

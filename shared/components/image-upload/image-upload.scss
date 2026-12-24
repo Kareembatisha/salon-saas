@@ -1,0 +1,56 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  justify-items: start;
+  gap: v.$space-2;
+}
+
+.drop {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: v.$space-1;
+  width: 100%;
+  min-height: 128px;
+  border: 1px dashed v.$border-control;
+  border-radius: v.$radius-lg;
+  cursor: pointer;
+  text-align: center;
+
+  &:focus-within {
+    outline: 2px solid v.$focus-ring;
+  }
+
+  &--filled {
+    border-style: solid;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 160px;
+  }
+
+  small {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}
+
+.remove {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: v.$danger-text;
+  font: inherit;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: v.$danger-text;
+  font-size: v.$text-xs;
+}

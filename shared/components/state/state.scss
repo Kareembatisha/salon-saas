@@ -1,0 +1,31 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  justify-items: center;
+  gap: v.$space-2;
+  padding: v.$space-8 v.$space-4;
+  text-align: center;
+}
+
+i {
+  font-size: v.$text-xl;
+  color: v.$text-muted;
+}
+
+p {
+  margin: 0;
+}
+
+.title {
+  font-weight: v.$fw-medium;
+}
+
+.text {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+:host(.is-error) i {
+  color: v.$danger-text;
+}

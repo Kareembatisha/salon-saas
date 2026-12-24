@@ -1,0 +1,31 @@
+<sp-field
+  [label]="label()"
+  [controlId]="id"
+  [hint]="hint()"
+  [error]="error()"
+  [disabled]="disabled()"
+>
+  <!-- One left-to-right group, so +20 is always read before the number. -->
+  <span class="number" dir="ltr">
+    <span class="prefix">+20</span>
+    <input
+      #field
+      class="sp-control"
+      type="tel"
+      inputmode="numeric"
+      autocomplete="tel-national"
+      [id]="id"
+      [value]="local()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="error() || hint() ? id + '-message' : null"
+      (input)="onInput(field)"
+      (blur)="onTouched()"
+    />
+  </span>
+  <span class="valid" aria-live="polite">
+    @if (complete()) {
+      <i class="pi pi-check" aria-hidden="true"></i> {{ validText() }}
+    }
+  </span>
+</sp-field>

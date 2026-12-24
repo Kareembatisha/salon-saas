@@ -1,0 +1,66 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'accents' as a;
+
+// "Ink" theme: cool neutrals, so any salon logo sits comfortably beside it.
+@mixin light {
+  color-scheme: light;
+  --sp-bg: #f5f6f8;
+  --sp-surface: #ffffff;
+  --sp-fill: #eef0f4;
+  --sp-border: #dfe2e8;
+  --sp-border-control: #7f8699;
+  --sp-text: #161a23;
+  --sp-text-muted: #585f6f;
+  --sp-success-text: #155b33;
+  --sp-success-bg: #dff3e6;
+  --sp-warning-text: #7a4a00;
+  --sp-warning-bg: #fdebc8;
+  --sp-danger-text: #9b1c1c;
+  --sp-danger-bg: #fbe0e0;
+  --sp-scrim: rgb(16 18 24 / 45%);
+}
+
+@mixin dark {
+  color-scheme: dark;
+  --sp-bg: #101218;
+  --sp-surface: #181b23;
+  --sp-fill: #222734;
+  --sp-border: #2b303c;
+  --sp-border-control: #6b7388;
+  --sp-text: #e9ebf2;
+  --sp-text-muted: #a2a9ba;
+  --sp-success-text: #8fe0b0;
+  --sp-success-bg: #143524;
+  --sp-warning-text: #f5cd73;
+  --sp-warning-bg: #3d2e0c;
+  --sp-danger-text: #ffaaaa;
+  --sp-danger-bg: #431a1d;
+  --sp-scrim: rgb(0 0 0 / 60%);
+}
+
+:root {
+  // Logos sit on white in both themes, so the fallback letter keeps the light shade.
+  --sp-logo-bg: #ffffff;
+  --sp-logo-text: #{list.nth(list.nth(map.get(a.$accents, ink), 1), 4)};
+  @include light;
+  @include a.vars(list.nth(map.get(a.$accents, ink), 1));
+}
+
+:root[data-theme='dark'] {
+  @include dark;
+  @include a.vars(list.nth(map.get(a.$accents, ink), 2));
+}
+
+// On <html> this recolours the app; on any other element (a swatch) just that element.
+@each $id, $pair in a.$accents {
+  [data-accent='#{$id}'] {
+    --sp-logo-text: #{list.nth(list.nth($pair, 1), 4)};
+    @include a.vars(list.nth($pair, 1));
+  }
+
+  :root[data-theme='dark'][data-accent='#{$id}'],
+  [data-theme='dark'] [data-accent='#{$id}'] {
+    @include a.vars(list.nth($pair, 2));
+  }
+}

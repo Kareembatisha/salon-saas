@@ -1,0 +1,17 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+textarea {
+  padding-block: v.$space-3;
+  resize: vertical;
+}
+
+.count {
+  margin: v.$space-1 0 0;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+  text-align: end;
+}

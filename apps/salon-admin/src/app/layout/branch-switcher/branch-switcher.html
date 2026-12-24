@@ -1,0 +1,62 @@
+<button type="button" class="trigger" aria-haspopup="dialog" (click)="menu.toggle($event)">
+  <span class="trigger__icon" aria-hidden="true">
+    <i class="pi pi-map-marker"></i>
+  </span>
+  <span class="text">
+    <span class="sp-sr-only">{{ 'BRANCH.LABEL' | translate }}</span>
+    <span class="text__name">
+      {{ selected()?.name?.[languages.language()] ?? ('BRANCH.ALL' | translate) }}
+    </span>
+    @if (selected(); as branch) {
+      <span class="status" [class.status--closed]="!branch.closesAt">
+        {{
+          branch.closesAt
+            ? ('BRANCH.OPEN_UNTIL' | translate: { time: branch.closesAt[languages.language()] })
+            : ('BRANCH.CLOSED' | translate)
+        }}
+        <span class="trigger__area">· {{ branch.area[languages.language()] }}</span>
+      </span>
+    } @else {
+      <span class="text__sub">{{ 'BRANCH.COUNT' | translate: { count: branches().length } }}</span>
+    }
+  </span>
+  <i class="pi pi-angle-down" aria-hidden="true"></i>
+</button>
+
+<p-popover #menu>
+  <div class="menu">
+    <button type="button" class="option" [attr.aria-current]="!selected()" (click)="select(null); menu.hide()">
+      <span class="option__name">{{ 'BRANCH.ALL' | translate }}</span>
+      @if (!selected()) {
+        <i class="pi pi-check" aria-hidden="true"></i>
+      }
+    </button>
+    @for (branch of branches(); track branch.id) {
+      <button
+        type="button"
+        class="option"
+        [attr.aria-current]="branch === selected()"
+        (click)="select(branch.id); menu.hide()"
+      >
+        <span class="option__name">
+          {{ branch.name[languages.language()] }}
+          <span class="status" [class.status--closed]="!branch.closesAt">
+            {{ (branch.closesAt ? 'BRANCH.OPEN' : 'BRANCH.CLOSED') | translate }} ·
+            {{ branch.hours[languages.language()] }}
+          </span>
+          <span class="option__meta">
+            {{ branch.area[languages.language()] }} ·
+            {{ 'BRANCH.CHAIRS_BUSY' | translate: { busy: branch.today.busyChairs, total: branch.today.chairs } }}
+            · {{ 'BRANCH.BOOKINGS' | translate: { count: branch.today.bookings } }}
+          </span>
+        </span>
+        @if (branch === selected()) {
+          <i class="pi pi-check" aria-hidden="true"></i>
+        }
+      </button>
+    }
+    <a class="manage" routerLink="/branches" (click)="menu.hide()">
+      <i class="pi pi-cog" aria-hidden="true"></i>{{ 'BRANCH.MANAGE' | translate }}
+    </a>
+  </div>
+</p-popover>

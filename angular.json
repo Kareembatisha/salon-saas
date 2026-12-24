@@ -1,0 +1,287 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "salon-admin": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "changeDetection": "OnPush"
+        }
+      },
+      "root": "apps/salon-admin",
+      "sourceRoot": "apps/salon-admin/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/salon-admin/src/main.ts",
+            "polyfills": [],
+            "tsConfig": "apps/salon-admin/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/salon-admin/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "shared/i18n",
+                "output": "i18n/shared",
+                "ignore": [
+                  "**/.gitkeep"
+                ]
+              }
+            ],
+            "styles": [
+              "apps/salon-admin/src/styles.scss",
+              "node_modules/primeicons/primeicons.css"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "shared/styles"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "salon-admin:build:production"
+            },
+            "development": {
+              "buildTarget": "salon-admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": [
+              "**/*.spec.ts",
+              "../../../shared/**/*.spec.ts"
+            ]
+          }
+        }
+      }
+    },
+    "platform-admin": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "changeDetection": "OnPush"
+        }
+      },
+      "root": "apps/platform-admin",
+      "sourceRoot": "apps/platform-admin/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/platform-admin/src/main.ts",
+            "polyfills": [],
+            "tsConfig": "apps/platform-admin/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/platform-admin/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "shared/i18n",
+                "output": "i18n/shared",
+                "ignore": [
+                  "**/.gitkeep"
+                ]
+              }
+            ],
+            "styles": [
+              "apps/platform-admin/src/styles.scss",
+              "node_modules/primeicons/primeicons.css"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "shared/styles"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "platform-admin:build:production"
+            },
+            "development": {
+              "buildTarget": "platform-admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": [
+              "**/*.spec.ts",
+              "../../../shared/**/*.spec.ts"
+            ]
+          }
+        }
+      }
+    },
+    "landing": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "changeDetection": "OnPush"
+        }
+      },
+      "root": "apps/landing",
+      "sourceRoot": "apps/landing/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/landing/src/main.ts",
+            "polyfills": [],
+            "tsConfig": "apps/landing/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/landing/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "shared/i18n",
+                "output": "i18n/shared",
+                "ignore": [
+                  "**/.gitkeep"
+                ]
+              }
+            ],
+            "styles": [
+              "apps/landing/src/styles.scss"
+            ],
+            "server": "apps/landing/src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": []
+            },
+            "ssr": {
+              "entry": "apps/landing/src/server.ts"
+            },
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "shared/styles"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "landing:build:production"
+            },
+            "development": {
+              "buildTarget": "landing:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": [
+              "**/*.spec.ts",
+              "../../../shared/**/*.spec.ts"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

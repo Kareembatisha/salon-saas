@@ -1,0 +1,27 @@
+@use 'variables' as v;
+
+:host {
+  display: inline-block;
+  padding: 0 v.$space-3;
+  border-radius: v.$radius-full;
+  background: v.$fill;
+  color: v.$text;
+  font-size: v.$text-xs;
+  font-weight: v.$fw-medium;
+  white-space: nowrap;
+}
+
+:host([data-tone='success']) {
+  background: v.$success-bg;
+  color: v.$success-text;
+}
+
+:host([data-tone='warning']) {
+  background: v.$warning-bg;
+  color: v.$warning-text;
+}
+
+:host([data-tone='danger']) {
+  background: v.$danger-bg;
+  color: v.$danger-text;
+}

@@ -1,0 +1,23 @@
+<sp-page-header
+  [heading]="heading()"
+  [crumbs]="crumbs()"
+  [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+/>
+
+@if (entry()?.item?.tabs; as tabs) {
+  <nav class="tabs">
+    @for (tab of tabs; track tab.path) {
+      <a
+        class="tabs__link"
+        routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
+        [routerLink]="['/', tab.path]"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        {{ tab.labelKey | translate }}
+      </a>
+    }
+  </nav>
+}
+
+<p class="empty">{{ 'LAYOUT.SOON' | translate }}</p>

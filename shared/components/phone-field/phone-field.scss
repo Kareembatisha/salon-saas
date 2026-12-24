@@ -1,0 +1,26 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+.number {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: v.$space-2;
+  min-width: 0;
+  height: 100%;
+}
+
+.prefix {
+  padding-inline-end: v.$space-2;
+  border-inline-end: 1px solid v.$border;
+  color: v.$text-muted;
+}
+
+.valid {
+  color: v.$success-text;
+  font-size: v.$text-xs;
+  white-space: nowrap;
+}

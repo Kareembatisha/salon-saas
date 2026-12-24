@@ -1,0 +1,85 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+  min-width: 0;
+  padding-block-start: v.$space-2;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  height: v.$control-height;
+  padding-inline: v.$space-3;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+}
+
+.label {
+  position: absolute;
+  inset-block-start: calc(-1 * v.$space-3 + 2px);
+  inset-inline-start: v.$space-3;
+  max-width: calc(100% - v.$space-6);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline: v.$space-2;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-full;
+  background: v.$field-bg;
+  color: v.$text;
+  font-size: v.$text-xs;
+  line-height: 1.5;
+  transition:
+    background-color v.$dur-fast v.$ease-out,
+    color v.$dur-fast v.$ease-out;
+}
+
+.box:focus-within {
+  border-color: v.$primary;
+  box-shadow: 0 0 0 1px v.$primary;
+
+  .label {
+    border-color: v.$primary;
+    background: v.$primary;
+    color: v.$on-primary;
+  }
+}
+
+:host(.is-invalid) {
+  .box,
+  .label {
+    border-color: v.$danger-text;
+  }
+
+  .box:focus-within {
+    box-shadow: 0 0 0 1px v.$danger-text;
+
+    .label {
+      background: v.$danger-bg;
+      color: v.$danger-text;
+    }
+  }
+
+  .message {
+    color: v.$danger-text;
+  }
+}
+
+:host(.is-disabled) .box {
+  border-style: dashed;
+  background: v.$fill;
+}
+
+:host(.is-multiline) .box {
+  align-items: stretch;
+  height: auto;
+}
+
+.message {
+  margin: v.$space-1 0 0;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+}

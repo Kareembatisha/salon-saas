@@ -1,0 +1,112 @@
+<!-- Desktop folds the sidebar with the handle on its edge. -->
+@if (layout.isMobile()) {
+  <button
+    #menuButton
+    type="button"
+    class="button"
+    [attr.aria-label]="'LAYOUT.TOGGLE_SIDEBAR' | translate"
+    [attr.aria-expanded]="layout.drawerOpen()"
+    (click)="layout.toggle()"
+  >
+    <i class="pi pi-bars" aria-hidden="true"></i>
+  </button>
+}
+
+
+<app-branch-switcher />
+
+<div class="spacer"></div>
+
+<!-- On phones, language and theme move into the profile menu to leave room for the branch. -->
+@if (!layout.isMobile()) {
+<button
+  type="button"
+  class="button"
+  [attr.lang]="languages.language() === 'ar' ? 'en' : 'ar'"
+  (click)="toggleLanguage()"
+>
+  {{ languages.language() === 'ar' ? 'EN' : 'ع' }}
+  <span class="sp-sr-only">{{ 'LAYOUT.SWITCH_LANGUAGE' | translate }}</span>
+</button>
+}
+
+<!-- No notifications source yet: the panel only shows its empty state. -->
+<button
+  type="button"
+  class="button"
+  aria-haspopup="dialog"
+  [attr.aria-label]="'NOTIFICATIONS.TITLE' | translate"
+  (click)="notifications.toggle($event)"
+>
+  <i class="pi pi-bell" aria-hidden="true"></i>
+</button>
+<p-popover #notifications>
+  <div class="notifications">
+    <h2>{{ 'NOTIFICATIONS.TITLE' | translate }}</h2>
+    <i class="pi pi-bell" aria-hidden="true"></i>
+    <p>{{ 'NOTIFICATIONS.EMPTY' | translate }}</p>
+  </div>
+</p-popover>
+
+@if (!layout.isMobile()) {
+<button
+  type="button"
+  class="button"
+  [attr.aria-label]="(themes.theme() === 'dark' ? 'LAYOUT.LIGHT_MODE' : 'LAYOUT.DARK_MODE') | translate"
+  (click)="themes.toggle()"
+>
+  <i [class]="themes.theme() === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+</button>
+}
+
+@if (session(); as session) {
+  <button type="button" class="button profile" aria-haspopup="dialog" (click)="menu.toggle($event)">
+    <span class="profile__avatar" aria-hidden="true">
+      {{ initials() }}
+    </span>
+    <span class="profile__who">
+      <span class="profile__name">{{ session.user.name[languages.language()] }}</span>
+      <span class="profile__role">
+        {{ session.user.role[languages.language()] }} · {{ session.salon.name[languages.language()] }}
+      </span>
+    </span>
+    <i class="pi pi-angle-down" aria-hidden="true"></i>
+  </button>
+
+  <p-popover #menu>
+    <div class="menu">
+      <div class="card">
+        <span class="profile__avatar profile__avatar--lg" aria-hidden="true">{{ initials() }}</span>
+        <span class="card__who">
+          <span class="card__name">{{ session.user.name[languages.language()] }}</span>
+          <span class="card__muted" dir="ltr">{{ session.user.email }}</span>
+          <span class="card__muted" dir="ltr">{{ session.user.phone }}</span>
+        </span>
+      </div>
+      <dl class="facts">
+        <dt>{{ 'PROFILE.ROLE' | translate }}</dt>
+        <dd>{{ session.user.role[languages.language()] }}</dd>
+        <dt>{{ 'PROFILE.SALON' | translate }}</dt>
+        <dd>{{ session.salon.name[languages.language()] }}</dd>
+        <dt>{{ 'PROFILE.PLAN' | translate }}</dt>
+        <dd class="facts__plan">{{ session.salon.plan[languages.language()] }}</dd>
+      </dl>
+      <app-accent-picker />
+      @if (layout.isMobile()) {
+        <button type="button" class="menu__item" (click)="toggleLanguage()">
+          <i class="pi pi-globe" aria-hidden="true"></i>{{ 'LAYOUT.SWITCH_LANGUAGE' | translate }}
+        </button>
+        <button type="button" class="menu__item" (click)="themes.toggle()">
+          <i [class]="themes.theme() === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+          {{ (themes.theme() === 'dark' ? 'LAYOUT.LIGHT_MODE' : 'LAYOUT.DARK_MODE') | translate }}
+        </button>
+      }
+      <a class="menu__item" routerLink="/profile" (click)="menu.hide()">
+        <i class="pi pi-user" aria-hidden="true"></i>{{ 'LAYOUT.PROFILE' | translate }}
+      </a>
+      <button type="button" class="menu__item menu__item--danger" (click)="logout()">
+        <i class="pi pi-sign-out" aria-hidden="true"></i>{{ 'LAYOUT.LOGOUT' | translate }}
+      </button>
+    </div>
+  </p-popover>
+}

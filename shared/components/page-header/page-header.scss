@@ -1,0 +1,46 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 v.$space-1;
+  padding: 0;
+  list-style: none;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+
+  &__item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__separator {
+    margin-inline: v.$space-2;
+    font-size: v.$text-xs;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+:host-context([dir='rtl']) .trail__separator {
+  transform: scaleX(-1);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+h1 {
+  margin: 0;
+  font-size: v.$text-xl;
+}

@@ -1,0 +1,152 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  max-width: 100%;
+  height: v.$space-12;
+  padding-inline: v.$space-1 v.$space-3;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-full;
+  background: transparent;
+  color: v.$text;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$fill;
+  }
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: v.$space-10;
+    height: v.$space-10;
+    border-radius: v.$radius-full;
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+  }
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  line-height: 1.3;
+
+  &__name {
+    overflow: hidden;
+    font-weight: v.$fw-medium;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__sub {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}
+
+// Open or closed is said in words; the dot only repeats it.
+.status {
+  display: flex;
+  align-items: center;
+  gap: v.$space-1;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: v.$space-2;
+    height: v.$space-2;
+    border-radius: v.$radius-full;
+    background: v.$success-text;
+  }
+
+  &--closed::before {
+    background: v.$danger-text;
+  }
+}
+
+.menu {
+  display: grid;
+  gap: v.$space-1;
+  width: 380px;
+  max-width: calc(100vw - #{v.$space-12});
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-4;
+  min-height: v.$control-height;
+  padding: v.$space-3 v.$space-4;
+  border: 0;
+  border-radius: v.$radius-md;
+  background: transparent;
+  color: v.$text;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$fill;
+  }
+
+  &[aria-current='true'] {
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+  }
+
+  &__name {
+    display: grid;
+    font-weight: v.$fw-medium;
+  }
+}
+
+.option__meta {
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+  font-weight: v.$fw-regular;
+}
+
+.manage {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  margin-block-start: v.$space-1;
+  padding: v.$space-3;
+  border-block-start: 1px solid v.$border;
+  color: v.$primary;
+  text-decoration: none;
+}
+
+@media (max-width: v.$bp-md) {
+  .trigger__area {
+    display: none;
+  }
+
+  .trigger {
+    gap: v.$space-2;
+    padding-inline-end: v.$space-2;
+
+    &__icon {
+      display: none;
+    }
+  }
+
+  .trigger {
+    padding-inline-start: v.$space-3;
+  }
+}

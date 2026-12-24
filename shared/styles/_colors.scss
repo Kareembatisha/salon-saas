@@ -1,0 +1,31 @@
+// Semantic names only. Values live in _theme.scss, once per theme.
+$bg: var(--sp-bg);
+$surface: var(--sp-surface);
+$fill: var(--sp-fill);
+$border: var(--sp-border);
+$border-control: var(--sp-border-control);
+
+$text: var(--sp-text);
+$text-muted: var(--sp-text-muted);
+
+$primary: var(--sp-primary);
+$on-primary: var(--sp-on-primary);
+$primary-soft: var(--sp-primary-soft);
+$primary-soft-text: var(--sp-primary-soft-text);
+$focus-ring: var(--sp-focus-ring);
+
+$success-text: var(--sp-success-text);
+$success-bg: var(--sp-success-bg);
+$warning-text: var(--sp-warning-text);
+$warning-bg: var(--sp-warning-bg);
+$danger-text: var(--sp-danger-text);
+$danger-bg: var(--sp-danger-bg);
+
+// The colour behind a field, so its label can sit on the border.
+// A container with another background overrides --sp-field-bg.
+$field-bg: var(--sp-field-bg, var(--sp-surface));
+
+$scrim: var(--sp-scrim);
+// Salon logos are drawn for light backgrounds, so this one does not follow the theme.
+$logo-bg: var(--sp-logo-bg);
+$logo-text: var(--sp-logo-text);

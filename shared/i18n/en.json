@@ -1,0 +1,80 @@
+{
+  "COMMON": {
+    "VALID": "Valid",
+    "INCREASE": "Increase",
+    "DECREASE": "Decrease",
+    "CURRENCY": "EGP",
+    "CLEAR": "Clear",
+    "DELETE": "Delete",
+    "CANCEL": "Cancel",
+    "CONFIRM_DELETE_TITLE": "Confirm deletion",
+    "CONFIRM_DELETE_BODY": "This deletes {{name}}. It cannot be undone.",
+    "IMAGE_RULES": "PNG, JPG or WebP up to {{size}} MB",
+    "IMAGE_TOO_BIG": "The image is larger than {{size}} MB",
+    "REMOVE_IMAGE": "Remove image"
+  },
+  "PRIMENG": {
+    "firstDayOfWeek": 6,
+    "dayNames": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "dayNamesShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "dayNamesMin": [
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa"
+    ],
+    "monthNames": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthNamesShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "today": "Today",
+    "clear": "Clear",
+    "am": "am",
+    "pm": "pm",
+    "emptyMessage": "No options",
+    "emptyFilterMessage": "No results"
+  }
+}

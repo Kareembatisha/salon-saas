@@ -1,0 +1,23 @@
+// The colours a user can pick. Each pair passes AA on its surfaces; ids match ACCENTS in accent.service.ts.
+// id: (light), (dark) as primary, on-primary, soft, soft-text.
+$accents: (
+  ink: ((#3345b8, #ffffff, #e9ecfb, #26348f), (#9aa8ff, #10163d, #232a4d, #c5cdff)),
+  blue: ((#0b62a8, #ffffff, #e0eefa, #084a80), (#7cc0f5, #062a47, #15344d, #b9ddfa)),
+  navy: ((#1f3a6b, #ffffff, #e3e9f5, #172c52), (#a9c1ee, #0d1c38, #222f4a, #d3e0f8)),
+  teal: ((#0b6e75, #ffffff, #ddf0f1, #08545a), (#5fd0d8, #052f33, #12383c, #a8ecf0)),
+  violet: ((#6236b8, #ffffff, #eee8fb, #4a288f), (#bda4fa, #241052, #31264d, #dccfff)),
+  plum: ((#7a2f7f, #ffffff, #f5e6f6, #5f2363), (#e29ae6, #3a0f3d, #402046, #f2c6f4)),
+  rose: ((#a3275f, #ffffff, #fbe4ee, #7e1c49), (#f59ac2, #470a26, #4a1f33, #fbc9de)),
+  brown: ((#87502a, #ffffff, #f6e9df, #673b1d), (#e5ab80, #3c1f0a, #432c1c, #f5d2b8)),
+  gold: ((#765700, #ffffff, #f7eecf, #594100), (#e3c25c, #2c2100, #3d3310, #f2dd9c)),
+  olive: ((#586518, #ffffff, #eef1d8, #424c10), (#c3d26a, #232900, #333a14, #e0eba6)),
+  graphite: ((#3a4150, #ffffff, #e8eaef, #272d3a), (#c3cad8, #171b24, #2c3240, #e1e5ee)),
+);
+
+@mixin vars($values) {
+  --sp-primary: #{nth($values, 1)};
+  --sp-on-primary: #{nth($values, 2)};
+  --sp-primary-soft: #{nth($values, 3)};
+  --sp-primary-soft-text: #{nth($values, 4)};
+  --sp-focus-ring: #{nth($values, 1)};
+}
