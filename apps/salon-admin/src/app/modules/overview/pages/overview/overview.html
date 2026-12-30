@@ -1,0 +1,120 @@
+@let data = service.data();
+
+<div class="sp-page">
+  <sp-page-header [heading]="'OVERVIEW.TITLE' | translate" [description]="data ? ('OVERVIEW.TODAY_DATE' | translate: { date: when.long(data.date) }) : ''">
+    @if (data && !noBranches()) {
+      <div class="bar">
+        @if (data.hours.openTime && data.hours.closeTime) {
+          <sp-status tone="success" [dot]="false">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            <span class="wide">{{ 'OVERVIEW.OPEN_TODAY' | translate: { from: when.clock(data.hours.openTime), to: when.clock(data.hours.closeTime) } }}</span>
+            <span class="narrow">{{ 'OVERVIEW.OPEN_SHORT' | translate: { from: shortTime(data.hours.openTime), to: shortTime(data.hours.closeTime) } }}</span>
+          </sp-status>
+        } @else {
+          <sp-status>{{ 'OVERVIEW.CLOSED_BADGE' | translate }}</sp-status>
+        }
+        <span class="bar__refresh">
+          <span class="bar__updated">
+            <span class="wide">{{ 'OVERVIEW.UPDATED' | translate: { time: when.time(data.generatedAt) } }}</span>
+            <span class="narrow">{{ 'OVERVIEW.UPDATED_SHORT' | translate: { time: when.time(data.generatedAt) } }}</span>
+          </span>
+          <p-button severity="secondary" [outlined]="true" icon="pi pi-refresh" [ariaLabel]="'OVERVIEW.REFRESH' | translate" [loading]="service.loading()" (onClick)="load()" />
+        </span>
+      </div>
+    }
+  </sp-page-header>
+
+  @if (noBranches()) {
+    <div class="sp-card">
+      <sp-state icon="pi pi-building" [heading]="'OVERVIEW.NO_BRANCHES_TITLE' | translate" [text]="'OVERVIEW.NO_BRANCHES_TEXT' | translate" />
+    </div>
+  } @else if (data) {
+    @if (service.failed()) {
+      <div class="stale" role="alert">
+        <span>{{ 'OVERVIEW.STALE' | translate }}</span>
+        <p-button size="small" severity="secondary" [outlined]="true" [label]="'OVERVIEW.RETRY' | translate" (onClick)="load()" />
+      </div>
+    }
+
+    @let refunds = data.needsAction.cardRefundIssues;
+    @let ratings = data.needsAction.lowRatings;
+    <section class="attention" [attr.aria-label]="'OVERVIEW.ATTENTION' | translate">
+      @if (!refunds.count && !ratings.count) {
+        <p class="clear"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'OVERVIEW.ALL_CLEAR' | translate }}</p>
+      }
+      @if (refunds.count && canViewBookings()) {
+        <a class="chip chip--danger" routerLink="/card-refunds">
+          <i class="pi pi-credit-card chip__icon" aria-hidden="true"></i>
+          <strong class="chip__count">{{ refunds.count }}</strong>
+          <span class="chip__text">
+            <strong>{{ 'OVERVIEW.REFUNDS_TITLE' | translate }}</strong>
+            <small>{{ 'OVERVIEW.REFUNDS_HINT' | translate: { amount: hide(refunds.amount) } }}</small>
+          </span>
+          <i class="pi pi-angle-left chip__go" aria-hidden="true"></i>
+        </a>
+      }
+      @if (ratings.count && canViewReviews()) {
+        <a class="chip chip--warning" routerLink="/reviews">
+          <i class="pi pi-star chip__icon" aria-hidden="true"></i>
+          <strong class="chip__count">{{ ratings.count }}</strong>
+          <span class="chip__text">
+            <strong>{{ 'OVERVIEW.RATINGS_TITLE' | translate }}</strong>
+            <small>{{ 'OVERVIEW.RATINGS_HINT' | translate: { days: ratings.days } }}</small>
+          </span>
+          <i class="pi pi-angle-left chip__go" aria-hidden="true"></i>
+        </a>
+      }
+    </section>
+
+    <div class="columns">
+      <app-now-board
+        [rows]="board().rows"
+        [off]="board().off"
+        [canView]="canViewBookings()"
+        [canManage]="canManage()"
+        [moneyHidden]="moneyHidden()"
+        (start)="start($event)"
+        (finish)="finish($event)"
+      />
+      <app-today-summary [data]="data" [moneyHidden]="moneyHidden()" (moneyToggle)="toggleMoney()" />
+    </div>
+
+    <section class="sp-card">
+      <header class="hours-head">
+        <h2>{{ 'OVERVIEW.BY_HOUR' | translate }}</h2>
+        @if (peak(); as top) {
+          <sp-status>{{ 'OVERVIEW.PEAK' | translate: top }}</sp-status>
+        }
+      </header>
+      @if (data.hours.items.length) {
+        <div class="scroll">
+          <sp-bar-chart class="hours" [bars]="bars()" [label]="'OVERVIEW.BY_HOUR' | translate" />
+        </div>
+        <ul class="key" aria-hidden="true">
+          <li><span class="key__dot key__dot--past"></span>{{ 'OVERVIEW.PAST' | translate }}</li>
+          <li><span class="key__dot key__dot--current"></span>{{ 'OVERVIEW.CURRENT' | translate }}</li>
+          <li><span class="key__dot key__dot--upcoming"></span>{{ 'OVERVIEW.UPCOMING' | translate }}</li>
+        </ul>
+      } @else {
+        <sp-state icon="pi pi-clock" [heading]="'OVERVIEW.CLOSED_TITLE' | translate" [text]="'OVERVIEW.CLOSED_TEXT' | translate" />
+      }
+    </section>
+  } @else if (service.failed()) {
+    <sp-load-error (retry)="load()" />
+  } @else {
+    <div class="skeleton" aria-busy="true" [attr.aria-label]="'OVERVIEW.LOADING' | translate">
+      <div class="attention">
+        <p-skeleton class="sk sk--chip" height="68px" />
+        <p-skeleton class="sk sk--chip" height="68px" />
+      </div>
+      <div class="columns">
+        <p-skeleton class="sk" height="420px" />
+        <div class="stack">
+          <p-skeleton class="sk" height="132px" />
+          <p-skeleton class="sk" height="132px" />
+          <p-skeleton class="sk" height="132px" />
+        </div>
+      </div>
+    </div>
+  }
+</div>

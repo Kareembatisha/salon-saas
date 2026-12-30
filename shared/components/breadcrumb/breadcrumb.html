@@ -1,0 +1,21 @@
+<nav [attr.aria-label]="label()">
+  @if (parent(); as parent) {
+    <a class="back" [routerLink]="parent.link" [attr.aria-label]="'COMMON.BACK_TO' | translate: { name: parent.label }">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    </a>
+  }
+  <ol>
+    @for (crumb of crumbs(); track $index) {
+      <li>
+        @if (!$first) {
+          <i class="pi pi-angle-right separator" aria-hidden="true"></i>
+        }
+        @if (crumb.link) {
+          <a [routerLink]="crumb.link">{{ crumb.label }}</a>
+        } @else {
+          <span aria-current="page">{{ crumb.label }}</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

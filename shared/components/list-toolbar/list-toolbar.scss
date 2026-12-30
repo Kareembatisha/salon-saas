@@ -1,0 +1,126 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+.bar,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+// A closed row takes no height; `visibility` keeps it out of the tab order.
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows v.$dur-base v.$ease-out,
+    opacity v.$dur-base v.$ease-out,
+    visibility 0s v.$dur-base;
+}
+
+.drawer--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+// Clips while the row grows, with room around it for focus rings.
+.drawer__clip {
+  min-height: 0;
+  margin: 0 -#{v.$space-1} -#{v.$space-1};
+  overflow: hidden;
+}
+
+.filters {
+  padding: v.$space-3 v.$space-1 v.$space-1;
+}
+
+.chevron {
+  transition: transform v.$dur-base v.$ease-out;
+}
+
+.chevron--up {
+  transform: rotate(180deg);
+}
+
+.search,
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  height: v.$control-height;
+  padding-inline: v.$space-3;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+  background: v.$surface;
+  color: v.$text;
+}
+
+.search {
+  flex: 0 1 320px;
+
+  i {
+    color: v.$text-muted;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  &:focus-within {
+    border-color: v.$primary;
+    box-shadow: 0 0 0 1px v.$primary;
+  }
+}
+
+.toggle {
+  justify-content: space-between;
+  min-width: 180px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.count {
+  padding-inline: v.$space-2;
+  border-radius: v.$radius-full;
+  background: v.$primary;
+  color: v.$on-primary;
+  font-size: v.$text-xs;
+}
+
+.clear {
+  padding: v.$space-2;
+  border: 0;
+  background: none;
+  color: v.$primary-soft-text;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: v.$bp-sm) {
+  .search {
+    flex: 1;
+  }
+
+  .toggle {
+    min-width: 0;
+  }
+
+  // Phones: one filter per line, all the same width.
+  .filters {
+    display: grid;
+  }
+}

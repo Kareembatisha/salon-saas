@@ -1,0 +1,18 @@
+<section class="final" id="contact">
+  <div class="wrap split">
+    <div class="copy stagger" appReveal>
+      <img class="logo" [src]="brand.wordmark" [alt]="common.brand" width="223" height="76" />
+      <h2>{{ t.title[0] }}<br />{{ t.title[1] }}</h2>
+      <p>{{ t.text }}</p>
+      <div class="row">
+        <a class="btn btn-gold btn-lg" routerLink="/register">{{ common.start }}</a>
+        <a class="btn btn-line btn-lg" [href]="loginUrl"><app-icon name="user" />{{ common.salonLogin }}</a>
+      </div>
+      <dl>
+        <div><dt>{{ t.whatsapp }}</dt><dd dir="ltr"><a [href]="whatsapp" target="_blank" rel="noopener">{{ brand.contact.phone }}</a></dd></div>
+        <div><dt>{{ t.email }}</dt><dd dir="ltr"><a [href]="'mailto:' + brand.contact.email">{{ brand.contact.email }}</a></dd></div>
+      </dl>
+    </div>
+    <div class="owner reveal" appReveal><img src="img/owner.jpg" [alt]="t.imageAlt" width="1536" height="1024" loading="lazy" /></div>
+  </div>
+</section>

@@ -24,6 +24,8 @@ let nextId = 0;
         [icon]="timeOnly() ? 'pi pi-clock' : 'pi pi-calendar'"
         [showIcon]="true"
         [showClear]="true"
+        [minDate]="min()"
+        [maxDate]="max()"
         [disabled]="disabled()"
         [ngModel]="value()"
         (ngModelChange)="commit($event)"
@@ -37,6 +39,10 @@ let nextId = 0;
 export class DateField implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly timeOnly = input(false, { transform: booleanAttribute });
+  /** The earliest day the calendar lets through. */
+  readonly min = input<Date | null>(null);
+  /** The latest day the calendar lets through. */
+  readonly max = input<Date | null>(null);
 
   protected readonly id = `sp-date-${nextId++}`;
   protected readonly value = signal<Date | null>(null);

@@ -1,0 +1,180 @@
+<div class="brand">
+  @if (workspace(); as workspace) {
+    <span class="brand__logo">
+      @if (workspace.logoUrl) {
+        <img [src]="workspace.logoUrl" alt="" />
+      } @else {
+        {{ workspace.name[languages.language()].charAt(0) }}
+      }
+    </span>
+    <span class="brand__text" [class.sp-sr-only]="layout.collapsed()">
+      <span class="brand__name">{{ workspace.name[languages.language()] }}</span>
+      @if (captionKey) {
+        <small class="brand__caption">{{ captionKey | translate }}</small>
+      }
+    </span>
+  }
+  @if (layout.isMobile()) {
+    <button
+      type="button"
+      class="brand__close"
+      [attr.aria-label]="'LAYOUT.CLOSE_MENU' | translate"
+      (click)="layout.closeDrawer()"
+    >
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  }
+</div>
+
+<ng-template #link let-item>
+  <a
+    class="link"
+    routerLinkActive="is-active"
+    ariaCurrentWhenActive="page"
+    [routerLink]="['/', item.path]"
+    (click)="layout.closeDrawer(); closeFlyout()"
+  >
+    <i [class]="item.icon" aria-hidden="true"></i>
+    <span class="link__text">{{ item.labelKey | translate }}</span>
+    @if (counters()[item.id]; as count) {
+      <span class="link__badge">{{ count > 99 ? '99+' : count }}</span>
+    }
+  </a>
+</ng-template>
+
+<nav class="nav" [attr.aria-label]="'LAYOUT.MAIN_NAV' | translate">
+  @if (layout.collapsed()) {
+    <!-- The folded rail names each section; its pages open beside it. -->
+    <ul class="rail">
+      @for (section of sections(); track section.id) {
+        <li>
+          @if (section.labelKey) {
+            <button
+              type="button"
+              class="rail__item"
+              [class.is-current]="currentSection() === section.id"
+              [attr.aria-expanded]="flyout()?.id === section.id"
+              (click)="toggleFlyout(section.id, $event)"
+            >
+              <i [class]="section.icon" aria-hidden="true"></i>
+              <span>{{ section.labelKey | translate }}</span>
+              @if (section.total) {
+                <span class="rail__count">{{ section.total > 99 ? '99+' : section.total }}</span>
+              }
+            </button>
+          } @else {
+            @for (item of section.items; track item.id) {
+              <a
+                class="rail__item"
+                routerLink="/{{ item.path }}"
+                routerLinkActive="is-current"
+                ariaCurrentWhenActive="page"
+              >
+                <i [class]="item.icon" aria-hidden="true"></i>
+                <span>{{ item.labelKey | translate }}</span>
+              </a>
+            }
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    @for (section of sections(); track section.id) {
+      @if (section.labelKey) {
+        <h2 class="nav__heading">
+          <button
+            type="button"
+            class="nav__title"
+            [attr.aria-controls]="'nav-' + section.id"
+            [attr.aria-expanded]="openSections().has(section.id)"
+            (click)="toggleSection(section.id)"
+          >
+            <span>{{ section.labelKey | translate }}</span>
+            @if (!openSections().has(section.id) && section.total) {
+              <span class="nav__total">{{ section.total > 99 ? '99+' : section.total }}</span>
+            }
+            <i class="pi pi-angle-down" aria-hidden="true"></i>
+          </button>
+        </h2>
+      }
+      <!-- Folded pages stay in place so the height can animate; inert keeps them unreachable. -->
+      <div
+        class="nav__fold"
+        [id]="'nav-' + section.id"
+        [class.is-closed]="section.labelKey && !openSections().has(section.id)"
+        [attr.inert]="section.labelKey && !openSections().has(section.id) ? '' : null"
+      >
+        <ul class="nav__list">
+          @for (item of section.items; track item.id) {
+            <li>
+              <ng-container
+                [ngTemplateOutlet]="link"
+                [ngTemplateOutletContext]="{ $implicit: item }"
+              />
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</nav>
+
+@if (flyoutSection(); as section) {
+  <div
+    class="flyout"
+    role="group"
+    [attr.aria-label]="section.labelKey! | translate"
+    [style.top.px]="flyout()!.top"
+  >
+    <p class="flyout__title">{{ section.labelKey! | translate }}</p>
+    <ul class="nav__list">
+      @for (item of section.items; track item.id) {
+        <li>
+          <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: item }" />
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<!-- On phones the header keeps the profile menu. -->
+@if (account && !layout.isMobile()) {
+  <app-sidebar-account [collapsed]="layout.collapsed()" />
+}
+
+@if (devPage) {
+  <div class="dev">
+    <a
+      class="link"
+      [routerLink]="devPage.path"
+      routerLinkActive="is-active"
+      (click)="layout.closeDrawer()"
+    >
+      <i [class]="devPage.icon" aria-hidden="true"></i>
+      <span class="link__text" [class.sp-sr-only]="layout.collapsed()">{{
+        devPage.labelKey | translate
+      }}</span>
+    </a>
+  </div>
+}
+
+@if (!layout.isMobile()) {
+  <!-- A bulge in the card's own edge. Click to fold, drag to resize. -->
+  <button
+    type="button"
+    class="handle"
+    [attr.aria-label]="'LAYOUT.TOGGLE_SIDEBAR' | translate"
+    [attr.aria-expanded]="!layout.collapsed()"
+    (click)="onHandleClick()"
+    (keydown)="onHandleKey($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp()"
+    (pointercancel)="onPointerUp()"
+  >
+    <svg viewBox="0 0 20 112" aria-hidden="true">
+      <path class="handle__skin" d="M20 0C20 24 1 20 1 42V70C1 92 20 88 20 112" />
+      <path class="handle__chevron" d="M8 50l6 6-6 6" />
+    </svg>
+  </button>
+}

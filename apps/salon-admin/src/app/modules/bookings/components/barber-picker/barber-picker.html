@@ -1,0 +1,40 @@
+@if (best(); as barber) {
+  <div class="suggest">
+    <span>
+      <strong>{{ 'BOOKINGS.NEW_ANY' | translate }}</strong>
+      <small>
+        {{ 'BOOKINGS.NEW_ANY_HINT' | translate: { name: barber.fullName } }}
+        @if (barber.averageRating !== null) {
+          <bdi>★ {{ barber.averageRating }}</bdi>
+        }
+      </small>
+    </span>
+    <p-button [label]="'BOOKINGS.NEW_ANY_PICK' | translate" (onClick)="picked.emit(barber.id)" />
+  </div>
+}
+
+<section class="sp-card">
+  <div class="head">
+    <h2 class="sp-step-title" data-step="3">{{ 'BOOKINGS.NEW_PICK_BARBER' | translate }}</h2>
+    <span class="muted">{{ 'BOOKINGS.NEW_FREE_AT' | translate: { count: free().length, time: time() } }}</span>
+  </div>
+  @if (!free().length) {
+    <p class="muted" role="status">{{ 'BOOKINGS.NEW_NO_BARBER' | translate }}</p>
+  }
+  <div class="grid">
+    @for (barber of shown(); track barber.id) {
+      <button type="button" [attr.aria-pressed]="selected() === barber.id" [disabled]="barber.status !== Status.Available" (click)="picked.emit(barber.id)">
+        <span>
+          <strong>{{ barber.fullName }}</strong>
+          @if (barber.averageRating !== null) {
+            <small><span class="sp-stars">★</span> <bdi>{{ barber.averageRating }}</bdi></small>
+          }
+        </span>
+        <sp-status [tone]="barber.status === Status.Available ? 'success' : 'neutral'">{{ 'BOOKINGS.NEW_BARBER_' + barber.status | translate }}</sp-status>
+      </button>
+    }
+  </div>
+  @if (off().length && !showOff()) {
+    <button type="button" class="sp-link more" (click)="showOff.set(true)">{{ 'BOOKINGS.NEW_OFF' | translate: { count: off().length } }}</button>
+  }
+</section>

@@ -1,0 +1,15 @@
+<section class="dashboard">
+  <div class="wrap center">
+    <h2 class="reveal" appReveal>{{ t.title }}</h2>
+    <p class="reveal" appReveal>{{ t.text }}</p>
+    <div class="stage" appScrollProgress>
+      <figure class="shot desk"><img src="img/dashboard.webp" [alt]="t.desktopAlt" width="1950" height="1597" loading="lazy" /></figure>
+      <figure class="device mob"><img src="img/m-overview.webp" [alt]="t.mobileAlt" width="780" height="3674" loading="lazy" /></figure>
+      <div class="stat s1"><i class="chip-ic"><app-icon name="check" /></i><span><b>{{ t.late.title }}</b><small>{{ t.late.note }}</small></span></div>
+      <div class="stat s2"><i class="chip-ic"><app-icon name="check" /></i><span><b>{{ t.revenue.amount }}</b><small>{{ t.revenue.note }}</small></span></div>
+    </div>
+    <ul class="benefits stagger" appReveal>
+      @for (benefit of t.benefits; track benefit.title) { <li><b>{{ benefit.title }}</b><span>{{ benefit.note }}</span></li> }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+@use 'variables' as v;
+
+form {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  width: 340px;
+  max-width: 100%;
+  height: v.$control-height-sm;
+  padding-inline: v.$space-3;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-md;
+  background: v.$bg;
+  color: v.$text-muted;
+
+  &:focus-within {
+    outline: 2px solid v.$focus-ring;
+    outline-offset: 1px;
+  }
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: v.$text;
+  font: inherit;
+  font-size: v.$text-sm;
+}

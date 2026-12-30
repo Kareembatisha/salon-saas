@@ -1,0 +1,54 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'PROFILE.TITLE' | translate" [description]="'APP.PROFILE_DESCRIPTION' | translate" />
+
+  <form class="sp-card sp-form" [formGroup]="details" (ngSubmit)="saveDetails()">
+    <h2>{{ 'PROFILE.DETAILS' | translate }}</h2>
+    <sp-image-upload avatar [fallback]="initials()" formControlName="image" [label]="'PROFILE.PICTURE' | translate" [currentUrl]="imageUrl()" (cleared)="clearImage()" />
+    <div class="sp-form__row">
+      <sp-text-field formControlName="fullName" [label]="'PROFILE.NAME' | translate" [error]="detailError('fullName')" />
+      <sp-text-field type="email" ltr formControlName="email" [label]="'PROFILE.EMAIL' | translate" [error]="detailError('email')" />
+      <sp-text-field ltr formControlName="phoneNumber" [label]="'PROFILE.PHONE' | translate" [error]="detailError('phoneNumber')" />
+    </div>
+    <div><p-button type="submit" [label]="'PROFILE.SAVE' | translate" [loading]="service.busy()" /></div>
+  </form>
+
+  <form class="sp-card sp-form" [formGroup]="password" (ngSubmit)="changePassword()">
+    <h2>{{ 'PROFILE.PASSWORD' | translate }}</h2>
+    <div class="sp-form__row">
+      <sp-text-field type="password" formControlName="currentPassword" autocomplete="current-password" [label]="'PROFILE.CURRENT' | translate" [error]="fieldError('currentPassword')" />
+      <sp-text-field type="password" formControlName="newPassword" autocomplete="new-password" [label]="'PROFILE.NEW' | translate" [error]="fieldError('newPassword')" />
+      <sp-text-field type="password" formControlName="newPasswordConfirmation" autocomplete="new-password" [label]="'PROFILE.CONFIRM' | translate" [error]="fieldError('newPasswordConfirmation')" />
+    </div>
+    @if (passwordError()) {
+      <p class="sp-error" role="alert">{{ passwordError() | translate }}</p>
+    }
+    <div><p-button type="submit" severity="secondary" [outlined]="true" [label]="'PROFILE.UPDATE_PASSWORD' | translate" [loading]="changing()" /></div>
+  </form>
+
+  <section class="sp-card sp-form">
+    <h2>{{ 'PROFILE.APPEARANCE' | translate }}</h2>
+    @if (accentChoice) {
+      <app-accent-picker />
+    }
+    <div>
+      <p-button
+        severity="secondary"
+        [outlined]="true"
+        [icon]="themes.theme() === 'dark' ? 'pi pi-sun' : 'pi pi-moon'"
+        [label]="(themes.theme() === 'dark' ? 'LAYOUT.LIGHT_MODE' : 'LAYOUT.DARK_MODE') | translate"
+        (onClick)="themes.toggle()"
+      />
+    </div>
+  </section>
+
+  @if (showPermissions()) {
+    <section class="sp-card sp-form">
+      <h2>{{ 'PROFILE.PERMISSIONS' | translate: { count: permissionCount() } }}</h2>
+      <p class="sp-header-actions">
+        @for (area of areas(); track area) {
+          <span class="sp-chip">{{ 'PERMISSIONS.MODULES.' + area | translate }}</span>
+        }
+      </p>
+    </section>
+  }
+</div>

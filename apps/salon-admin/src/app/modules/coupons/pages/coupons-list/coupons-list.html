@@ -1,0 +1,61 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'COUPONS.TITLE' | translate" [description]="'COUPONS.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" routerLink="/coupons/new" [label]="'COUPONS.ADD' | translate" />
+  </sp-page-header>
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" [attr.aria-pressed]="service.query().statuses === tab.statuses" (click)="service.setFilters({ statuses: tab.statuses })">
+        {{ tab.key | translate }}
+        @if (service.meta()) {
+          {{ service.extra(tab.count) }}
+        }
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'COUPONS.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  <sp-data-table
+    #table
+    [selectable]="canRemove"
+    [canSelect]="canSelect"
+    clickable
+    (opened)="open($event)"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search"
+    (cleared)="service.setFilters({ search: undefined })"
+    [emptyHeading]="emptyTab().heading | translate"
+    [emptyText]="emptyTab().text | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="coupon" let-row>
+      <span><strong><bdi>{{ row.code }}</bdi></strong><br /><small class="sp-form__hint">{{ name(row) }}</small></span>
+    </ng-template>
+    <ng-template spCell="discount" let-row>{{ row.discountType === 0 ? row.discountValue + '%' : ('COMMON.MONEY' | translate: { amount: row.discountValue }) }}</ng-template>
+    <ng-template spCell="validity" let-row><bdi>{{ row.endDate ? dates.range(row.startDate, row.endDate) : dates.full(row.startDate) + ' – ' + ('COMMON.NO_END' | translate) }}</bdi></ng-template>
+    <ng-template spCell="usage" let-row>{{ row.usedCount }} / {{ row.usageLimit ?? ('COUPONS.NO_LIMIT' | translate) }}</ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="tones[row.status]">{{ 'OFFERS.STATUS_' + row.status | translate }}</sp-status>
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <ng-container *appCan="can.Edit">
+        <button spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="edit(row.id)"></button>
+        @if (row.status !== 2) {
+          <button [spRowAction]="row.stoppedAt ? 'pi pi-play' : 'pi pi-pause'" [label]="(row.stoppedAt ? 'COMMON.RESUME' : 'COMMON.STOP') | translate" (click)="toggle(row)"></button>
+        }
+      </ng-container>
+      @if (!row.usedCount) {
+        <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="remove(row)"></button>
+      }
+    </ng-template>
+    <ng-container bulk>
+      <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany(table.selected())" />
+    </ng-container>
+  </sp-data-table>
+</div>

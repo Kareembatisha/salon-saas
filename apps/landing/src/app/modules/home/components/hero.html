@@ -1,0 +1,28 @@
+<section class="hero" id="home">
+  <div class="hero-img" appParallax="0.18"></div>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-wrap">
+    <div class="hero-copy">
+      <h1>
+        @for (line of t.lines; track line) { <span class="line" [class.gold]="$last"><span>{{ line }}</span></span> }
+      </h1>
+      <p class="rise" style="--d: 0.75s">{{ t.text }}</p>
+      <div class="rise" style="--d: 0.9s"><a class="btn btn-gold btn-lg" routerLink="/register">{{ common.start }}</a></div>
+    </div>
+    <div class="float chip-new" appParallax="-0.08">
+      <div class="card"><i class="chip-ic"><app-icon name="check" /></i><span><b>{{ t.newBooking.title }}</b><small>{{ t.newBooking.note }}</small></span></div>
+    </div>
+    <div class="float next" appParallax="-0.14">
+      <div class="card">
+        <small>{{ t.next.label }}</small><b>{{ t.next.time }}</b>
+        <div class="segs"><i></i><i></i><i></i><i></i><i></i></div>
+        <small>{{ t.next.note }}</small>
+      </div>
+    </div>
+    <ul class="facts">
+      @for (fact of t.facts; track fact.title; let i = $index) {
+        <li class="rise" [style.--d]="1.05 + i * 0.13 + 's'"><b>{{ fact.title }}</b><small>{{ fact.note }}</small></li>
+      }
+    </ul>
+  </div>
+</section>

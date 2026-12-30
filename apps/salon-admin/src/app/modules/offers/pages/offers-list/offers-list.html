@@ -1,0 +1,49 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'OFFERS.TITLE' | translate" [description]="('OFFERS.DESCRIPTION' | translate) + ' — ' + branch.name()">
+    <p-button *appCan="can.Create" [label]="'OFFERS.ADD' | translate" (onClick)="editing.set(null)" />
+  </sp-page-header>
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" [attr.aria-pressed]="service.query().statuses === tab.statuses" (click)="service.setFilters({ statuses: tab.statuses })">
+        {{ tab.key | translate }}
+        @if (service.meta()) {
+          {{ service.extra(tab.count) }}
+        }
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'OFFERS.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  @if (service.hasError() && !service.rows().length) {
+    <sp-load-error (retry)="service.load()" />
+  } @else if (service.loading() && !service.rows().length) {
+    <div class="sp-cards" aria-busy="true" [spSkeleton]="['12rem', '12rem', '12rem']"></div>
+  } @else if (!service.rows().length && !service.loading() && (!!service.query().search)) {
+    <sp-no-results (cleared)="service.setFilters({ search: undefined })" />
+  } @else if (!service.rows().length && !service.loading() && emptyTab(); as tab) {
+    <sp-state [heading]="tab.heading | translate" [text]="tab.text | translate" />
+  } @else if (!service.rows().length && !service.loading()) {
+    <sp-state [heading]="'OFFERS.EMPTY' | translate" [text]="'OFFERS.EMPTY_HINT' | translate" />
+  } @else {
+    <div class="sp-cards" [attr.aria-busy]="service.loading()">
+      @for (offer of service.rows(); track offer.id) {
+        <app-offer-card [offer]="offer" [copyable]="severalBranches()" [busy]="service.busy()" (copied)="startCopy(offer)" (edited)="editing.set(offer)" (toggled)="toggle(offer)" (deleted)="remove(offer)" />
+      }
+    </div>
+    @if ((service.meta()?.totalPages ?? 0) > 1) {
+      <p-paginator [rows]="service.query().pageSize" [totalRecords]="service.total()" [first]="(service.query().pageNumber - 1) * service.query().pageSize" (onPageChange)="turn($event)" />
+    }
+  }
+
+  <sp-side-panel
+    [heading]="(copying() ? 'OFFERS.COPY_TITLE' : editing() ? 'OFFERS.EDIT_TITLE' : 'OFFERS.ADD') | translate"
+    [open]="editing() !== undefined"
+    (openChange)="!$event && closePanel()"
+  >
+    @if (editing() !== undefined) {
+      <app-offer-form [offer]="editing() ?? null" [branchId]="editing()?.branchId ?? branch.id()" [branchName]="branch.name()" [copyFrom]="copying()" (done)="closePanel()" />
+    }
+  </sp-side-panel>
+</div>

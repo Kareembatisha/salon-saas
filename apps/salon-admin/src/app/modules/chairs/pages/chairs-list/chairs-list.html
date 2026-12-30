@@ -1,0 +1,76 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'CHAIRS.TITLE' | translate" [description]="'CHAIRS.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" [label]="'CHAIRS.ADD' | translate" (onClick)="editing.set(null)" />
+  </sp-page-header>
+
+  <div class="sp-stats">
+    <sp-stat-card [label]="'CHAIRS.ACTIVE_COUNT' | translate" [value]="service.extra('active')" />
+    <sp-stat-card [label]="'CHAIRS.INACTIVE_COUNT' | translate" [value]="service.extra('inactive')" />
+  </div>
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'CHAIRS.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="service.query().isActive === undefined ? 0 : 1"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="filterStatus(undefined)"
+  >
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="statusValue()" (changed)="filterStatus($event)" />
+  </sp-list-toolbar>
+
+  <sp-data-table
+    [dimmed]="isOff"
+    [clickable]="canEdit"
+    (opened)="editing.set($event)"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || service.query().isActive !== undefined"
+    (cleared)="service.setFilters({ search: undefined, isActive: undefined })"
+    [emptyHeading]="'CHAIRS.EMPTY' | translate"
+    [emptyText]="'CHAIRS.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="branch" let-row>{{ name({ nameAr: row.branchNameAr, nameEn: row.branchNameEn }) }}</ng-template>
+    <ng-template spCell="status" let-row>
+      @if (canToggle) {
+        <sp-status-switch
+          #control
+          [on]="row.isActive"
+          [text]="(row.isActive ? 'CHAIRS.ON' : 'CHAIRS.OFF') | translate"
+          [label]="('CHAIRS.BOOKABLE' | translate) + ' ' + row.name"
+          [disabled]="service.busy() || lastOfBranch().has(row.id)"
+          [hint]="lastOfBranch().has(row.id) ? ('CHAIRS.LAST_ONE' | translate) : ''"
+          (flipped)="toggle(row, control)"
+        />
+      } @else {
+        <sp-status [tone]="row.isActive ? 'success' : 'neutral'">{{ (row.isActive ? 'CHAIRS.ON' : 'CHAIRS.OFF') | translate }}</sp-status>
+      }
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <button *appCan="can.Edit" spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="editing.set(row)"></button>
+      <button
+        *appCan="can.Delete"
+        spRowAction="pi pi-trash"
+        danger
+        [label]="(lastOfBranch().has(row.id) ? 'CHAIRS.LAST_ONE' : 'COMMON.DELETE') | translate"
+        [disabled]="lastOfBranch().has(row.id)"
+        (click)="remove(row)"
+      ></button>
+    </ng-template>
+  </sp-data-table>
+
+  <sp-side-panel
+    [heading]="(editing() ? 'CHAIRS.EDIT_TITLE' : 'CHAIRS.NEW_TITLE') | translate"
+    [open]="editing() !== undefined"
+    (openChange)="!$event && editing.set(undefined)"
+  >
+    @if (editing() !== undefined) {
+      <app-chair-form [chair]="editing() ?? null" (done)="editing.set(undefined)" />
+    }
+  </sp-side-panel>
+</div>

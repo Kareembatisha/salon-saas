@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, forwardRef, inject, input, numberAttribute, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, booleanAttribute, forwardRef, inject, input, numberAttribute, signal, output} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -13,7 +13,17 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class ImageUpload implements ControlValueAccessor {
   readonly label = input.required<string>();
+  /** A round picture with a button beside it, for people rather than banners. */
+  readonly avatar = input(false, { transform: booleanAttribute });
+  /** Shown in the circle while there is no picture. */
+  readonly fallback = input('');
+  /** An extra line about the best picture, under the rules. */
+  readonly hint = input('');
   readonly maxMb = input(2, { transform: numberAttribute });
+  /** The picture already saved, shown until another is picked or it is removed. */
+  readonly currentUrl = input('');
+  /** The user removed the saved picture. */
+  readonly cleared = output<void>();
 
   protected readonly preview = signal('');
   protected readonly tooBig = signal(false);
@@ -38,6 +48,7 @@ export class ImageUpload implements ControlValueAccessor {
   }
 
   protected remove(): void {
+    if (!this.preview()) this.cleared.emit();
     this.show(null);
     this.onChange(null);
   }

@@ -1,5 +1,11 @@
+import { Session } from '@shared/core/session/session.store';
 import { NAV_ITEMS } from '../layout/nav.config';
-import { Session } from '../shared/session/session.store';
+
+export const MOCK_SALON = {
+  name: { ar: 'صالون تجريبي', en: 'Demo Salon' },
+  logoUrl: null,
+  plan: { ar: 'الباقة التجريبية', en: 'Trial plan' },
+};
 
 export const MOCK_SESSION: Session = {
   user: {
@@ -8,7 +14,8 @@ export const MOCK_SESSION: Session = {
     email: 'owner@demo-salon.example',
     phone: '+20 100 000 0000',
   },
-  salon: { name: { ar: 'صالون تجريبي', en: 'Demo Salon' }, logoUrl: null, plan: { ar: 'الباقة التجريبية', en: 'Trial plan' } },
+  workspace: { name: MOCK_SALON.name, logoUrl: MOCK_SALON.logoUrl },
+  place: MOCK_SALON.name,
+  facts: [],
   permissions: NAV_ITEMS.map(({ item }) => item.permission),
-  counters: { bookings: 12, 'card-refunds': 2, reviews: 3 },
 };

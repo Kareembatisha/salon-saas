@@ -1,0 +1,107 @@
+<div class="sp-page">
+  <sp-breadcrumb [crumbs]="crumbs()" [label]="'LAYOUT.BREADCRUMB' | translate" />
+
+  @if (branch(); as item) {
+    <header class="head">
+      <div class="head__text">
+        <div class="head__title">
+          <h1>{{ name(item) }}</h1>
+          <span class="muted" dir="auto">{{ otherName() }}</span>
+        </div>
+        <p class="now" [class.now--open]="openNow()">{{ openLabel() }}</p>
+      </div>
+      <div class="sp-header-actions">
+        <a pButton severity="secondary" [outlined]="true" *appCan="can.Edit" [routerLink]="['/branches', item.id, 'edit']">{{ 'COMMON.EDIT' | translate }}</a>
+        <p-button *appCan="can.Delete" [text]="true" [label]="'COMMON.DELETE' | translate" (onClick)="remove(item)" />
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="sp-card layout__visibility">
+        <div class="sp-section-head">
+          <h2>{{ 'BRANCHES.VISIBILITY' | translate }}</h2>
+          <app-visibility-switch *appCan="can.Edit" [branch]="item" [disabled]="busy()" (toggled)="toggle(item)" />
+        </div>
+        <p class="muted">{{ (item.isVisible ? 'BRANCHES.SHOWN_HINT' : 'BRANCHES.HIDDEN_HINT') | translate }}</p>
+        @if (!item.isVisible && needsChair()) {
+          <div class="hint">
+            <span>{{ 'BRANCHES.NEEDS_CHAIR' | translate }}</span>
+            <a class="sp-link" routerLink="/chairs" (click)="pickBranch(item.id)">{{ 'BRANCHES.ADD_CHAIR' | translate }}</a>
+          </div>
+        }
+      </section>
+
+      <section class="sp-card layout__hours">
+        <div class="sp-section-head">
+          <h2>{{ 'BRANCHES.WORKING_HOURS' | translate }}</h2>
+          <span class="muted">{{ daysSummary() }}</span>
+        </div>
+        <ul class="hours">
+          @for (day of week(); track day.dayOfWeek) {
+            <li [class.today]="day.isToday" [class.closed]="!day.isOpen" [attr.aria-current]="day.isToday ? 'date' : null">
+              <span class="hours__day">
+                {{ 'DAYS.' + day.dayOfWeek | translate }}
+                @if (day.isToday) {
+                  <span class="chip">{{ 'BRANCHES.TODAY' | translate }}</span>
+                }
+              </span>
+              <span class="hours__time">
+                <span>{{ day.time }}</span>
+                @if (day.overnight) {
+                  <small>{{ 'BRANCHES.OVERNIGHT' | translate }}</small>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="sp-card layout__info">
+        <h2>{{ 'BRANCHES.INFO' | translate }}</h2>
+        <dl>
+          <div>
+            <dt>{{ 'BRANCHES.ADDRESS' | translate }}</dt>
+            <dd>{{ item.address }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'BRANCHES.PHONE' | translate }}</dt>
+            <dd><a class="sp-link" [href]="'tel:' + item.phone"><bdi>{{ item.phone }}</bdi></a></dd>
+          </div>
+        </dl>
+        @if (item.mapUrl) {
+          <a pButton class="map" severity="secondary" [outlined]="true" target="_blank" rel="noopener noreferrer" [href]="item.mapUrl">{{ 'BRANCHES.OPEN_MAP' | translate }}</a>
+        } @else {
+          <p class="muted">{{ 'BRANCHES.NO_MAP' | translate }}</p>
+        }
+      </section>
+
+      <p class="muted layout__record">
+        {{ 'BRANCHES.CREATED_ON' | translate: { date: day(item.createdAt) } }} ·
+        {{ item.updatedAt ? ('BRANCHES.UPDATED_ON' | translate: { date: day(item.updatedAt) }) : ('BRANCHES.NOT_UPDATED' | translate) }}
+      </p>
+    </div>
+  } @else {
+    <sp-page-state
+      [failed]="failed()"
+      [missingTitle]="'BRANCHES.NOT_FOUND' | translate"
+      [missingText]="'BRANCHES.NOT_FOUND_TEXT' | translate"
+      backLink="/branches"
+      [backLabel]="'BRANCHES.BACK' | translate"
+      (retry)="load()"
+    >
+      <!-- The same blocks as the page, so nothing jumps when the branch arrives. -->
+      <div class="sp-page" aria-busy="true">
+        <div class="head">
+          <div class="head__text head__text--loading" [spSkeleton]="[['16rem', '2rem'], ['10rem', '1rem']]"></div>
+          <div class="head__buttons" [spSkeleton]="[['10rem', '2.5rem']]"></div>
+        </div>
+        <div class="layout">
+          <div class="sp-card layout__visibility" [spSkeleton]="[['10rem', '1.25rem'], ['70%', '1.25rem']]"></div>
+          <div class="sp-card layout__hours layout__hours--loading" [spSkeleton]="[['8rem', '1.25rem'], '2.25rem', '2.25rem', '2.25rem', '2.25rem', '2.25rem', '2.25rem', '2.25rem']"></div>
+          <div class="sp-card layout__info" [spSkeleton]="[['8rem', '1.25rem'], ['100%', '2rem'], ['100%', '2rem'], ['100%', '2.5rem']]"></div>
+          <div class="layout__record" [spSkeleton]="[['14rem', '1rem']]"></div>
+        </div>
+      </div>
+    </sp-page-state>
+  }
+</div>

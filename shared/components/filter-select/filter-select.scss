@@ -1,0 +1,14 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+  min-width: 180px;
+}
+
+// The same height and corners as the search box and the other filters.
+p-select {
+  align-items: center;
+  width: 100%;
+  height: v.$control-height;
+  border-radius: v.$radius-md;
+}

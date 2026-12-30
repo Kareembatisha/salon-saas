@@ -1,0 +1,142 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.top,
+footer,
+.who,
+.badges,
+.scores,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.top,
+footer {
+  justify-content: space-between;
+}
+
+.who {
+  flex-wrap: nowrap;
+  min-width: 0;
+
+  input {
+    width: v.$space-4;
+    height: v.$space-4;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: v.$control-height;
+  height: v.$control-height;
+  border-radius: v.$radius-full;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-weight: v.$fw-bold;
+}
+
+.who__text {
+  display: grid;
+  min-width: 0;
+}
+
+.who__name {
+  overflow: hidden;
+  color: inherit;
+  font-weight: v.$fw-bold;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  color: v.$primary-soft-text;
+}
+
+.muted {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.scores,
+.reports {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scores li {
+  display: flex;
+  gap: v.$space-2;
+  padding: v.$space-1 v.$space-3;
+  border-radius: v.$radius-md;
+  background: v.$bg;
+}
+
+.low {
+  color: v.$danger-text;
+}
+
+.comment {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+
+  &.is-clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+.more {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: v.$primary-soft-text;
+  font: inherit;
+  font-size: v.$text-sm;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  gap: v.$space-1;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: v.$bg;
+  font-size: v.$text-sm;
+
+  &--open {
+    background: v.$danger-bg;
+
+    > strong,
+    .reports strong {
+      color: v.$danger-text;
+    }
+  }
+}
+
+.reports {
+  display: grid;
+  gap: v.$space-2;
+
+  li {
+    display: grid;
+  }
+}
+
+.actions {
+  margin-inline-start: auto;
+}

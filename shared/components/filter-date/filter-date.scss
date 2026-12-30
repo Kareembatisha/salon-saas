@@ -1,0 +1,36 @@
+@use 'variables' as v;
+
+// Drawn like sp-filter-select, so the filter row reads as one line.
+:host {
+  display: flex;
+  align-items: center;
+  gap: v.$space-1;
+  width: 180px;
+  height: v.$control-height;
+  padding-inline: v.$space-3;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+  background: v.$surface;
+  color: v.$text;
+}
+
+:host.is-set {
+  width: 250px;
+}
+
+:host:focus-within {
+  border-color: v.$primary;
+  box-shadow: 0 0 0 1px v.$primary;
+}
+
+label {
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: v.$bp-sm) {
+  :host,
+  :host.is-set {
+    width: auto;
+  }
+}

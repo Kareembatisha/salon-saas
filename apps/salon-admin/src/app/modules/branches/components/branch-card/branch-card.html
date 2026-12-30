@@ -1,0 +1,16 @@
+<article>
+  <header>
+    <a class="name" [routerLink]="['/branches', branch().id]">{{ name(branch()) }}</a>
+    <sp-status [tone]="branch().isVisible ? 'success' : 'neutral'">{{ (branch().isVisible ? 'BRANCHES.VISIBLE' : 'BRANCHES.HIDDEN') | translate }}</sp-status>
+  </header>
+  <p>{{ branch().address }}</p>
+  <p><bdi>{{ branch().phone }}</bdi></p>
+  <p class="counts">{{ 'BRANCHES.COUNTS' | translate: { barbers: branch().barbersCount, chairs: branch().chairsCount } }}</p>
+  <footer *appCan="can.Edit">
+    <span class="visibility">
+      <app-visibility-switch [branch]="branch()" [disabled]="busy()" (toggled)="toggled.emit()" />
+      <span>{{ (branch().isVisible ? 'BRANCHES.SHOWN_IN_APP' : 'BRANCHES.HIDDEN_FROM_APP') | translate }}</span>
+    </span>
+    <a class="sp-action edit" [routerLink]="['/branches', branch().id, 'edit']">{{ 'COMMON.EDIT' | translate }}</a>
+  </footer>
+</article>

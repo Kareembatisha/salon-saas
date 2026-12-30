@@ -1,5 +1,11 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { readPreference, savePreference } from '@shared/utils/preference';
+
+/** Whether this app lets the user pick a colour. An app with its own fixed look turns it off. */
+export const ACCENT_CHOICE = new InjectionToken<boolean>('ACCENT_CHOICE', {
+  providedIn: 'root',
+  factory: () => true,
+});
 
 /** Ids match the map in styles/_accents.scss. The first one is the default. */
 export const ACCENTS = [

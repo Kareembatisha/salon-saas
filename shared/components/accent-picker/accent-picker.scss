@@ -1,0 +1,60 @@
+@use 'variables' as v;
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); /* ds-ok: one swatch and its name */
+  gap: v.$space-2 v.$space-1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 v.$space-1 v.$space-2;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+label {
+  display: grid;
+  justify-items: center;
+  gap: v.$space-1;
+  font-size: v.$text-xs;
+  cursor: pointer;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: v.$control-height-sm;
+  height: v.$control-height-sm;
+  border: 2px solid v.$surface;
+  border-radius: v.$radius-full;
+  background: v.$primary;
+  color: v.$on-primary;
+}
+
+// Two short rows of dots.
+.is-compact {
+  grid-template-columns: repeat(6, v.$space-8);
+
+  label {
+    place-content: center;
+    height: v.$space-8;
+  }
+
+  .swatch {
+    width: v.$space-6;
+    height: v.$space-6;
+    font-size: v.$text-xs;
+  }
+}
+
+input:checked + .swatch {
+  box-shadow: 0 0 0 2px v.$text;
+}
+
+input:focus-visible + .swatch {
+  outline: 2px solid v.$focus-ring;
+  outline-offset: v.$space-1;
+}

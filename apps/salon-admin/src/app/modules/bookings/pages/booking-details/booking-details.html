@@ -1,0 +1,365 @@
+<div class="sp-page">
+  <sp-breadcrumb [crumbs]="crumbs()" [label]="'LAYOUT.BREADCRUMB' | translate" />
+
+  @if (booking(); as b) {
+    <section class="sp-card summary">
+      <div class="summary__head">
+        <div>
+          <h1>
+            {{ 'BOOKINGS.BOOKING' | translate }} <bdi>#{{ b.bookingNumber }}</bdi>
+            <sp-status [tone]="tone(b.status, b.isInProgress)">{{ label(b.status, b.isInProgress) | translate }}</sp-status>
+            @if (b.source !== Source.App) {
+              <sp-status [dot]="false">{{ 'BOOKINGS.SOURCE_' + b.source | translate }}</sp-status>
+            }
+            @if (salonPayment(); as payment) {
+              <sp-status [tone]="payment.isPaid ? 'success' : 'warning'" [dot]="false">{{ (payment.isPaid ? 'BOOKINGS.PAID_BADGE' : 'BOOKINGS.UNPAID') | translate }}</sp-status>
+            }
+          </h1>
+          <p class="muted">
+            {{ appointment() }}
+            @if (b.createdByName) {
+              · {{ 'BOOKINGS.CREATED_BY' | translate: { name: b.createdByName } }}
+            }
+          </p>
+        </div>
+        <span class="summary__actions" *appCan="can.Manage">
+          @if (b.actions.canStart) {
+            <p-button [label]="'BOOKINGS.START' | translate" [loading]="busy()" (onClick)="start()" />
+          }
+          @if (b.actions.canComplete) {
+            <p-button [label]="'BOOKINGS.COMPLETE' | translate" [loading]="busy()" (onClick)="complete()" />
+          }
+          @if (b.actions.canReassign) {
+            <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.REASSIGN' | translate" (onClick)="chooseBarber()" />
+          }
+          @if (b.actions.canNoShow) {
+            <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.NO_SHOW' | translate" (onClick)="noShow()" />
+          }
+          @if (b.actions.canCancel) {
+            <p-button class="summary__more" severity="secondary" [text]="true" icon="pi pi-ellipsis-h" [ariaLabel]="'BOOKINGS.MORE' | translate" (onClick)="toggleMore($event)" />
+            <p-menu #menu [model]="more()" [popup]="true" appendTo="body" />
+          }
+        </span>
+      </div>
+
+      @if (b.actions.canUndoPayment && b.status === Status.Confirmed) {
+        <p class="note">{{ 'BOOKINGS.PAID_LOCKS' | translate }}</p>
+      }
+
+      @if (b.cancellation; as c) {
+        <div class="banner" role="status">
+          <strong>
+            @if (c.cancelledByBranch) {
+              {{ 'BOOKINGS.CANCELLED_BY_SALON' | translate }}@if (c.cancelledByName) { · {{ c.cancelledByName }} }
+            } @else {
+              {{ 'BOOKINGS.CANCELLED_BY_CUSTOMER' | translate }}
+            }
+          </strong>
+          <span>
+            {{ when.full(c.cancelledAt) }} · {{ when.time(c.cancelledAt) }}
+            @if (c.note) {
+              | {{ 'BOOKINGS.CANCEL_REASON' | translate }}: {{ c.note }}
+            } @else if (c.reason !== null) {
+              | {{ 'BOOKINGS.CANCEL_REASON' | translate }}: {{ 'BOOKINGS.REASON_' + c.reason | translate }}
+            }
+          </span>
+          @if (b.refund; as refund) {
+            <strong>
+              @if (b.payment.card?.status === CardStatus.RefundFailed) {
+                {{ 'BOOKINGS.REFUND_NOT_RETURNED' | translate: { amount: refund.amount } }}
+              } @else {
+                {{ 'BOOKINGS.REFUND' | translate }} {{ 'COMMON.MONEY' | translate: { amount: refund.amount } }} · {{ 'BOOKINGS.REFUND_STATUS_' + refund.status | translate }}
+              }
+            </strong>
+          }
+        </div>
+      }
+
+      <dl class="facts">
+        <div>
+          <dt>{{ 'BARBERS.BARBER' | translate }}</dt>
+          <dd>
+            {{ b.barber.fullName }}
+            @if (b.barber.averageRating !== null) {
+              <span class="sp-stars">★</span> <bdi>{{ b.barber.averageRating }}</bdi>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'CHAIRS.CHAIR' | translate }}</dt>
+          <dd>{{ b.chair.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'COMMON.BRANCH' | translate }}</dt>
+          <dd>{{ name(b.branch) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'BOOKINGS.TOTAL_DURATION' | translate }}</dt>
+          <dd>{{ 'BOOKINGS.DURATION' | translate: { count: b.durationMinutes } }}</dd>
+        </div>
+      </dl>
+
+      @if (steps().length) {
+        <ol class="progress" [attr.aria-label]="'BOOKINGS.PROGRESS' | translate">
+          @for (step of steps(); track step.key) {
+            <li [class.is-reached]="step.reached" [attr.aria-current]="step.current ? 'step' : null">{{ step.key | translate }}</li>
+          }
+        </ol>
+      }
+    </section>
+
+    <div class="columns">
+      <div class="column">
+        <section class="sp-card invoice">
+          <h2>{{ 'BOOKINGS.SERVICES_PAYMENT' | translate }}</h2>
+          <div>
+            <ul>
+              @for (item of b.items.slice(0, shownLines); track $index) {
+                <li><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+              }
+            </ul>
+            @if (b.items.length > shownLines) {
+              <div class="rest" id="invoice-rest" [class.is-open]="expanded()">
+                <ul>
+                  @for (item of b.items.slice(shownLines); track $index) {
+                    <li><ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+          @if (b.items.length > shownLines) {
+            <button type="button" class="sp-link more" aria-controls="invoice-rest" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+              {{ (expanded() ? 'BOOKINGS.SHOW_LESS' : 'BOOKINGS.NEW_SHOW_REST') | translate: { count: b.items.length - shownLines } }}
+            </button>
+          }
+          <ul class="invoice__sums">
+            @if (b.payment.couponDiscount || b.payment.pointsDiscount) {
+              <li class="muted">
+                <span>{{ 'BOOKINGS.SUBTOTAL' | translate }}</span>
+                <span>{{ 'COMMON.MONEY' | translate: { amount: b.payment.subtotal } }}</span>
+              </li>
+            }
+            @if (b.payment.couponDiscount) {
+              <li class="discount">
+                <span>{{ 'COUPONS.COUPON' | translate }} <bdi>{{ b.payment.couponCode }}</bdi></span>
+                <bdi>{{ 'COMMON.MONEY' | translate: { amount: -b.payment.couponDiscount } }}</bdi>
+              </li>
+            }
+            @if (b.payment.pointsDiscount) {
+              <li class="discount">
+                <span>{{ 'BOOKINGS.METHOD_2' | translate }}</span>
+                <bdi>{{ 'COMMON.MONEY' | translate: { amount: -b.payment.pointsDiscount } }}</bdi>
+              </li>
+            }
+            <li class="invoice__total">
+              <span>
+                {{ (b.payment.isPaid ? 'BOOKINGS.TOTAL_PAID' : 'BOOKINGS.RECEIPT_TOTAL') | translate }}
+                <sp-status [dot]="false">{{ 'BOOKINGS.METHOD_' + b.payment.method | translate }}</sp-status>
+              </span>
+              <span class="big">{{ 'COMMON.MONEY' | translate: { amount: b.payment.totalPrice } }}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="column">
+        <section class="sp-card">
+          <h2 class="sp-sr-only">{{ 'BOOKINGS.CUSTOMER' | translate }}</h2>
+          <div class="customer">
+            <div class="person">
+              <span class="avatar" aria-hidden="true">{{ b.customer.fullName.charAt(0) }}</span>
+              <span>
+                <strong>{{ b.customer.fullName }}</strong>
+                <small class="muted">
+                  @if (b.customer.phoneNumber) {
+                    <bdi>{{ b.customer.phoneNumber }}</bdi>
+                  } @else {
+                    {{ 'BOOKINGS.NO_PHONE' | translate }}
+                  }
+                </small>
+              </span>
+            </div>
+            @if (b.customer.phoneNumber) {
+              <a class="sp-action link-button" [href]="'tel:' + b.customer.phoneNumber">{{ 'BOOKINGS.CALL' | translate }}</a>
+            }
+          </div>
+          @if (b.customer.id !== null) {
+            <p class="row">
+              <span class="muted">{{ 'BOOKINGS.RECORD' | translate }}</span>
+              <span>{{ 'BOOKINGS.RECORD_VALUE' | translate: { visits: b.customer.visitsCount, missed: b.customer.noShowCount } }}</span>
+            </p>
+            <a class="sp-link" [routerLink]="['/customers', b.customer.id]">{{ 'BOOKINGS.CUSTOMER_PROFILE' | translate }}</a>
+          } @else {
+            <p class="muted">{{ 'BOOKINGS.NO_ACCOUNT' | translate }}</p>
+          }
+        </section>
+
+        @if (salonPayment(); as payment) {
+          <section class="sp-card">
+            <div class="sp-section-head">
+              <h2>{{ 'BOOKINGS.SALON_PAYMENT' | translate }}</h2>
+              <sp-status [tone]="payment.isPaid ? 'success' : 'warning'">{{ (payment.isPaid ? 'BOOKINGS.PAID_BADGE' : 'BOOKINGS.UNPAID') | translate }}</sp-status>
+            </div>
+            <p class="row">
+              <span class="muted">{{ 'BOOKINGS.AMOUNT' | translate }}</span>
+              <strong>{{ 'COMMON.MONEY' | translate: { amount: payment.totalPrice } }}</strong>
+            </p>
+            @if (payment.isPaid) {
+              <p class="row">
+                <span class="muted">{{ 'BOOKINGS.RECORDED_BY' | translate }}</span>
+                <span>
+                  {{ payment.paidByName }}
+                  @if (payment.paidAt) {
+                    · {{ when.time(payment.paidAt) }}
+                  }
+                </span>
+              </p>
+              <p-button [fluid]="true" [label]="'BOOKINGS.PRINT_RECEIPT' | translate" (onClick)="panel.set('receipt')" />
+            } @else {
+              <p class="muted">{{ 'BOOKINGS.UNPAID_HINT' | translate }}</p>
+            }
+            <span class="stack" *appCan="can.Manage">
+              @if (b.actions.canMarkPaid) {
+                <p-button [fluid]="true" [label]="'BOOKINGS.PAY_AMOUNT' | translate: { amount: payment.totalPrice }" [loading]="busy()" (onClick)="setPayment(true)" />
+              }
+              @if (b.actions.canUndoPayment) {
+                <p-button [fluid]="true" severity="danger" [outlined]="true" [label]="'BOOKINGS.UNDO_PAY' | translate" [loading]="busy()" (onClick)="setPayment(false)" />
+              }
+            </span>
+          </section>
+        }
+
+        @if (b.payment.card; as card) {
+          <section class="sp-card">
+            <div class="sp-section-head">
+              <h2>{{ (b.payment.method === 1 ? 'BOOKINGS.WALLET_PAYMENT' : 'BOOKINGS.CARD_PAYMENT') | translate }}</h2>
+              <sp-status [tone]="cardTones[card.status]">{{ 'BOOKINGS.CARD_STATUS_' + card.status | translate }}</sp-status>
+            </div>
+            <p class="row">
+              <span class="muted">{{ 'BOOKINGS.CARD' | translate }}</span>
+              <bdi>{{ card.cardBrand }} •••• {{ card.cardLast4 }}</bdi>
+            </p>
+            @if (b.status === Status.NoShow && b.refund; as refund) {
+              <p class="row">
+                <span class="muted">{{ 'BOOKINGS.PAID' | translate }}</span>
+                <span>{{ 'COMMON.MONEY' | translate: { amount: refund.amount + (refund.feeAmount ?? 0) } }}</span>
+              </p>
+              <p class="row">
+                <span class="muted">{{ 'BOOKINGS.NO_SHOW_FEE' | translate }}</span>
+                <span>{{ 'COMMON.MONEY' | translate: { amount: refund.feeAmount ?? 0 } }}</span>
+              </p>
+              <p class="row">
+                <span class="muted">{{ 'BOOKINGS.REFUND' | translate }} · {{ 'BOOKINGS.REFUND_STATUS_' + refund.status | translate }}</span>
+                <strong>{{ 'COMMON.MONEY' | translate: { amount: refund.amount } }}</strong>
+              </p>
+            }
+            @if (card.failureMessage) {
+              <p class="failure"><bdi>{{ card.failureMessage }}</bdi></p>
+            }
+            <span class="stack" *appCan="can.Manage">
+              @if (b.actions.canRetryCardRefund) {
+                <p-button [fluid]="true" [label]="'BOOKINGS.RETRY_REFUND' | translate" [loading]="busy()" (onClick)="retryRefund(card.paymentId)" />
+              }
+              @if (b.actions.canMarkCardRefunded) {
+                <p-button [fluid]="true" severity="secondary" [outlined]="true" [label]="'BOOKINGS.MARK_REFUNDED' | translate" (onClick)="markRefunded(card.paymentId)" />
+              }
+            </span>
+            <details>
+              <summary>{{ 'BOOKINGS.PAYMENT_DETAILS' | translate }}</summary>
+              <dl class="sp-facts">
+                <dt>{{ 'BOOKINGS.REFERENCE' | translate }}</dt>
+                <dd><bdi>{{ card.reference }}</bdi></dd>
+                <dt>{{ 'BOOKINGS.TRANSACTION' | translate }}</dt>
+                <dd><bdi>{{ card.transactionId }}</bdi></dd>
+                <dt>{{ 'BOOKINGS.PAID_AT' | translate }}</dt>
+                <dd>{{ when.date(card.paidAt) }} · {{ when.time(card.paidAt) }}</dd>
+                @if (card.refundAmount !== null) {
+                  <dt>{{ 'BOOKINGS.REFUND_AMOUNT' | translate }}</dt>
+                  <dd>{{ 'COMMON.MONEY' | translate: { amount: card.refundAmount } }}</dd>
+                }
+                @if (card.refundedAt) {
+                  <dt>{{ 'BOOKINGS.REFUNDED_AT' | translate }}</dt>
+                  <dd>{{ when.date(card.refundedAt) }}</dd>
+                }
+              </dl>
+            </details>
+          </section>
+        }
+      </div>
+    </div>
+
+    <sp-side-panel
+      [heading]="(panel() === 'cancel' ? 'BOOKINGS.CANCEL' : panel() === 'receipt' ? 'BOOKINGS.RECEIPT_TITLE' : 'BOOKINGS.REASSIGN') | translate"
+      [open]="panel() !== null"
+      (openChange)="!$event && panel.set(null)"
+    >
+      <div class="sp-form">
+        @if (panel() === 'receipt') {
+          <app-payment-receipt #receipt [booking]="b" />
+          <p-button [fluid]="true" [label]="'BOOKINGS.PRINT' | translate" (onClick)="receipt.print()" />
+        }
+        @if (panel() === 'cancel') {
+          <sp-textarea-field [label]="'BOOKINGS.CANCEL_REASON_FIELD' | translate" [maxLength]="reasonMax" [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
+          <div class="panel-actions">
+            <p-button severity="danger" [label]="'BOOKINGS.CANCEL' | translate" [disabled]="!reason().trim()" [loading]="busy()" (onClick)="cancel()" />
+            <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.KEEP' | translate" (onClick)="panel.set(null)" />
+          </div>
+        }
+        @if (panel() === 'barber') {
+          <p class="sp-form__hint">{{ 'BOOKINGS.REASSIGN_HINT' | translate }}</p>
+          @if (barbers(); as list) {
+            <fieldset class="choices">
+              <legend class="sp-sr-only">{{ 'BARBERS.BARBER' | translate }}</legend>
+              @for (barber of list; track barber.id) {
+                <label [class.is-chosen]="chosen() === barber.id">
+                  <input type="radio" name="barber" [checked]="chosen() === barber.id" (change)="chosen.set(barber.id)" />
+                  {{ barber.fullName }}
+                </label>
+              } @empty {
+                <p class="sp-form__hint">{{ 'BARBERS.EMPTY' | translate }}</p>
+              }
+            </fieldset>
+          } @else {
+            <p-skeleton height="2.5rem" />
+            <p-skeleton height="2.5rem" />
+          }
+          <div class="panel-actions">
+            <p-button [label]="'BOOKINGS.REASSIGN_CONFIRM' | translate" [disabled]="chosen() === null" [loading]="busy()" (onClick)="reassign()" />
+            <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.BACK_SHORT' | translate" (onClick)="panel.set(null)" />
+          </div>
+        }
+      </div>
+    </sp-side-panel>
+  } @else {
+    <sp-page-state
+      [failed]="failed()"
+      [missingTitle]="'BOOKINGS.MISSING' | translate"
+      [missingText]="'BOOKINGS.MISSING_TEXT' | translate"
+      backLink="/bookings"
+      [backLabel]="'BOOKINGS.BACK_TO_LIST' | translate"
+      [backOnError]="true"
+      (retry)="load()"
+    >
+      <div class="skeleton" aria-busy="true" [attr.aria-label]="'BOOKINGS.LOADING' | translate">
+        <div class="sp-card" [spSkeleton]="[['12rem', '1.5rem'], ['16rem', '0.75rem'], '0.5rem']"></div>
+        <div class="columns">
+          <div class="column">
+            <div class="sp-card" [spSkeleton]="[['30%'], '1rem', '1rem', '1rem', ['40%', '1.5rem']]"></div>
+          </div>
+          <div class="column">
+            <div class="sp-card" [spSkeleton]="[['60%'], '1rem', ['45%']]"></div>
+            <div class="sp-card" [spSkeleton]="[['40%'], '1rem']"></div>
+          </div>
+        </div>
+      </div>
+    </sp-page-state>
+  }
+  <ng-template #line let-item>
+    <span>
+      {{ name(item) }}
+      <small class="muted">· {{ 'SERVICES.MINUTES' | translate: { count: item.durationMinutes } }}</small>
+    </span>
+    <span>{{ 'COMMON.MONEY' | translate: { amount: item.price } }}</span>
+  </ng-template>
+</div>

@@ -1,0 +1,44 @@
+<aside class="brand">
+  <svg class="brand__tools" viewBox="0 0 720 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(50 60)"><path d="M40 72a12 12 0 1 1-24 0 12 12 0 0 1 24 0ZM80 72a12 12 0 1 1-24 0 12 12 0 0 1 24 0ZM35 62l35-52M61 62 26 10M50 43a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></g>
+      <g transform="translate(180 40)"><path d="M14 30h68c3 0 6 3 6 6v4c0 3-3 6-6 6H14c-3 0-6-3-6-6v-4c0-3 3-6 6-6ZM14 46v22M22 46v22M30 46v22M38 46v22M46 46v22M54 46v22M62 46v22M70 46v22M78 46v22"/></g>
+      <g transform="translate(340 70)"><path d="M14 24c0-8 5-12 14-12h30c15 1 22 9 22 22s-7 20-22 20H28c-9 0-14-4-14-12ZM66 33a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM14 24H6v18h8M38 54l6 36h14l-4-36"/></g>
+      <g transform="translate(500 44)"><path d="M10 40h48l8-16H18ZM58 40l28 30c3 5 1 8-6 8L50 46M62 44a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></g>
+      <g transform="translate(610 100)"><path d="M44 24h8c8 0 14 6 14 14v38c0 8-6 14-14 14h-8c-8 0-14-6-14-14V38c0-8 6-14 14-14ZM32 24l-2-14h36l-2 14M36 10V4M44 10V4M52 10V4M60 10V4M55 54a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM40 74h16"/></g>
+      <g transform="translate(40 210)"><path d="M32 40h30v44c0 4-2 6-6 6H38c-4 0-6-2-6-6ZM40 40V28h14v12M38 28V18h26l4 8H54M76 14l8-4M78 22h10M76 30l8 4"/></g>
+      <g transform="translate(620 260)"><path d="M76 34a28 28 0 1 1-56 0 28 28 0 0 1 56 0ZM68 34a20 20 0 1 1-40 0 20 20 0 0 1 40 0ZM48 62c3 0 6 3 6 6v18c0 3-3 6-6 6s-6-3-6-6V68c0-3 3-6 6-6Z"/></g>
+      <g transform="translate(60 560)"><path d="M30 8v22M39 6v24M48 5v25M57 6v24M66 8v22M29 30h38c3 0 5 2 5 5v4c0 3-2 5-5 5H29c-3 0-5-2-5-5v-4c0-3 2-5 5-5ZM38 44c-3 11-2 24 2 40 5 7 11 7 16 0 4-16 5-29 2-40"/></g>
+      <g transform="translate(600 520)"><path d="M40 72a12 12 0 1 1-24 0 12 12 0 0 1 24 0ZM80 72a12 12 0 1 1-24 0 12 12 0 0 1 24 0ZM35 62l35-52M61 62 26 10M50 43a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></g>
+      <g transform="translate(50 690)"><path d="M14 24c0-8 5-12 14-12h30c15 1 22 9 22 22s-7 20-22 20H28c-9 0-14-4-14-12ZM66 33a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM14 24H6v18h8M38 54l6 36h14l-4-36"/></g>
+      <g transform="translate(190 710)"><path d="M44 24h8c8 0 14 6 14 14v38c0 8-6 14-14 14h-8c-8 0-14-6-14-14V38c0-8 6-14 14-14ZM32 24l-2-14h36l-2 14M36 10V4M44 10V4M52 10V4M60 10V4M55 54a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM40 74h16"/></g>
+      <g transform="translate(340 670)"><path d="M14 30h68c3 0 6 3 6 6v4c0 3-3 6-6 6H14c-3 0-6-3-6-6v-4c0-3 3-6 6-6ZM14 46v22M22 46v22M30 46v22M38 46v22M46 46v22M54 46v22M62 46v22M70 46v22M78 46v22"/></g>
+      <g transform="translate(490 700)"><path d="M10 40h48l8-16H18ZM58 40l28 30c3 5 1 8-6 8L50 46M62 44a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></g>
+      <g transform="translate(610 650)"><path d="M32 40h30v44c0 4-2 6-6 6H38c-4 0-6-2-6-6ZM40 40V28h14v12M38 28V18h26l4 8H54M76 14l8-4M78 22h10M76 30l8 4"/></g>
+    </g>
+  </svg>
+  <div class="brand__mark">
+    <img class="brand__logo" [src]="brand.logo" alt="" />
+    <p class="brand__name">{{ name() }}</p>
+    <p class="brand__latin" lang="en">{{ brand.latin }}</p>
+    <p class="brand__tagline">{{ tagline() }}</p>
+  </div>
+</aside>
+
+<div class="side">
+  <div class="tools">
+    <button type="button" (click)="toggleLanguage()">{{ languages.language() === 'ar' ? 'English' : 'العربية' }}</button>
+    <button
+      type="button"
+      [attr.aria-label]="(themes.theme() === 'dark' ? 'LAYOUT.LIGHT_MODE' : 'LAYOUT.DARK_MODE') | translate"
+      (click)="themes.toggle()"
+    >
+      <i [class]="themes.theme() === 'dark' ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+    </button>
+  </div>
+  @if (notice()) {
+    <p class="notice" role="alert">{{ notice() | translate }}</p>
+  }
+  <main class="content"><ng-content /></main>
+  <footer>{{ 'COMMON.RIGHTS' | translate: { year: year, name: name() } }}</footer>
+</div>

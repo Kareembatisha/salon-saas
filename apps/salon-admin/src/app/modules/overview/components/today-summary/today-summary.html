@@ -1,0 +1,89 @@
+@let summary = data().summary;
+
+<section class="sp-card">
+  <header class="head">
+    <span class="head__title">
+      <h2>{{ 'OVERVIEW.REVENUE' | translate }}</h2>
+      <button
+        type="button"
+        class="eye"
+        [attr.aria-pressed]="moneyHidden()"
+        [attr.aria-label]="(moneyHidden() ? 'OVERVIEW.SHOW_MONEY' : 'OVERVIEW.HIDE_MONEY') | translate"
+        [title]="(moneyHidden() ? 'OVERVIEW.SHOW_MONEY' : 'OVERVIEW.HIDE_MONEY') | translate"
+        (click)="moneyToggle.emit()"
+      >
+        <i [class]="moneyHidden() ? 'pi pi-eye-slash' : 'pi pi-eye'" aria-hidden="true"></i>
+      </button>
+    </span>
+    <a *appCan="can.Report.View" class="go" routerLink="/reports">{{ 'OVERVIEW.REPORTS' | translate }}<i class="pi pi-angle-left" aria-hidden="true"></i></a>
+  </header>
+  <div class="revenue">
+    <strong>{{ amount(summary.revenue) }} {{ 'COMMON.CURRENCY' | translate }}</strong>
+    @if (summary.revenueChangePercent !== null) {
+      <sp-status [dot]="false" [tone]="summary.revenueChangePercent < 0 ? 'danger' : 'success'"><bdi dir="ltr">{{ signed(summary.revenueChangePercent) }}%</bdi></sp-status>
+    }
+  </div>
+  <p class="muted">
+    @if (summary.revenueChangePercent === null) {
+      {{ 'OVERVIEW.NO_LAST_WEEK' | translate }}
+    } @else {
+      {{ 'OVERVIEW.VS_DATE' | translate: { date: when.long(summary.lastWeekDate), amount: amount(summary.revenueLastWeek) } }}
+    }
+  </p>
+</section>
+
+<section class="sp-card">
+  <header class="head">
+    <h2>{{ 'OVERVIEW.SESSIONS' | translate }}</h2>
+    <a *appCan="can.Booking.View" class="go" routerLink="/bookings">{{ 'OVERVIEW.SESSIONS_TOTAL' | translate: { count: summary.sessionsCount } }}<i class="pi pi-angle-left" aria-hidden="true"></i></a>
+  </header>
+  <div class="split" aria-hidden="true">
+    @for (part of segments(); track part.key) {
+      @if (part.count) {
+        <span [class]="'split__part split__part--' + part.key" [style.flex-grow]="part.count"></span>
+      }
+    }
+  </div>
+  <ul class="legend">
+    @for (part of segments(); track part.key) {
+      <li><span [class]="'dot split__part--' + part.key" aria-hidden="true"></span><span>{{ part.label | translate }}</span><strong>{{ part.count }}</strong></li>
+    }
+  </ul>
+</section>
+
+<div class="figures">
+  <div class="figure">
+    <span class="muted">{{ 'OVERVIEW.MISSED_RATE' | translate }}</span>
+    <strong>{{ summary.weekMissedRate === null ? '—' : summary.weekMissedRate + '%' }}</strong>
+    @if (summary.weekMissedRateChange !== null) {
+      <small [class.worse]="summary.weekMissedRateChange > 0"><bdi dir="ltr">{{ signed(summary.weekMissedRateChange) }}</bdi> {{ 'OVERVIEW.POINTS' | translate }}</small>
+    }
+  </div>
+  <div class="figure">
+    <span class="muted">{{ 'OVERVIEW.RATING' | translate }}</span>
+    <strong><bdi dir="ltr">{{ summary.averageRating === null ? '—' : summary.averageRating + ' / 5' }}</bdi></strong>
+  </div>
+  <div class="figure">
+    <span class="muted">{{ 'OVERVIEW.REVIEWS' | translate }}</span>
+    <strong>{{ summary.reviewsCount }}</strong>
+  </div>
+</div>
+
+<section class="sp-card">
+  <h2>{{ 'OVERVIEW.CAPACITY' | translate }}</h2>
+  @for (item of capacity(); track item.key) {
+    <div class="meter">
+      <div class="head">
+        @if (item.canOpen) {
+          <a class="go" [routerLink]="item.link">{{ item.label | translate }}<i class="pi pi-angle-left" aria-hidden="true"></i></a>
+        } @else {
+          <span>{{ item.label | translate }}</span>
+        }
+        <strong><bdi dir="ltr">{{ item.part }} / {{ item.total }}</bdi></strong>
+      </div>
+      <div class="meter__track" role="progressbar" [attr.aria-label]="item.label | translate" aria-valuemin="0" [attr.aria-valuemax]="item.total" [attr.aria-valuenow]="item.part">
+        <span [class]="'meter__fill meter__fill--' + item.key" [style.width.%]="share(item.part, item.total)"></span>
+      </div>
+    </div>
+  }
+</section>

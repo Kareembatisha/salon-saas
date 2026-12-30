@@ -1,0 +1,28 @@
+<form class="sp-form" (submit)="$event.preventDefault(); submit()">
+  <p class="sp-form__hint">{{ 'SERVICES.COPY_HINT' | translate }}</p>
+  <sp-select-field
+    [label]="'SERVICES.SOURCE_BRANCH' | translate"
+    [options]="branches()"
+    [clearable]="false"
+    [ngModel]="source()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="source.set(+$event)"
+  />
+  <sp-select-field
+    [label]="'SERVICES.TARGET_BRANCH' | translate"
+    [options]="branches()"
+    [clearable]="false"
+    [ngModel]="target()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="target.set(+$event)"
+  />
+  @if (same()) {
+    <p class="sp-error" role="alert">{{ 'SERVICES.SAME_BRANCH' | translate }}</p>
+  } @else if (count()) {
+    <p>{{ 'SERVICES.COPY_COUNT' | translate: { count: count(), branch: targetName() } }}</p>
+    <p class="sp-form__hint">{{ 'SERVICES.COPY_WARNING' | translate }}</p>
+  } @else {
+    <p class="sp-error">{{ 'SERVICES.SOURCE_EMPTY' | translate }}</p>
+  }
+  <sp-form-actions [submitLabel]="'SERVICES.COPY' | translate" [busy]="busy()" [disabled]="same() || !count()" (cancelled)="done.emit()" />
+</form>

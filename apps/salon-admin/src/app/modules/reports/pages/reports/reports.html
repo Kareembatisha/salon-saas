@@ -1,0 +1,121 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'REPORTS.TITLE' | translate" [description]="'REPORTS.DESCRIPTION' | translate">
+    <span class="sp-header-actions">
+      <p-button severity="secondary" [outlined]="true" [label]="'REPORTS.EXPORT_PDF' | translate" [loading]="service.exporting() === Format.Pdf" (onClick)="export(Format.Pdf)" />
+      <p-button severity="secondary" [outlined]="true" [label]="'REPORTS.EXPORT_EXCEL' | translate" [loading]="service.exporting() === Format.Excel" (onClick)="export(Format.Excel)" />
+    </span>
+  </sp-page-header>
+
+  <sp-list-toolbar hasFilters [activeCount]="activeFilters()" (cleared)="clearFilters()">
+    <sp-select-field class="sp-narrow" [clearable]="false" [label]="'REPORTS.PERIOD' | translate" [options]="periods()" [ngModel]="period()" (ngModelChange)="pickPeriod($event)" />
+    @if (period() === Period.Custom) {
+      <sp-date-field [label]="'COMMON.START_DATE' | translate" [max]="today" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+      <sp-date-field [label]="'COMMON.END_DATE' | translate" [min]="from()" [max]="today" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+      @if (problem(); as issue) {
+        <p class="sp-error" role="alert">{{ 'REPORTS.RANGE_' + issue | translate }}</p>
+      }
+    }
+  </sp-list-toolbar>
+
+  @if (service.loading()) {
+    <div class="sp-stats sp-stats--four" aria-busy="true" [spSkeleton]="['6rem', '6rem', '6rem', '6rem']"></div>
+    <div class="sp-page" aria-busy="true" [spSkeleton]="['14rem', '10rem']"></div>
+  } @else if (service.data(); as data) {
+    <p class="sp-form__hint">{{ periodLine() }}</p>
+    <div class="sp-stats sp-stats--four">
+      <sp-stat-card
+        [label]="'REPORTS.REVENUE' | translate"
+        [value]="'COMMON.MONEY' | translate: { amount: number(data.summary.revenue) }"
+        [hint]="revenueChange().text"
+        [hintTone]="revenueChange().tone"
+      />
+      <sp-stat-card [label]="'REPORTS.BOOKINGS' | translate" [value]="number(data.summary.bookingsCount)" [hint]="'REPORTS.BOOKINGS_HINT' | translate: data.summary" />
+      <sp-stat-card
+        [label]="'REPORTS.MISSED_RATE' | translate"
+        [value]="data.summary.missedRate === null ? '—' : data.summary.missedRate + '%'"
+        [hint]="missedChange().text"
+        [hintTone]="missedChange().tone"
+      />
+      <sp-stat-card [label]="'REPORTS.BRANCH_RATING' | translate" [value]="data.summary.averageRating ?? '—'" [hint]="'OVERVIEW.REVIEWS_COUNT' | translate: { count: data.summary.reviewsCount }" />
+    </div>
+    <div class="sp-stats sp-stats--fill">
+      <sp-stat-card [label]="'REPORTS.PENALTIES' | translate" [value]="'COMMON.MONEY' | translate: { amount: number(data.summary.penaltiesTotal) }" />
+      <sp-stat-card [label]="'REPORTS.POINTS_USED' | translate" [value]="number(data.summary.pointsUsed)" [hint]="'COMMON.MONEY' | translate: { amount: number(data.summary.pointsDiscount) }" />
+      @if (data.summary.customersPointsBalance !== null) {
+        <sp-stat-card [label]="'REPORTS.POINTS_BALANCE' | translate" [value]="number(data.summary.customersPointsBalance)" />
+      }
+    </div>
+
+    <section class="sp-card sp-form">
+      @let chartTitle = (monthly() ? 'REPORTS.REVENUE_BY_MONTH' : 'REPORTS.REVENUE_BY_DAY') | translate;
+      <h2>{{ chartTitle }}</h2>
+      <sp-bar-chart style="--bars-height: 176px" hideValues [bars]="bars()" [label]="chartTitle" />
+    </section>
+
+    <!-- One branch has nothing to be compared with. -->
+    @if (branchRows().length > 1) {
+      <h2 class="sp-section-title">{{ 'REPORTS.BRANCHES' | translate }}</h2>
+      <sp-data-table [columns]="branchColumns()" [rows]="branchRows()" [emptyHeading]="'REPORTS.EMPTY' | translate">
+        <ng-template spCell="name" let-row>{{ name(row) }}</ng-template>
+        <ng-template spCell="money" let-row>{{ 'COMMON.MONEY' | translate: { amount: row.revenue.toLocaleString('en-US') } }}</ng-template>
+        <ng-template spCell="missed" let-row>{{ row.missedRate === null ? '—' : row.missedRate + '%' }}</ng-template>
+        <ng-template spCell="rating" let-row>{{ row.averageRating ?? '—' }}</ng-template>
+      </sp-data-table>
+    }
+
+    <h2 class="sp-section-title">{{ 'REPORTS.BARBERS' | translate }}</h2>
+    <sp-data-table [columns]="barberColumns()" [rows]="barberRows()" [emptyHeading]="'REPORTS.EMPTY' | translate">
+      <ng-template spCell="fullName" let-row>{{ row.fullName }}{{ row.isActive ? '' : ' · ' + ('REPORTS.SUSPENDED' | translate) }}</ng-template>
+      <ng-template spCell="money" let-row>{{ 'COMMON.MONEY' | translate: { amount: row.revenue.toLocaleString('en-US') } }}</ng-template>
+      <ng-template spCell="rating" let-row>
+        {{ row.averageRating === null ? '—' : row.averageRating + ' · ' + ('OVERVIEW.REVIEWS_COUNT' | translate: { count: row.reviewsCount }) }}
+      </ng-template>
+    </sp-data-table>
+
+    <section class="sp-card sp-form">
+      <h2>{{ 'REPORTS.PEAK' | translate }}</h2>
+      @if (data.peakHours.peakFromHour !== null) {
+        <dl class="sp-facts">
+          <dt>{{ 'REPORTS.PEAK_HOURS' | translate }}</dt>
+          <dd><bdi>{{ data.peakHours.peakFromHour }}:00 – {{ data.peakHours.peakToHour }}:00</bdi></dd>
+          <dt>{{ 'REPORTS.BUSIEST_DAY' | translate }}</dt>
+          <dd>{{ 'DAYS.' + data.peakHours.busiestDay | translate }}</dd>
+        </dl>
+        <app-peak-heatmap [data]="data.peakHours" />
+      }
+    </section>
+
+    <div class="sp-cards">
+      <section class="sp-card sp-form">
+        <h2>{{ 'REPORTS.PAYMENT_METHODS' | translate }}</h2>
+        <dl class="sp-facts">
+          @for (method of data.paymentMethods; track method.method) {
+            <dt>{{ 'BOOKINGS.METHOD_' + method.method | translate }} · {{ method.percent }}%</dt>
+            <dd>{{ 'COMMON.MONEY' | translate: { amount: number(method.revenue) } }}</dd>
+          }
+        </dl>
+      </section>
+      <section class="sp-card sp-form">
+        <h2>{{ 'REPORTS.SOURCES' | translate }}</h2>
+        <dl class="sp-facts">
+          @for (row of data.sources; track row.source) {
+            <dt>{{ 'BOOKINGS.SOURCE_' + row.source | translate }} · {{ 'REPORTS.SOURCE_COUNT' | translate: { count: row.bookingsCount } }}</dt>
+            <dd>{{ 'COMMON.MONEY' | translate: { amount: number(row.revenue) } }}</dd>
+          }
+        </dl>
+        <p class="sp-form__hint">{{ 'REPORTS.SALON_NOTE' | translate }}</p>
+      </section>
+      <section class="sp-card sp-form">
+        <h2>{{ 'REPORTS.MOST_BOOKED' | translate }}</h2>
+        <dl class="sp-facts">
+          @for (item of data.mostBooked; track item.itemType + '-' + item.id) {
+            <dt>{{ name(item) }}</dt>
+            <dd>{{ number(item.count) }}</dd>
+          }
+        </dl>
+      </section>
+    </div>
+  } @else if (service.failed()) {
+    <sp-load-error (retry)="reload()" />
+  }
+</div>

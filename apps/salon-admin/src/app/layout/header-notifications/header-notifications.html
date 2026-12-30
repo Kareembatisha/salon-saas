@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="bell"
+  aria-haspopup="dialog"
+  [attr.aria-label]="('NOTIFICATIONS.TITLE' | translate) + (alerts.unread() ? ' (' + alerts.unread() + ')' : '')"
+  (click)="notifications.toggle($event)"
+>
+  <i class="pi pi-bell" aria-hidden="true"></i>
+  @if (alerts.unread()) {
+    <span class="bell__count" aria-hidden="true">{{ alerts.unread() }}</span>
+  }
+</button>
+<p-popover #notifications styleClass="sp-popover-flush">
+  <ng-template #content>
+    <app-notification-list (opened)="notifications.hide()" />
+  </ng-template>
+</p-popover>

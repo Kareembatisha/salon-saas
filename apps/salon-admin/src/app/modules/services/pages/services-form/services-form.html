@@ -1,0 +1,66 @@
+<div class="sp-page">
+  <sp-page-header [heading]="heading()" [description]="'SERVICES.FORM_DESCRIPTION' | translate" [crumbs]="crumbs()" [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate" />
+
+  @if (form(); as f) {
+    <form class="sp-page" [formGroup]="f" (ngSubmit)="submit(f)" novalidate>
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'SERVICES.NAME_SECTION' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'SERVICES.NAME_HINT' | translate }}</p>
+        </div>
+        <div class="sp-form__row">
+          <sp-text-field formControlName="nameAr" [label]="'SERVICES.NAME_AR' | translate" [error]="nameError(f, 'nameAr')" />
+          <sp-text-field formControlName="nameEn" [label]="'SERVICES.NAME_EN' | translate" [error]="nameError(f, 'nameEn')" />
+        </div>
+      </section>
+
+      <section class="sp-card sp-form" formArrayName="branches">
+        <div>
+          <h2>{{ 'SERVICES.PRICES_SECTION' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'SERVICES.PRICES_HINT' | translate }}</p>
+        </div>
+        <div class="row row--head" aria-hidden="true">
+          <span>{{ 'COMMON.BRANCH' | translate }}</span>
+          <span>{{ 'SERVICES.ACTIVE' | translate }}</span>
+          <span>{{ 'SERVICES.DURATION_FIELD' | translate }}</span>
+          <span>{{ 'SERVICES.PRICE_FIELD' | translate }}</span>
+          <span></span>
+        </div>
+        @if (f.controls.branches.length > 1) {
+          <div class="row">
+            <div>
+              <strong>{{ 'SERVICES.ALL_BRANCHES' | translate }}</strong>
+              <p class="sp-form__hint">{{ 'SERVICES.ALL_HINT' | translate }}</p>
+            </div>
+            <span></span>
+            <label class="cell"><span>{{ 'SERVICES.DURATION_FIELD' | translate }}</span><input #allDuration class="sp-input" type="number" /></label>
+            <label class="cell"><span>{{ 'SERVICES.PRICE_FIELD' | translate }}</span><input #allPrice class="sp-input" type="number" /></label>
+            <p-button type="button" severity="secondary" [outlined]="true" [label]="'SERVICES.APPLY_ALL' | translate" (onClick)="applyToAll(f, allDuration.value, allPrice.value)" />
+          </div>
+        }
+        @for (row of f.controls.branches.controls; track row.controls.branchId.value) {
+          @let branch = branchName(row.controls.branchId.value);
+          <div class="row" [formGroupName]="$index">
+            <strong>{{ branch }}</strong>
+            <span class="active">
+              <p-toggleswitch formControlName="isActive" [ariaLabel]="('SERVICES.ACTIVE' | translate) + ' ' + branch" />
+              {{ 'SERVICES.ACTIVE' | translate }}
+            </span>
+            <label class="cell"><span>{{ 'SERVICES.DURATION_FIELD' | translate }}</span><input class="sp-input" type="number" formControlName="durationMinutes" [attr.aria-label]="('SERVICES.DURATION_FIELD' | translate) + ' ' + branch" /></label>
+            <label class="cell"><span>{{ 'SERVICES.PRICE_FIELD' | translate }}</span><input class="sp-input" type="number" formControlName="price" [attr.aria-label]="('SERVICES.PRICE_FIELD' | translate) + ' ' + branch" /></label>
+            @if (f.controls.branches.length > 1) {
+              <p-button type="button" severity="secondary" [outlined]="true" icon="pi pi-copy" [ariaLabel]="('SERVICES.COPY_TO_ALL' | translate) + ' — ' + branch" [title]="'SERVICES.COPY_TO_ALL' | translate" (onClick)="copyToAll(f, $index)" />
+            } @else {
+              <span></span>
+            }
+            @if (rowError(row); as key) {
+              <p class="sp-error" role="alert">{{ key | translate }}</p>
+            }
+          </div>
+        }
+      </section>
+
+      <sp-form-actions [submitLabel]="(id() ? 'COMMON.SAVE_CHANGES' : 'SERVICES.CREATE') | translate" [busy]="busy()" (cancelled)="back()" />
+    </form>
+  }
+</div>

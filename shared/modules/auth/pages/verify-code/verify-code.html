@@ -1,0 +1,24 @@
+<app-auth-shell heading="AUTH.CHECK_EMAIL">
+  <div class="head">
+    <span class="icon" aria-hidden="true"><i class="pi pi-envelope"></i></span>
+    <h1>{{ 'AUTH.CHECK_EMAIL' | translate }}</h1>
+    <p>{{ 'AUTH.CODE_SENT_TO' | translate }}<br /><bdi>{{ email() }}</bdi></p>
+  </div>
+  <div class="stack" (keydown.enter)="submit()">
+    <app-code-input [invalid]="!!failure()" (changed)="enter($event)" />
+    @if (failure()) {
+      <p class="alert" role="alert">{{ failure() | translate }}</p>
+    }
+    <p class="muted" role="status">{{ busy() ? ('AUTH.VERIFYING' | translate) : '' }}</p>
+    @if (retryable()) {
+      <p-button [label]="'AUTH.RETRY' | translate" (onClick)="submit()" />
+    }
+    @if (waiting()) {
+      <p class="muted">{{ 'AUTH.RESEND_IN' | translate: { time: clock() } }}</p>
+    } @else {
+      <button type="button" class="link" [disabled]="resending()" (click)="resend()">{{ 'AUTH.RESEND' | translate }}</button>
+    }
+    <a class="link" routerLink="/forgot-password">{{ 'AUTH.CHANGE_EMAIL' | translate }}</a>
+    <a class="link link--divided" routerLink="/login">{{ 'AUTH.BACK_TO_LOGIN' | translate }}</a>
+  </div>
+</app-auth-shell>

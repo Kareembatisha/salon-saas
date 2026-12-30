@@ -1,0 +1,18 @@
+<div class="row" dir="ltr" role="group" [attr.aria-label]="'AUTH.OTP_GROUP_LABEL' | translate">
+  @for (digit of digits(); track $index; let i = $index) {
+    <input
+      #box
+      class="box"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      [value]="digit"
+      [attr.aria-label]="'AUTH.OTP_DIGIT_LABEL' | translate: { index: i + 1, total: digits().length }"
+      [attr.aria-invalid]="invalid() ? true : null"
+      (input)="onInput(i, $event)"
+      (keydown)="onKeydown(i, $event)"
+      (paste)="onPaste(i, $event)"
+      (focus)="select($event)"
+    />
+  }
+</div>

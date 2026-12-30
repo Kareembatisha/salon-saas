@@ -1,0 +1,39 @@
+<fieldset class="week">
+  <legend>{{ 'BARBERS.WORK_DAYS' | translate }}</legend>
+  <p class="sp-form__hint">{{ 'BARBERS.WORK_DAYS_HINT' | translate }}</p>
+  @for (day of days(); track day.dayOfWeek) {
+    <div class="week__day">
+      <label>
+        <input type="checkbox" [checked]="day.isWorking" (change)="toggle(day.dayOfWeek, $any($event.target).checked)" />
+        <span>{{ 'DAYS.' + day.dayOfWeek | translate }}</span>
+      </label>
+      @if (!day.isWorking) {
+        <span class="sp-form__hint">{{ 'BARBERS.DAY_OFF' | translate }}</span>
+      } @else if (custom(day)) {
+        <div class="week__times">
+          <input class="sp-input" type="time" [attr.aria-label]="'BARBERS.FROM' | translate" [value]="short(day.startTime)" (change)="patch(day.dayOfWeek, { startTime: $any($event.target).value || null })" />
+          <input class="sp-input" type="time" [attr.aria-label]="'BARBERS.TO' | translate" [value]="short(day.endTime)" (change)="patch(day.dayOfWeek, { endTime: $any($event.target).value || null })" />
+          <button type="button" class="week__reset" [attr.aria-label]="'BARBERS.BRANCH_HOURS_BACK' | translate" [title]="'BARBERS.BRANCH_HOURS_BACK' | translate" (click)="reset(day.dayOfWeek)">
+            <i class="pi pi-undo" aria-hidden="true"></i>
+          </button>
+        </div>
+      } @else {
+        @let branch = branchDay(day.dayOfWeek);
+        <div class="week__branch">
+          <span class="sp-form__hint">
+            @if (!branch) {
+              {{ 'BARBERS.BRANCH_HOURS' | translate }}
+            } @else if (branch.isOpen) {
+              {{ range(branch) }} ({{ 'BARBERS.BRANCH_HOURS' | translate }})
+            } @else {
+              {{ 'BARBERS.BRANCH_CLOSED' | translate }}
+            }
+          </span>
+          @if (!branch || branch.isOpen) {
+            <button type="button" class="sp-link" (click)="change(day.dayOfWeek)">{{ 'BARBERS.CHANGE_HOURS' | translate }}</button>
+          }
+        </div>
+      }
+    </div>
+  }
+</fieldset>

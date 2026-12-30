@@ -1,1 +1,5 @@
 <router-outlet />
+<!-- Loaded right after start: it keeps the toast and dialog code out of the first download. -->
+@defer (on immediate) {
+  <sp-feedback-host />
+}

@@ -9,6 +9,8 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { map } from 'rxjs';
+import { BarChart } from '@shared/components/bar-chart/bar-chart';
+import { StatCard } from '@shared/components/stat-card/stat-card';
 import { DateField } from '@shared/components/date-field/date-field';
 import { ImageUpload } from '@shared/components/image-upload/image-upload';
 import { SelectField } from '@shared/components/select-field/select-field';
@@ -45,6 +47,8 @@ interface DemoRow {
     SkeletonModule,
     TableModule,
     ToggleSwitchModule,
+    BarChart,
+    StatCard,
     DateField,
     Field,
     ImageUpload,
@@ -69,6 +73,7 @@ export class DesignSystem {
   private readonly translate = inject(TranslateService);
 
   protected readonly payments = ['cash', 'card'];
+  protected readonly bars = [3, 5, 8, 6, 9, 4, 2].map((value, i) => ({ label: `${10 + i}:00`, value, muted: i > 4 }));
   private readonly tones: Record<Status, StatusTone> = {
     CONFIRMED: 'success',
     PENDING: 'warning',

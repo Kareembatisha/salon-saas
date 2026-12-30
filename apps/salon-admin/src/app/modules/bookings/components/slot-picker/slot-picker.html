@@ -1,0 +1,29 @@
+@if (nearest(); as slot) {
+  <div class="suggest">
+    <span>
+      <strong>{{ 'BOOKINGS.NEW_NEAREST' | translate: { time: time(slot) } }}</strong>
+      <small>{{ 'BOOKINGS.NEW_NEAREST_HINT' | translate: { count: wait() } }}</small>
+    </span>
+    <p-button [label]="'BOOKINGS.NEW_NEAREST_PICK' | translate" (onClick)="picked.emit(slot.startAt)" />
+  </div>
+}
+
+<section class="sp-card">
+  <div class="head">
+    <h2 class="sp-step-title" data-step="2">{{ 'BOOKINGS.NEW_PICK_TIME' | translate }}</h2>
+    <span class="muted">{{ 'BOOKINGS.NEW_DURATION' | translate: { count: data().durationMinutes } }}</span>
+  </div>
+  @for (group of groups(); track group.label) {
+    <h3>{{ group.label | translate }}</h3>
+    <div class="grid">
+      @for (slot of group.slots; track slot.startAt) {
+        <button type="button" [attr.aria-pressed]="selected() === slot.startAt" [disabled]="!slot.isAvailable" (click)="picked.emit(slot.startAt)">
+          <bdi>{{ time(slot) }}</bdi>
+          @if (!slot.isAvailable) {
+            <small>{{ 'BOOKINGS.NEW_BOOKED' | translate }}</small>
+          }
+        </button>
+      }
+    </div>
+  }
+</section>

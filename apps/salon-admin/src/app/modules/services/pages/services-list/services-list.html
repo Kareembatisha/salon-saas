@@ -1,0 +1,102 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'SERVICES.TITLE' | translate" [description]="'SERVICES.DESCRIPTION' | translate: { branch: branch.name() }">
+    <div class="sp-header-actions">
+      <ng-container *appCan="can.Edit">
+        <p-button severity="secondary" [outlined]="true" [label]="'SERVICES.COPY' | translate" (onClick)="panel.set('copy')" />
+        <p-button severity="secondary" [outlined]="true" [label]="'SERVICES.ADJUST' | translate" (onClick)="adjust([])" />
+      </ng-container>
+      <p-button *appCan="can.Create" routerLink="/services/new" [label]="'SERVICES.ADD' | translate" />
+    </div>
+  </sp-page-header>
+
+  <div class="sp-stats">
+    <sp-stat-card [label]="'SERVICES.TOTAL' | translate" [value]="service.extra('total')" />
+    <sp-stat-card [label]="'SERVICES.ACTIVE_COUNT' | translate" [value]="service.extra('active')" />
+    <sp-stat-card [label]="'SERVICES.UNPRICED' | translate" [value]="service.extra('unpriced')" />
+  </div>
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'SERVICES.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="service.query().isActive === undefined ? 0 : 1"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="filterStatus(undefined)"
+  >
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="statusValue()" (changed)="filterStatus($event)" />
+  </sp-list-toolbar>
+
+  <sp-data-table
+    #table
+    [selectable]="canRemove"
+    [clickable]="canEdit"
+    (opened)="edit($event.id)"
+    [dimmed]="isOff"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || service.query().isActive !== undefined"
+    (cleared)="service.setFilters({ search: undefined, isActive: undefined })"
+    [emptyHeading]="'SERVICES.EMPTY' | translate"
+    [emptyText]="'SERVICES.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="name" let-row>{{ name(row) }}<small class="sp-form__hint"><bdi>{{ otherName(row) }}</bdi></small></ng-template>
+    <ng-template spCell="duration" let-row>
+      @if (row.pricing.isPriced) {
+        <i class="pi pi-clock sp-muted-icon" aria-hidden="true"></i>{{ 'SERVICES.MINUTES' | translate: { count: row.pricing.durationMinutes } }}
+      } @else {
+        —
+      }
+    </ng-template>
+    <ng-template spCell="price" let-row>
+      @if (row.pricing.isPriced) {
+        <sp-money [amount]="row.pricing.price" />
+      } @else {
+        <sp-status tone="warning">{{ 'SERVICES.NOT_PRICED' | translate }}</sp-status>
+      }
+    </ng-template>
+    <ng-template spCell="status" let-row>
+      @if (canEdit) {
+        <sp-status-switch
+          #control
+          [on]="row.pricing.isActive"
+          [text]="(row.pricing.isActive ? 'SERVICES.ON' : 'SERVICES.OFF') | translate"
+          [label]="('SERVICES.ACTIVE' | translate) + ' ' + name(row)"
+          [disabled]="!row.pricing.isPriced || service.busy()"
+          [hint]="row.pricing.isPriced ? '' : ('SERVICES.PRICE_FIRST' | translate)"
+          (flipped)="toggle(row, control)"
+        />
+      } @else {
+        <sp-status [tone]="row.pricing.isActive ? 'success' : 'neutral'">{{ (row.pricing.isActive ? 'SERVICES.ON' : 'SERVICES.OFF') | translate }}</sp-status>
+      }
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <button *appCan="can.Edit" spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="edit(row.id)"></button>
+      <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="remove(row)"></button>
+    </ng-template>
+    <ng-container bulk>
+      <ng-container *appCan="can.Edit">
+        <p-button icon="pi pi-play" severity="secondary" [outlined]="true" [label]="'COMMON.ACTIVATE' | translate" (onClick)="setMany(table.selected(), true)" />
+        <p-button icon="pi pi-pause" severity="secondary" [outlined]="true" [label]="'COMMON.DEACTIVATE' | translate" (onClick)="setMany(table.selected(), false)" />
+        <p-button icon="pi pi-percentage" severity="secondary" [outlined]="true" [label]="'SERVICES.ADJUST' | translate" (onClick)="adjust(table.selected())" />
+      </ng-container>
+      <p-button severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany(table.selected())" />
+    </ng-container>
+  </sp-data-table>
+
+  <sp-side-panel
+    [heading]="(panel() === 'copy' ? 'SERVICES.COPY_TITLE' : 'SERVICES.ADJUST_TITLE') | translate"
+    [open]="panel() !== null"
+    (openChange)="!$event && panel.set(null)"
+  >
+    @if (panel() === 'adjust') {
+      <app-adjust-prices-form [initialBranchId]="branch.id()" [serviceIds]="picked()" (done)="panel.set(null)" />
+    } @else if (panel() === 'copy') {
+      <app-copy-prices-form [initialBranchId]="branch.id()" (done)="panel.set(null)" />
+    }
+  </sp-side-panel>
+</div>

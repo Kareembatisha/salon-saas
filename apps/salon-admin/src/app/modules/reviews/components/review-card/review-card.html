@@ -1,0 +1,105 @@
+<article class="sp-card" [class.is-hidden]="review().isHidden">
+  <header class="top">
+    <div class="who">
+      <input *appCan="can.Edit" type="checkbox" [checked]="selected()" [attr.aria-label]="'REVIEWS.SELECT' | translate: { name: review().customerName }" (change)="toggled.emit()" />
+      <span class="avatar" aria-hidden="true">{{ review().customerName.charAt(0) }}</span>
+      <span class="who__text">
+        @if (canSeeCustomer()) {
+          <a class="who__name" [routerLink]="['/reviews/customers', review().customerId]" [title]="review().customerName">{{ review().customerName }}</a>
+        } @else {
+          <strong class="who__name" [title]="review().customerName">{{ review().customerName }}</strong>
+        }
+        <span class="muted">
+          {{ when.date(review().createdAt) }} ·
+          @if (canSeeBooking()) {
+            <a class="link" [routerLink]="['/reviews', review().bookingId]">{{ 'BOOKINGS.BOOKING' | translate }} <bdi>#{{ review().bookingNumber }}</bdi></a>
+          } @else {
+            {{ 'BOOKINGS.BOOKING' | translate }} <bdi>#{{ review().bookingNumber }}</bdi>
+          }
+        </span>
+      </span>
+    </div>
+    <div class="badges">
+      @if (review().isLowRating) {
+        <sp-status tone="warning" [dot]="false">{{ 'REVIEWS.LOW' | translate }}</sp-status>
+      }
+      @if (review().openReportsCount) {
+        <sp-status tone="danger" [dot]="false">{{ 'REVIEWS.OPEN_REPORT' | translate }}</sp-status>
+      }
+    </div>
+  </header>
+
+  <ul class="scores">
+    @for (score of scores(); track score.label) {
+      <li>
+        <span class="muted">{{ score.label | translate }} · {{ score.who }}</span>
+        <span class="sp-stars" [class.low]="score.rating <= 2" role="img" [attr.aria-label]="stars(score.rating)">{{ '★★★★★'.slice(0, score.rating) }}{{ '☆☆☆☆☆'.slice(score.rating) }}</span>
+      </li>
+    }
+  </ul>
+
+  @if (review().comment) {
+    <p #comment class="comment" [class.is-clamped]="!expanded()" dir="auto">{{ review().comment }}</p>
+    @if (overflowing()) {
+      <button type="button" class="more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">{{ (expanded() ? 'REVIEWS.LESS' : 'REVIEWS.MORE') | translate }}</button>
+    }
+  } @else {
+    <p class="muted">{{ 'REVIEWS.NO_COMMENT' | translate }}</p>
+  }
+
+  @if (review().reports[0]; as latest) {
+    <div class="box" [class.box--open]="review().openReportsCount">
+      @if (review().reports.length === 1 || allReports()) {
+        <ul class="reports">
+          @for (report of review().reports; track report.id) {
+            <li>
+              <strong>{{ 'REVIEWS.REPORT_BY' | translate: { name: report.customerName } }} · {{ 'REVIEWS.REASON_' + report.reason | translate }}</strong>
+              @if (report.note) {
+                <span dir="auto">{{ report.note }}</span>
+              }
+              @if (report.resolvedAt) {
+                <span class="muted">{{ 'REVIEWS.RESOLVED_BY' | translate: { name: report.resolvedByName } }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <strong>
+          {{ (review().reports.length === 2 ? 'REVIEWS.REPORTS_TWO' : 'REVIEWS.REPORTS') | translate: { count: review().reports.length } }} ·
+          {{ 'REVIEWS.LATEST_BY' | translate: { name: latest.customerName } }} ({{ 'REVIEWS.REASON_' + latest.reason | translate }})
+        </strong>
+      }
+      @if (review().reports.length > 1) {
+        <button type="button" class="more" [attr.aria-expanded]="allReports()" (click)="allReports.set(!allReports())">{{ (allReports() ? 'REVIEWS.LESS' : 'REVIEWS.ALL_REPORTS') | translate }}</button>
+      }
+    </div>
+  }
+
+  @if (review().isHidden && review().hiddenAt) {
+    <div class="box">
+      <strong>{{ 'REVIEWS.HIDDEN_BY' | translate: { name: review().hiddenByName, date: when.date(review().hiddenAt!) } }}</strong>
+      @if (review().hideNote) {
+        <span>{{ 'REVIEWS.NOTE_SHOWN' | translate }}: <bdi>{{ review().hideNote }}</bdi></span>
+      }
+    </div>
+  }
+
+  <footer>
+    <span class="muted">
+      {{ items().shown }}
+      @if (items().rest) {
+        <button type="button" class="more" (click)="allItems.set(true)">{{ (items().rest === 1 ? 'REVIEWS.MORE_SERVICE' : 'REVIEWS.MORE_SERVICES') | translate: { count: items().rest } }}</button>
+      }
+    </span>
+    <span class="actions" *appCan="can.Edit">
+      @if (review().isHidden) {
+        <p-button severity="secondary" [outlined]="true" [label]="'REVIEWS.SHOW' | translate" (onClick)="shown.emit()" />
+      } @else {
+        <p-button severity="secondary" [outlined]="true" [label]="'REVIEWS.HIDE' | translate" (onClick)="hidden.emit()" />
+        @if (review().openReportsCount) {
+          <p-button severity="secondary" [outlined]="true" [label]="'REVIEWS.DISMISS' | translate" (onClick)="dismissed.emit()" />
+        }
+      }
+    </span>
+  </footer>
+</article>

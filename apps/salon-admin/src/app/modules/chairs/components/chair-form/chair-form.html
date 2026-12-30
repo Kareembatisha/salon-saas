@@ -1,0 +1,10 @@
+<form class="sp-form" [formGroup]="form()" (ngSubmit)="submit()" novalidate>
+  <p class="sp-form__hint">{{ (editing() ? 'CHAIRS.EDIT_HINT' : 'CHAIRS.FORM_HINT') | translate }}</p>
+  <sp-select-field formControlName="branchId" [label]="('COMMON.BRANCH' | translate) + ' *'" [options]="branches()" [error]="error('branchId') ? (error('branchId') | translate) : ''" />
+  @if (editing()) {
+    <p class="sp-form__hint"><i class="pi pi-lock" aria-hidden="true"></i> {{ 'CHAIRS.BRANCH_LOCKED' | translate }}</p>
+  }
+  <sp-text-field formControlName="name" [label]="('CHAIRS.NAME' | translate) + ' *'" [error]="error('name') ? (error('name') | translate) : ''" />
+  <p class="sp-form__hint">{{ 'CHAIRS.NAME_HINT' | translate }}</p>
+  <sp-form-actions [submitLabel]="(editing() ? 'COMMON.SAVE' : 'CHAIRS.CREATE') | translate" [busy]="busy()" (cancelled)="done.emit()" />
+</form>

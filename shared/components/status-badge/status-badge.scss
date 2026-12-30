@@ -11,6 +11,21 @@
   white-space: nowrap;
 }
 
+:host::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: v.$space-2;
+  border-radius: v.$radius-full;
+  background: currentcolor;
+  vertical-align: middle;
+}
+
+:host(.no-dot)::before {
+  content: none;
+}
+
 :host([data-tone='success']) {
   background: v.$success-bg;
   color: v.$success-text;

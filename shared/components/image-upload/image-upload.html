@@ -1,24 +1,44 @@
-<label class="drop" [class.drop--filled]="preview()">
-  <input
-    #file
-    type="file"
-    class="sp-sr-only"
-    accept="image/png,image/jpeg,image/webp"
-    [disabled]="disabled()"
-    (change)="pick(file)"
-  />
-  @if (preview()) {
-    <img [src]="preview()" [alt]="label()" />
-  } @else {
-    <i class="pi pi-image" aria-hidden="true"></i>
-    <span>{{ label() }}</span>
-    <small>{{ 'COMMON.IMAGE_RULES' | translate: { size: maxMb() } }}</small>
-  }
-</label>
-@if (preview() && !disabled()) {
+@if (avatar()) {
+  <div class="avatar">
+    <span class="avatar__picture">
+      @if (preview() || currentUrl()) {
+        <img [src]="preview() || currentUrl()" [alt]="label()" />
+      } @else {
+        {{ fallback() }}
+      }
+    </span>
+    <label class="avatar__pick">
+      <input #photo type="file" class="sp-sr-only" accept="image/png,image/jpeg,image/webp" [disabled]="disabled()" (change)="pick(photo)" />
+      {{ 'COMMON.CHANGE_IMAGE' | translate }}
+    </label>
+    <small class="avatar__rules">{{ 'COMMON.IMAGE_RULES' | translate: { size: maxMb() } }}</small>
+  </div>
+} @else {
+  <label class="drop" [class.drop--filled]="preview() || currentUrl()">
+    <input
+      #file
+      type="file"
+      class="sp-sr-only"
+      accept="image/png,image/jpeg,image/webp"
+      [disabled]="disabled()"
+      (change)="pick(file)"
+    />
+    @if (preview() || currentUrl()) {
+      <img [src]="preview() || currentUrl()" [alt]="label()" />
+    } @else {
+      <i class="pi pi-image" aria-hidden="true"></i>
+      <span>{{ label() }}</span>
+      <small>{{ 'COMMON.IMAGE_RULES' | translate: { size: maxMb() } }}</small>
+    }
+  </label>
+}
+@if ((preview() || currentUrl()) && !disabled()) {
   <button type="button" class="remove" (click)="remove()">
     <i class="pi pi-trash" aria-hidden="true"></i>{{ 'COMMON.REMOVE_IMAGE' | translate }}
   </button>
+}
+@if (hint()) {
+  <p class="hint">{{ hint() }}</p>
 }
 @if (tooBig()) {
   <p class="error" role="alert">{{ 'COMMON.IMAGE_TOO_BIG' | translate: { size: maxMb() } }}</p>

@@ -1,0 +1,59 @@
+@if (userId() !== null && !details()) {
+  @if (failed()) {
+    <sp-load-error (retry)="load()" />
+  } @else {
+    <div class="sp-form" aria-busy="true" [spSkeleton]="['3rem', '3rem', '3rem', '3rem', '3rem', '5rem']"></div>
+  }
+} @else {
+  <form class="sp-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (userId() === null) {
+      <p class="sp-form__hint">{{ 'USERS.FORM_HINT' | translate }}</p>
+    }
+    <sp-text-field formControlName="fullName" [label]="('USERS.FULL_NAME' | translate) + ' *'" [error]="error('fullName')" />
+    <sp-text-field formControlName="email" type="email" [label]="('USERS.EMAIL' | translate) + ' *'" [error]="emailError()" />
+    <div class="sp-form__row">
+      <sp-select-field formControlName="countryCode" [clearable]="false" [label]="('USERS.COUNTRY_CODE' | translate) + ' *'" [options]="countryCodes()" />
+      <sp-text-field formControlName="phoneNumber" [label]="('USERS.PHONE' | translate) + ' *'" [error]="error('phoneNumber')" />
+    </div>
+    <sp-select-field formControlName="roleId" [clearable]="false" [label]="('USERS.ROLE' | translate) + ' *'" [options]="roles()" [error]="error('roleId')" />
+    @if (canUseAll()) {
+      <label class="sp-form__switch">
+        <span>{{ 'USERS.ALL_BRANCHES' | translate }}<br /><small class="sp-form__hint">{{ 'USERS.ALL_BRANCHES_HINT' | translate }}</small></span>
+        <p-toggleswitch formControlName="allBranches" />
+      </label>
+    }
+    @if (!form.controls.allBranches.value) {
+      <fieldset class="sp-form__checks" [disabled]="isSelf()">
+        <legend>{{ 'USERS.BRANCHES' | translate }} *</legend>
+        @for (branch of branches(); track branch.value) {
+          <label>
+            <input type="checkbox" [checked]="form.controls.branchIds.value.includes(+branch.value)" (change)="pickBranch(+branch.value, $any($event.target).checked)" />
+            <span>{{ branch.label }}</span>
+          </label>
+        }
+        @if (submitted() && branchesMissing()) {
+          <p class="sp-error" role="alert">{{ 'VALIDATION.branches' | translate }}</p>
+        }
+      </fieldset>
+    }
+    @if (isSelf()) {
+      <p class="sp-form__hint">{{ 'USERS.SELF_HINT' | translate }}</p>
+    }
+    @if (userId() !== null) {
+      <div class="sp-checks-row">
+        <label>
+          <input type="checkbox" [checked]="changingPassword()" (change)="changePassword($any($event.target).checked)" />
+          <span>{{ 'USERS.CHANGE_PASSWORD' | translate }}</span>
+        </label>
+      </div>
+    }
+    @if (userId() === null || changingPassword()) {
+      <div class="sp-form__row">
+        <sp-text-field formControlName="password" type="password" autocomplete="new-password" [label]="userId() === null ? ('USERS.PASSWORD' | translate) : ('USERS.NEW_PASSWORD' | translate) + ' *'" [error]="error('password')" />
+        <sp-text-field formControlName="passwordConfirmation" type="password" autocomplete="new-password" [label]="'USERS.CONFIRM_PASSWORD' | translate" [error]="mismatch()" />
+      </div>
+      <p class="sp-form__hint">{{ 'VALIDATION.password' | translate }}</p>
+    }
+    <sp-form-actions [submitLabel]="(userId() === null ? 'USERS.CREATE' : 'COMMON.SAVE') | translate" [busy]="busy()" (cancelled)="cancelled.emit()" />
+  </form>
+}

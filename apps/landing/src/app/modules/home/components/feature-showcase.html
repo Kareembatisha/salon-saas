@@ -1,0 +1,17 @@
+@let item = feature();
+<section class="show" [class.alt]="alternate()">
+  <div class="wrap split">
+    <div class="copy stagger" appReveal>
+      <h2>{{ item.title }}</h2>
+      <p>{{ item.text }}</p>
+      <ul class="checks">
+        @for (point of item.points; track point) { <li>{{ point }}</li> }
+      </ul>
+      <div class="gain"><small>{{ gainLabel }}</small><b>{{ item.gain }}</b></div>
+    </div>
+    <div class="media" appScrollProgress>
+      <figure class="window" [class.desk]="item.mobile"><img [src]="item.image.src" [alt]="item.image.alt" [width]="item.image.width" [height]="item.image.height" loading="lazy" /></figure>
+      @if (item.mobile; as mobile) { <figure class="device mob"><img [src]="mobile.src" [alt]="mobile.alt" width="780" height="1600" loading="lazy" /></figure> }
+    </div>
+  </div>
+</section>

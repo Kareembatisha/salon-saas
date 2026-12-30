@@ -1,0 +1,90 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'BARBERS.TITLE' | translate" [description]="'BARBERS.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" [label]="'BARBERS.ADD' | translate" (onClick)="open(null)" />
+  </sp-page-header>
+  <app-barbers-tabs />
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'BARBERS.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="service.query().isActive === undefined ? 0 : 1"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="filterStatus(undefined)"
+  >
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="statusValue()" (changed)="filterStatus($event)" />
+  </sp-list-toolbar>
+
+  <sp-data-table
+    [dimmed]="isOff"
+    [clickable]="canEdit"
+    (opened)="open($event.id)"
+    #table
+    [selectable]="canRemove"
+    [noun]="'BARBERS.NOUN' | translate"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || service.query().isActive !== undefined"
+    (cleared)="service.setFilters({ search: undefined, isActive: undefined })"
+    [emptyHeading]="'BARBERS.EMPTY' | translate"
+    [emptyText]="'BARBERS.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="fullName" let-row>
+      <span class="who">
+        @if (row.imageUrl) {
+          <img class="who__face" [src]="row.imageUrl" alt="" />
+        } @else {
+          <span class="who__face" aria-hidden="true">{{ row.fullName.charAt(0) }}</span>
+        }
+        {{ row.fullName }}
+      </span>
+    </ng-template>
+    <ng-template spCell="phone" let-row><a class="sp-link" [href]="'tel:' + row.phone"><bdi>{{ row.phone }}</bdi></a></ng-template>
+    <ng-template spCell="branch" let-row>{{ name({ nameAr: row.branchNameAr, nameEn: row.branchNameEn }) }}</ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="row.isActive ? 'success' : 'neutral'">{{ (row.isActive ? 'COMMON.ACTIVE' : 'BARBERS.STOPPED') | translate }}</sp-status>
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <ng-container *appCan="can.Edit">
+        <button spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="open(row.id)"></button>
+        <button
+          [spRowAction]="row.isActive ? 'pi pi-pause' : 'pi pi-play'"
+          [label]="(row.isActive ? 'COMMON.DEACTIVATE' : 'COMMON.ACTIVATE') | translate"
+          [disabled]="service.busy()"
+          (click)="toggle(row)"
+        ></button>
+      </ng-container>
+      <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="remove(row)"></button>
+    </ng-template>
+    <ng-container bulk>
+      <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany(table.selected())" />
+    </ng-container>
+  </sp-data-table>
+
+  <sp-side-panel
+    [heading]="(editing() === null ? 'BARBERS.ADD' : 'BARBERS.EDIT_TITLE') | translate"
+    [open]="editing() !== undefined"
+    (openChange)="!$event && editing.set(undefined)"
+  >
+    @if (editing() !== undefined) {
+      <div class="sp-form">
+        @if (editing() && canSchedule) {
+          <div class="sp-tabs" role="group" [attr.aria-label]="'BARBERS.EDIT_TITLE' | translate">
+            <button type="button" [attr.aria-pressed]="!onLeaves()" (click)="onLeaves.set(false)">{{ 'BARBERS.TAB_DATA' | translate }}</button>
+            <button type="button" [attr.aria-pressed]="onLeaves()" (click)="onLeaves.set(true)">{{ 'BARBERS.TAB_LEAVES' | translate }}</button>
+          </div>
+        }
+        <!-- Kept while the leaves show, so what was typed stays. -->
+        <app-barber-form [hidden]="onLeaves()" [barberId]="editing() ?? null" [branchId]="branchStore.selected()?.id ?? null" (done)="editing.set(undefined)" />
+        @if (onLeaves()) {
+          <app-barber-leaves [barberId]="editing()!" [barberName]="editingName()" />
+        }
+      </div>
+    }
+  </sp-side-panel>
+</div>

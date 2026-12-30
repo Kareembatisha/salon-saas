@@ -1,0 +1,96 @@
+@use 'variables' as v;
+@use '../panel' as p;
+
+@include p.panel;
+
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barber {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: v.$space-3;
+  padding-block: v.$space-3;
+  border-bottom: 1px solid v.$border;
+
+  &__who {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: v.$space-2;
+  }
+
+  &__work {
+    display: grid;
+    align-content: start;
+    gap: v.$space-2;
+  }
+}
+
+.job {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-3;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-md;
+
+  &--live {
+    border-color: v.$primary-soft;
+    background: v.$primary-soft;
+  }
+
+  &__time {
+    font-weight: v.$fw-bold;
+    white-space: nowrap;
+  }
+
+  &__main {
+    display: grid;
+    flex: 1;
+    gap: v.$space-1;
+    min-width: 0;
+  }
+
+  &__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$space-2;
+  }
+
+  &__link {
+    color: v.$text;
+    font-weight: v.$fw-medium;
+    text-decoration: none;
+  }
+}
+
+@container (max-width: 480px) {
+  .barber {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barber__who {
+    display: flex;
+    align-items: center;
+  }
+
+  .job {
+    flex-wrap: wrap;
+  }
+
+  .job p-button {
+    display: grid;
+    flex: 1 0 100%;
+  }
+}

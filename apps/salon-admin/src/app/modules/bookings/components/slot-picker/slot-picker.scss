@@ -1,0 +1,94 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  gap: v.$space-4;
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-lg;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+
+  small {
+    display: block;
+    font-size: v.$text-sm;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+h3 {
+  margin: 0;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+  font-weight: v.$fw-medium;
+}
+
+.muted {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: v.$space-2;
+
+  button {
+    display: grid;
+    place-content: center;
+    min-height: v.$control-height;
+    border: 1px solid v.$border-control;
+    border-radius: v.$radius-md;
+    background: v.$surface;
+    color: v.$text;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: v.$primary;
+      background: v.$primary;
+      color: v.$on-primary;
+    }
+
+    &:disabled {
+      border-color: v.$fill;
+      background: v.$fill;
+      color: v.$text-muted;
+      cursor: default;
+    }
+  }
+
+  small {
+    font-size: v.$text-xs;
+  }
+}
+
+@media (max-width: v.$bp-lg) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+// A phone has no room for the offer above the times.
+@media (max-width: v.$bp-sm) {
+  .suggest {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

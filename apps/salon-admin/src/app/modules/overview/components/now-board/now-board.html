@@ -1,0 +1,85 @@
+<section class="sp-card">
+  <header class="head">
+    <h2>{{ 'OVERVIEW.NOW' | translate }}</h2>
+    @if (canView()) {
+      <a class="go" routerLink="/bookings">{{ 'OVERVIEW.VIEW_ALL' | translate }}<i class="pi pi-angle-left" aria-hidden="true"></i></a>
+    }
+  </header>
+  <p class="muted">{{ 'OVERVIEW.NOW_NOTE' | translate }}</p>
+
+  @if (rows().length) {
+    <ul class="rows">
+      @for (row of shown(); track row.id) {
+        <li class="barber">
+          <div class="barber__who">
+            <strong>{{ row.name }}</strong>
+            <sp-status [tone]="tones[row.state]">{{ 'OVERVIEW.STATE_' + row.state | translate }}</sp-status>
+          </div>
+          <div class="barber__work">
+            @for (job of row.sessions; track job.bookingId) {
+              <div class="job job--live">
+                <div class="job__main">
+                  <span class="job__who">
+                    @if (canView()) {
+                      <a class="job__link" [routerLink]="['/bookings', job.bookingId]">{{ job.customerName }}</a>
+                    } @else {
+                      <strong>{{ job.customerName }}</strong>
+                    }
+                    @if (job.overMinutes) {
+                      <sp-status tone="warning">{{ 'OVERVIEW.OVER' | translate: { minutes: job.overMinutes } }}</sp-status>
+                    }
+                  </span>
+                  <span class="muted">{{ items(job.items) }}</span>
+                  <span class="muted">
+                    <bdi>#{{ job.bookingNumber }}</bdi> • {{ 'OVERVIEW.STARTED' | translate: { time: when.time(job.startedAt ?? job.startAt) } }}
+                    @if (job.expectedEndAt) {
+                      • {{ (job.overMinutes ? 'OVERVIEW.SHOULD_HAVE_ENDED' : 'OVERVIEW.ENDS_ABOUT') | translate: { time: when.time(job.expectedEndAt) } }}
+                    }
+                  </span>
+                </div>
+                @if (canManage()) {
+                  <p-button size="small" severity="secondary" [outlined]="true" [label]="'OVERVIEW.END_SESSION' | translate" (onClick)="finish.emit(job)" />
+                }
+              </div>
+            }
+            @for (job of row.upcoming; track job.bookingId) {
+              <div class="job">
+                <span class="job__time">{{ when.time(job.startAt) }}</span>
+                <div class="job__main">
+                  <span class="job__who">
+                    @if (canView()) {
+                      <a class="job__link" [routerLink]="['/bookings', job.bookingId]">{{ job.customerName }}</a>
+                    } @else {
+                      <strong>{{ job.customerName }}</strong>
+                    }
+                    @if (job.isLate) {
+                      <sp-status tone="danger">{{ 'OVERVIEW.LATE' | translate: { minutes: job.lateMinutes } }}</sp-status>
+                    }
+                  </span>
+                  <span class="muted">{{ items(job.items) }} • {{ moneyHidden() ? '•••' : job.totalPrice }} {{ 'COMMON.CURRENCY' | translate }}</span>
+                  <span class="muted"><bdi>#{{ job.bookingNumber }}</bdi> • {{ (job.canStart ? 'OVERVIEW.READY' : 'OVERVIEW.NOT_READY') | translate }}</span>
+                </div>
+                @if (canManage() && job.canStart) {
+                  <p-button size="small" [label]="'OVERVIEW.START_SESSION' | translate" (onClick)="start.emit(job)" />
+                }
+              </div>
+            }
+            @if (!row.sessions.length && !row.upcoming.length) {
+              <p class="muted">{{ 'OVERVIEW.NOTHING' | translate }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (!off().length) {
+    <p class="muted">{{ 'OVERVIEW.NO_BARBERS' | translate }}</p>
+  }
+
+  @if (hidden() && canView()) {
+    <a class="go" routerLink="/bookings">{{ 'OVERVIEW.MORE_BOOKINGS' | translate }}<i class="pi pi-angle-left" aria-hidden="true"></i></a>
+  }
+
+  @if (off().length) {
+    <p class="muted">{{ 'OVERVIEW.OFF_TODAY' | translate: { names: off().join('، ') } }}</p>
+  }
+</section>

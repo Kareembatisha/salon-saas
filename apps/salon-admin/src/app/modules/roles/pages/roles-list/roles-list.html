@@ -1,0 +1,47 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'ROLES.TITLE' | translate" [description]="'ROLES.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" [label]="'ROLES.ADD' | translate" (onClick)="editing.set(null)" />
+  </sp-page-header>
+
+  <sp-list-toolbar [searchLabel]="'ROLES.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  <sp-data-table
+    #table
+    [selectable]="canRemove"
+    [canSelect]="canSelect"
+    clickable
+    (opened)="open($event.id)"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search"
+    (cleared)="service.setFilters({ search: undefined })"
+    [emptyHeading]="'ROLES.EMPTY' | translate"
+    [emptyText]="'ROLES.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="permissions" let-row>{{ 'ROLES.PERMISSION_COUNT' | translate: { count: row.permissions.length } }}</ng-template>
+    <ng-template spCell="actions" let-row>
+      <button *appCan="can.Edit" spRowAction="pi pi-pencil" [label]="'ROLES.RENAME' | translate" (click)="editing.set(row)"></button>
+      @if (!row.countUsers) {
+        <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="remove(row)"></button>
+      }
+    </ng-template>
+    <ng-container bulk>
+      <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany(table.selected())" />
+    </ng-container>
+  </sp-data-table>
+
+  <sp-side-panel
+    [heading]="(editing() ? 'ROLES.RENAME' : 'ROLES.ADD') | translate"
+    [open]="editing() !== undefined"
+    (openChange)="!$event && editing.set(undefined)"
+  >
+    @if (editing() !== undefined) {
+      <app-role-name-form [role]="editing() ?? null" (done)="editing.set(undefined)" />
+    }
+  </sp-side-panel>
+</div>

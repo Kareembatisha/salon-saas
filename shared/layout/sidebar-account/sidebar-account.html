@@ -1,0 +1,12 @@
+@if (session(); as session) {
+  <a class="who" routerLink="/profile" [attr.title]="'LAYOUT.PROFILE' | translate">
+    <span class="who__avatar" aria-hidden="true">{{ initials() }}</span>
+    <span class="who__text" [class.sp-sr-only]="collapsed()">
+      <span class="who__name">{{ session.user.name[languages.language()] }}</span>
+      <span class="who__role">{{ session.user.role[languages.language()] }}</span>
+    </span>
+  </a>
+  <button type="button" class="out" [attr.aria-label]="'LAYOUT.LOGOUT' | translate" (click)="logout()">
+    <i class="pi pi-sign-out sp-flip" aria-hidden="true"></i>
+  </button>
+}

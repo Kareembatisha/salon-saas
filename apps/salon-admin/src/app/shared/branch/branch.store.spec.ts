@@ -16,11 +16,11 @@ describe('BranchStore', () => {
     expect(branches.selectedId()).toBeNull();
     branches.select(MOCK_BRANCHES[1].id);
     expect(branches.selected()).toBe(MOCK_BRANCHES[1]);
-    expect(localStorage.getItem('sp-branch')).toBe(MOCK_BRANCHES[1].id);
+    expect(localStorage.getItem('sp-branch')).toBe(String(MOCK_BRANCHES[1].id));
   });
 
   it('falls back to all branches when the saved one is gone', () => {
-    localStorage.setItem('sp-branch', 'deleted');
+    localStorage.setItem('sp-branch', '99');
     expect(store().selectedId()).toBeNull();
   });
 });

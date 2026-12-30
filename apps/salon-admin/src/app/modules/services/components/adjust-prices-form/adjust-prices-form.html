@@ -1,0 +1,40 @@
+<form class="sp-form" (ngSubmit)="submit()" novalidate>
+  <p class="sp-form__hint">
+    {{ (serviceIds().length ? 'SERVICES.ADJUST_SELECTED' : 'SERVICES.ADJUST_HINT') | translate: { count: count() } }}
+  </p>
+  <sp-select-field
+    [label]="'COMMON.BRANCH' | translate"
+    [options]="branches()"
+    [clearable]="false"
+    [ngModel]="branchId()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="branchId.set(+$event)"
+  />
+  <label class="sp-labelled">
+    <span>{{ 'SERVICES.PERCENTAGE' | translate }}</span>
+    <input class="sp-input" type="number" dir="ltr" [formControl]="change" />
+  </label>
+  <p class="sp-form__hint">{{ 'SERVICES.PERCENTAGE_HINT' | translate }}</p>
+  @if (submitted() && change.invalid) {
+    <p class="sp-error" role="alert">{{ 'VALIDATION.percentage' | translate }}</p>
+  }
+  @if (!count()) {
+    <p class="sp-error">{{ 'SERVICES.NO_PRICED' | translate }}</p>
+  } @else if (!shown().length) {
+    <p class="sp-form__hint">{{ 'SERVICES.PREVIEW_HINT' | translate }}</p>
+  }
+  @if (overLimit()) {
+    <p class="sp-error" role="alert">{{ 'SERVICES.OVER_LIMIT' | translate }}</p>
+  }
+  @if (shown().length) {
+    <ul class="sp-preview">
+      @for (row of shown(); track row.id) {
+        <li><span>{{ name(row) }}</span><bdi>{{ row.pricing.price }} ← {{ row.next }}</bdi></li>
+      }
+    </ul>
+    @if (more()) {
+      <p class="sp-form__hint">{{ 'SERVICES.AND_MORE' | translate: { count: more() } }}</p>
+    }
+  }
+  <sp-form-actions [submitLabel]="'SERVICES.APPLY' | translate" [busy]="busy()" [disabled]="!count()" (cancelled)="done.emit()" />
+</form>

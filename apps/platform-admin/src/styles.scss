@@ -1,1 +1,94 @@
 @use 'base';
+@use 'icons';
+@use 'variables' as v;
+
+// The platform's own look: a navy sidebar with a gold current page, navy actions.
+// Everything goes through the shared tokens, so the salon dashboard is untouched.
+$navy: #0a1150; /* ds-ok: brand */
+$navy-action: #1c2680; /* ds-ok: brand */
+$navy-raised: #1a2266; /* ds-ok: brand */
+$navy-text: #c9cef2; /* ds-ok: brand */
+$gold: #ffbf2f; /* ds-ok: brand */
+
+:root {
+  --sp-accent-gold: #{$gold};
+  --sp-auth-brand: #{$navy};
+}
+
+:root:not([data-theme='dark']) {
+  --sp-primary: #{$navy-action};
+  --sp-primary-soft-text: #{$navy};
+  --sp-focus-ring: #{$navy-action};
+}
+
+// The sidebar keeps these in both themes.
+app-sidebar {
+  --sp-surface: #{$navy};
+  --sp-bg: #{$navy};
+  --sp-text: #{$navy-text};
+  --sp-text-muted: #{$navy-text};
+  --sp-fill: #{$navy-raised};
+  --sp-border: #{$navy-raised};
+  --sp-border-control: #{$navy-text};
+  --sp-primary: #{$gold};
+  --sp-on-primary: #{$navy};
+  --sp-focus-ring: #{$gold};
+  --sp-logo-bg: #{$gold};
+}
+
+app-sidebar a.link .link__badge {
+  background: $gold;
+  color: $navy;
+}
+
+app-sidebar a.link.is-active .link__badge {
+  background: $navy;
+  color: $gold;
+}
+
+app-sidebar .brand__name {
+  color: #ffffff; /* ds-ok: brand */
+}
+
+app-sidebar .brand__caption {
+  color: $gold;
+}
+
+app-sidebar .nav a.link {
+  min-height: 44px; /* ds-ok: the platform's taller rows */
+  border-radius: v.$radius-md;
+}
+
+app-sidebar .nav .nav__list {
+  gap: v.$space-2;
+}
+
+// On a desktop it is a full-height column, not a floating card.
+@media (min-width: #{v.$bp-md + 1px}) {
+  :root app-sidebar {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+// Gold is the one call to action on the sign-in screens.
+app-auth-shell .content button[type='submit'] {
+  border-color: $gold;
+  background: $gold;
+  color: $navy;
+}
+
+@media (max-width: v.$bp-md) {
+  app-header {
+    --sp-surface: #{$navy};
+    --sp-text: #ffffff; /* ds-ok: brand */
+    --sp-border: #{$navy};
+    --sp-fill: #{$navy-raised};
+    --sp-primary-soft: #{$gold};
+    --sp-primary-soft-text: #{$navy};
+    --sp-focus-ring: #{$gold};
+    color: var(--sp-text);
+  }
+}

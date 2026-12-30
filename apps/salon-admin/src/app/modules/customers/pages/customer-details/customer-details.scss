@@ -1,0 +1,77 @@
+@use 'variables' as v;
+
+.head,
+.who,
+.row,
+.row__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-3;
+}
+
+.head {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.who {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: v.$space-12;
+  height: v.$space-12;
+  border-radius: v.$radius-full;
+  object-fit: cover;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-size: v.$text-lg;
+  font-weight: v.$fw-bold;
+}
+
+.who__text,
+.row__main {
+  display: grid;
+  gap: v.$space-1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  font-size: v.$text-xl;
+}
+
+.muted {
+  margin: 0;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.list {
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid v.$border;
+  }
+}
+
+.row {
+  justify-content: space-between;
+  padding: v.$space-3 v.$space-5;
+  color: inherit;
+  text-decoration: none;
+
+  &--link:hover {
+    background: v.$bg;
+  }
+}

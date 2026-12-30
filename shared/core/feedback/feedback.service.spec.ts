@@ -22,4 +22,12 @@ describe('FeedbackService', () => {
   it('resolves false on reject', async () => {
     expect(await ask('reject')).toBe(false);
   });
+
+  it('does not borrow the icon or button colour of an earlier delete', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService(), provideFeedback()] });
+    const confirmations = TestBed.inject(ConfirmationService);
+    const shown = vi.spyOn(confirmations, 'confirm').mockReturnValue(confirmations);
+    void TestBed.inject(FeedbackService).confirm('title', 'body');
+    expect(shown.mock.calls[0][0]).toMatchObject({ icon: '', acceptButtonProps: {} });
+  });
 });

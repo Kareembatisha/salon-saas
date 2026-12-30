@@ -1,0 +1,63 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'BARBERS.ATTENDANCE_TITLE' | translate" [description]="('BARBERS.ATTENDANCE_HINT' | translate) + ' — ' + branch.name()" />
+  <app-barbers-tabs />
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (item of tabs; track item) {
+      <button type="button" [attr.aria-pressed]="tab() === item" (click)="tab.set(item)">{{ 'BARBERS.TAB_' + item | translate }} ({{ counts()[item] }})</button>
+    }
+  </div>
+
+  <sp-data-table
+    [columns]="columns()"
+    [rows]="shown()"
+    [loading]="loading()"
+    [error]="failed()"
+    [emptyHeading]="'BARBERS.EMPTY' | translate"
+    [emptyText]="'BARBERS.EMPTY_HINT' | translate"
+    [clickable]="canSchedule"
+    (opened)="leaveFor.set($event)"
+    (retry)="load()"
+  >
+    <ng-template spCell="upcoming" let-row>{{ (row.upcomingBookingsCount > 2 ? 'BARBERS.UPCOMING_MANY' : row.upcomingBookingsCount === 2 ? 'BARBERS.UPCOMING_TWO' : row.upcomingBookingsCount === 1 ? 'BARBERS.UPCOMING_ONE' : 'BARBERS.NONE') | translate: { count: row.upcomingBookingsCount } }}</ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="row.status === Status.Working ? 'success' : row.status === Status.OnLeave ? 'danger' : 'neutral'">
+        {{ (row.status === Status.Working ? 'BARBERS.TAB_present' : row.status === Status.OnLeave ? 'BARBERS.TAB_leave' : 'BARBERS.TAB_off') | translate }}
+      </sp-status>
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <ng-container *appCan="can.Schedule">
+        @if (row.status === Status.Working) {
+          <button type="button" class="sp-link" [disabled]="saving()" (click)="markAbsent(row)">{{ 'BARBERS.MARK_ABSENT' | translate }}</button>
+        } @else if (row.status === Status.OnLeave) {
+          <button type="button" class="sp-link" [disabled]="saving()" (click)="markPresent(row)">{{ 'BARBERS.MARK_PRESENT' | translate }}</button>
+        }
+      </ng-container>
+    </ng-template>
+  </sp-data-table>
+
+  <p-dialog
+    appendTo="body"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: 'min(28rem, 92vw)' }"
+    [header]="'BARBERS.ABSENT_TITLE' | translate: { name: absentFor()?.fullName }"
+    [visible]="!!absentFor()"
+    (visibleChange)="!$event && absentFor.set(null)"
+  >
+    @if (absentFor(); as barber) {
+      <p>{{ (barber.upcomingBookingsCount > 2 ? 'BARBERS.ABSENT_BODY_MANY' : barber.upcomingBookingsCount === 2 ? 'BARBERS.ABSENT_BODY_TWO' : 'BARBERS.ABSENT_BODY_ONE') | translate: { count: barber.upcomingBookingsCount } }}</p>
+      <div class="sp-header-actions">
+        <p-button severity="secondary" [outlined]="true" [label]="'BARBERS.VIEW_BOOKINGS' | translate" (onClick)="showBookings()" />
+        <p-button [label]="'BARBERS.MARK_ABSENT' | translate" (onClick)="absent(barber)" />
+        <p-button [text]="true" [label]="'COMMON.CANCEL' | translate" (onClick)="absentFor.set(null)" />
+      </div>
+    }
+  </p-dialog>
+
+  <sp-side-panel [heading]="leaveFor()?.fullName ?? ''" [open]="!!leaveFor()" (openChange)="!$event && leaveFor.set(null)">
+    @if (leaveFor(); as barber) {
+      <app-barber-leaves [barberId]="barber.barberId" [barberName]="barber.fullName" (changed)="load()" />
+    }
+  </sp-side-panel>
+</div>

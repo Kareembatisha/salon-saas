@@ -1,5 +1,59 @@
 import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+import base from '@primeuix/themes/aura/base';
+import badge from '@primeuix/themes/aura/badge';
+import button from '@primeuix/themes/aura/button';
+import checkbox from '@primeuix/themes/aura/checkbox';
+import confirmdialog from '@primeuix/themes/aura/confirmdialog';
+import datatable from '@primeuix/themes/aura/datatable';
+import datepicker from '@primeuix/themes/aura/datepicker';
+import dialog from '@primeuix/themes/aura/dialog';
+import drawer from '@primeuix/themes/aura/drawer';
+import iconfield from '@primeuix/themes/aura/iconfield';
+import inputnumber from '@primeuix/themes/aura/inputnumber';
+import inputtext from '@primeuix/themes/aura/inputtext';
+import menu from '@primeuix/themes/aura/menu';
+import paginator from '@primeuix/themes/aura/paginator';
+import popover from '@primeuix/themes/aura/popover';
+import radiobutton from '@primeuix/themes/aura/radiobutton';
+import ripple from '@primeuix/themes/aura/ripple';
+import select from '@primeuix/themes/aura/select';
+import skeleton from '@primeuix/themes/aura/skeleton';
+import toast from '@primeuix/themes/aura/toast';
+import toggleswitch from '@primeuix/themes/aura/toggleswitch';
+import tooltip from '@primeuix/themes/aura/tooltip';
+import virtualscroller from '@primeuix/themes/aura/virtualscroller';
+
+/**
+ * Aura, with tokens only for the PrimeNG components this workspace uses: the whole preset is
+ * a fifth of the first download. A newly used PrimeNG component is added here, or it renders unstyled.
+ */
+const aura = {
+  ...base,
+  components: {
+    badge,
+    button,
+    checkbox,
+    confirmdialog,
+    datatable,
+    datepicker,
+    dialog,
+    drawer,
+    iconfield,
+    inputnumber,
+    inputtext,
+    menu,
+    paginator,
+    popover,
+    radiobutton,
+    ripple,
+    select,
+    skeleton,
+    toast,
+    toggleswitch,
+    tooltip,
+    virtualscroller,
+  },
+};
 
 /**
  * PrimeNG reads the same CSS variables as our SCSS tokens, so it follows light/dark
@@ -55,7 +109,7 @@ const neutrals = {
   },
 };
 
-export const InkPreset = definePreset(Aura, {
+export const InkPreset = definePreset(aura, {
   semantic: {
     primary: ramp,
     focusRing: { width: '2px', style: 'solid', color: 'var(--sp-focus-ring)', offset: '2px' },
@@ -65,5 +119,8 @@ export const InkPreset = definePreset(Aura, {
     },
   },
   // Floating panels share the rounded language of the sidebar and header.
-  components: { popover: { root: { borderRadius: '16px' } } },
+  components: {
+    popover: { root: { borderRadius: '16px' } },
+    menu: { root: { borderRadius: '8px' }, item: { borderRadius: '8px', focusBackground: 'var(--sp-fill)' } },
+  },
 });

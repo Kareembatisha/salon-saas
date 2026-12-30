@@ -1,0 +1,50 @@
+<div class="head">
+  <h2 class="sp-step-title" data-step="1">{{ 'BOOKINGS.NEW_PICK_SERVICES' | translate }}</h2>
+  @if (picked().length) {
+    <span class="muted">{{ 'BOOKINGS.NEW_PICKED' | translate: { count: picked().length } }}</span>
+  }
+</div>
+
+<div class="sp-tabs" role="group" [attr.aria-label]="'BOOKINGS.NEW_PICK_SERVICES' | translate">
+  @for (item of tabs; track item.type) {
+    <button type="button" [attr.aria-pressed]="tab() === item.type" (click)="pick(item.type)">{{ item.label | translate }} ({{ choices()[item.type].length }})</button>
+  }
+</div>
+
+<div class="find">
+  <!-- Always here, so the list below slides instead of jumping. -->
+  <div class="chosen" [class.is-open]="picked().length">
+    <ul class="chips" [attr.aria-label]="'BOOKINGS.NEW_CHOSEN' | translate">
+      @for (choice of picked(); track choice.key) {
+        <li animate.enter="sp-pop" animate.leave="sp-leave">
+          <button type="button" [attr.aria-label]="'BOOKINGS.NEW_REMOVE' | translate: { name: name(choice) }" (click)="toggled.emit(choice)">
+            {{ name(choice) }} · {{ 'COMMON.MONEY' | translate: { amount: choice.price } }} <span aria-hidden="true">✕</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+  <input #search type="search" class="sp-input" [value]="term()" [placeholder]="'BOOKINGS.NEW_SEARCH_' + tab() | translate: { count: choices()[tab()].length }" [attr.aria-label]="'BOOKINGS.NEW_SEARCH_' + tab() | translate: { count: choices()[tab()].length }" (input)="term.set(search.value)" />
+</div>
+
+<div class="grid">
+  @for (choice of shown(); track choice.key) {
+    @let reason = why(choice);
+    <label [class.is-picked]="keys().has(choice.key)" [class.is-blocked]="reason">
+      <input type="checkbox" [checked]="keys().has(choice.key)" [disabled]="!!reason" (change)="toggled.emit(choice)" />
+      <span class="name">
+        {{ name(choice) }}
+        @if (reason) {
+          <small>{{ 'BOOKINGS.NEW_BLOCKED_' + reason | translate }}</small>
+        }
+      </span>
+      <strong>{{ 'COMMON.MONEY' | translate: { amount: choice.price } }}</strong>
+    </label>
+  } @empty {
+    <p class="muted">{{ (term() ? 'COMMON.NO_RESULTS' : 'BOOKINGS.NEW_NONE') | translate }}</p>
+  }
+</div>
+
+@if (shown().length < found().length) {
+  <button type="button" class="sp-link more" (click)="expanded.set(true)">{{ 'BOOKINGS.NEW_SHOW_REST' | translate: { count: found().length - shown().length } }}</button>
+}

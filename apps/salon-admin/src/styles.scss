@@ -1,1 +1,37 @@
+@use 'variables' as v;
 @use 'base';
+@use 'icons';
+
+// A receipt is printed from a copy set on the body; the page around it stays off the paper.
+.sp-print {
+  display: none;
+}
+
+@media print {
+  body:has(> .sp-print) > :not(.sp-print) {
+    display: none !important;
+  }
+
+  body > .sp-print {
+    display: grid;
+  }
+}
+
+// A card heading that carries its step number.
+.sp-step-title {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+
+  &::before {
+    content: attr(data-step);
+    display: grid;
+    place-items: center;
+    width: v.$space-6;
+    height: v.$space-6;
+    border-radius: v.$radius-full;
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+    font-size: v.$text-sm;
+  }
+}

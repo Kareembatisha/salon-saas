@@ -1,0 +1,68 @@
+<div class="sp-page">
+  <sp-page-header
+    [heading]="'SUPPORT.CONTACT_TITLE' | translate"
+    [description]="'SUPPORT.CONTACT_DESCRIPTION' | translate"
+    [crumbs]="[{ label: 'SUPPORT_MESSAGES.TITLE' | translate, link: '/support' }, { label: 'SUPPORT.CONTACT_TITLE' | translate }]"
+    [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+  >
+    <span class="sp-header-actions sp-header-actions--pair">
+      <p-button severity="secondary" [outlined]="true" [label]="'SUPPORT.DISCARD' | translate" [disabled]="!draft()" (onClick)="discard()" />
+      <p-button [label]="'COMMON.SAVE_CHANGES' | translate" [loading]="service.busy()" [disabled]="!draft()" (onClick)="save()" />
+    </span>
+  </sp-page-header>
+
+  @if (draft(); as d) {
+    <div class="sp-preview-split">
+    <div class="sp-preview-split__main">
+    @for (group of groups; track group.title) {
+      <section class="sp-card sp-form">
+        <h2>{{ group.title | translate }}</h2>
+        <div class="sp-cards">
+          @for (key of group.keys; track key) {
+            <sp-text-field [label]="'SUPPORT.FIELD_' + key | translate" [error]="error(key)" [ltr]="key !== 'addressAr'" [ngModel]="d[key]" (ngModelChange)="set(key, $event)" />
+          }
+        </div>
+      </section>
+    }
+    </div>
+    @if (preview(); as pv) {
+      <aside class="sp-card sp-form sp-form--tight">
+        <h2>{{ 'SUPPORT.PREVIEW_TITLE' | translate }}</h2>
+        <p class="sp-form__hint">{{ 'SUPPORT.PREVIEW_HINT' | translate }}</p>
+        @if (!pv.rows.length && !pv.address && !pv.hasMap && !pv.socials.length) {
+          <p>{{ 'SUPPORT.PREVIEW_EMPTY' | translate }}</p>
+        }
+        @for (row of pv.rows; track row.key) {
+          <div>
+            <p class="sp-form__hint">{{ 'SUPPORT.PREVIEW_' + row.key | translate }}</p>
+            <bdi dir="ltr">{{ row.value }}</bdi>
+          </div>
+        }
+        @if (pv.address || pv.hasMap) {
+          <div>
+            <p class="sp-form__hint">{{ 'SUPPORT.PREVIEW_VISIT' | translate }}</p>
+            <p dir="auto">{{ pv.address }}</p>
+            @if (pv.hasMap) {
+              <span class="sp-link">{{ 'SUPPORT.PREVIEW_MAP' | translate }}</span>
+            }
+          </div>
+        }
+        @if (pv.socials.length) {
+          <div>
+            <p class="sp-form__hint">{{ 'SUPPORT.PREVIEW_FOLLOW' | translate }}</p>
+            <bdi dir="ltr">{{ socialNames(pv.socials) }}</bdi>
+          </div>
+        }
+        @if (pv.missingAddress) {
+          <p class="sp-error">{{ 'SUPPORT.PREVIEW_NO_ADDRESS_' + pv.missingAddress | translate }}</p>
+        }
+        @if (pv.hidden.length) {
+          <p class="sp-form__hint">{{ 'SUPPORT.PREVIEW_HIDDEN' | translate }} {{ fieldNames(pv.hidden) }}</p>
+        }
+      </aside>
+    }
+    </div>
+  } @else if (failed()) {
+    <sp-load-error (retry)="load()" />
+  }
+</div>

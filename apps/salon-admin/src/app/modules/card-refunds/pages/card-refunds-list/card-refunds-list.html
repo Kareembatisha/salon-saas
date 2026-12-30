@@ -1,0 +1,66 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'REFUNDS.TITLE' | translate" [description]="'REFUNDS.DESCRIPTION' | translate" />
+
+  <!-- Nothing to sum up when the list is empty or could not be read: «0» would pass for an answer. -->
+  @if (service.rows().length || service.loading()) {
+    <div class="sp-stats">
+      <sp-stat-card [label]="'REFUNDS.TOTAL' | translate" [value]="'COMMON.MONEY' | translate: { amount: service.extra('amount') }" [loading]="!service.rows().length" />
+      <sp-stat-card [label]="'REFUNDS.COUNT' | translate" [value]="service.extra('count')" [loading]="!service.rows().length" />
+    </div>
+  }
+
+  <sp-data-table
+    clickable
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [emptyHeading]="'REFUNDS.EMPTY' | translate"
+    [emptyText]="'REFUNDS.EMPTY_HINT' | translate"
+    (opened)="open($event)"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="booking" let-row><bdi>#{{ row.bookingNumber }}</bdi></ng-template>
+    <ng-template spCell="customer" let-row>
+      <span>{{ row.customer.fullName }}<br /><small class="sp-form__hint"><bdi>{{ row.customer.phoneNumber }}</bdi></small></span>
+    </ng-template>
+    <ng-template spCell="amount" let-row>
+      <span>{{ 'COMMON.MONEY' | translate: { amount: row.amount } }}<br /><small class="failure"><bdi>{{ row.failureMessage }}</bdi></small></span>
+    </ng-template>
+    <ng-template spCell="failedAt" let-row>{{ when.date(row.failedAt) }}</ng-template>
+  </sp-data-table>
+
+  <sp-side-panel sheet [heading]="panelHeading()" [open]="!!chosen()" (openChange)="$event || chosen.set(null)">
+    @if (chosen(); as refund) {
+      <div class="panel">
+        <p class="note">{{ 'REFUNDS.NOT_CONFIRMED' | translate }}</p>
+        <dl class="sp-facts">
+          <dt>{{ 'BOOKINGS.CUSTOMER' | translate }}</dt>
+          <dd>{{ refund.customer.fullName }}</dd>
+          <dt>{{ 'REFUNDS.PHONE' | translate }}</dt>
+          <dd><bdi>{{ refund.customer.phoneNumber }}</bdi></dd>
+          <dt>{{ 'BOOKINGS.AMOUNT' | translate }}</dt>
+          <dd>{{ 'COMMON.MONEY' | translate: { amount: refund.amount } }}</dd>
+          <dt>{{ 'REFUNDS.METHOD' | translate }}</dt>
+          <dd>{{ 'BOOKINGS.METHOD_' + refund.paymentMethod | translate }} <bdi>{{ refund.cardBrand }} •••• {{ refund.cardLast4 }}</bdi></dd>
+          <dt>{{ 'BOOKINGS.PAID_AT' | translate }}</dt>
+          <dd>{{ when.date(refund.paidAt) }}</dd>
+          <dt>{{ 'REFUNDS.FAILED_AT' | translate }}</dt>
+          <dd>{{ when.date(refund.failedAt) }}</dd>
+          <dt>{{ 'REFUNDS.REASON' | translate }}</dt>
+          <dd class="failure"><bdi>{{ refund.failureMessage }}</bdi></dd>
+          <dt>{{ 'REFUNDS.REFERENCE' | translate }}</dt>
+          <dd><bdi>{{ refund.reference }}</bdi></dd>
+        </dl>
+        <div class="actions" *appCan="can.Manage">
+          @if (!refund.manualRefundOnly) {
+            <p-button [fluid]="true" [label]="'BOOKINGS.RETRY_REFUND' | translate" [loading]="service.busy()" (onClick)="retry(refund.paymentId)" />
+          }
+          <p-button [fluid]="true" severity="secondary" [outlined]="true" [label]="'BOOKINGS.MARK_REFUNDED' | translate" [disabled]="service.busy()" (onClick)="markRefunded(refund.paymentId)" />
+        </div>
+      </div>
+    }
+  </sp-side-panel>
+</div>

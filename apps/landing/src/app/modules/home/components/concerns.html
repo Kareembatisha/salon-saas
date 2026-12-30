@@ -1,0 +1,8 @@
+<section class="concerns">
+  <div class="wrap center">
+    <h2 class="reveal" appReveal>{{ t.title }}</h2>
+    <ul class="stagger" appReveal>
+      @for (item of t.items; track item.worry) { <li><b>«{{ item.worry }}»</b><p>{{ item.answer }}</p></li> }
+    </ul>
+  </div>
+</section>

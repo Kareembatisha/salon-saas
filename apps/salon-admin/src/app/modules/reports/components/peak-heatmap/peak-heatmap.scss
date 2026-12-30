@@ -1,0 +1,39 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  border-spacing: 2px;
+}
+
+caption,
+td span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+th {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: v.$text-muted;
+  text-align: start;
+  white-space: nowrap;
+}
+
+tbody td {
+  min-inline-size: 1.25rem;
+  block-size: 1.5rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, #{v.$primary} var(--strength), #{v.$primary-soft});
+}

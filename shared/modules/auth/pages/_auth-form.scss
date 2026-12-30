@@ -1,0 +1,103 @@
+@use 'variables' as v;
+
+:host {
+  display: contents;
+}
+
+form,
+.stack {
+  display: grid;
+  gap: v.$space-4;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: v.$space-2;
+  margin-block-end: v.$space-6;
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    font-size: v.$text-xl;
+  }
+
+  p {
+    margin: 0;
+    color: v.$text-muted;
+  }
+}
+
+.icon {
+  display: grid;
+  place-content: center;
+  width: v.$space-12;
+  height: v.$space-12;
+  border-radius: v.$radius-full;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-size: v.$text-xl;
+
+  &--success {
+    background: v.$success-bg;
+    color: v.$success-text;
+  }
+}
+
+.link {
+  justify-self: center;
+  padding: v.$space-1;
+  border: 0;
+  background: none;
+  color: v.$primary-soft-text;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link--divided {
+  justify-self: stretch;
+  padding-block-start: v.$space-4;
+  border-block-start: 1px solid v.$border;
+  text-align: center;
+}
+
+.alert {
+  margin: 0;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: v.$danger-bg;
+  color: v.$danger-text;
+  font-size: v.$text-sm;
+  text-align: center;
+}
+
+// «الحساب مؤمّن» on the success page.
+.badge {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  gap: v.$space-2;
+  margin: 0;
+  padding: v.$space-1 v.$space-4;
+  border-radius: v.$radius-full;
+  background: v.$success-bg;
+  color: v.$success-text;
+  font-size: v.$text-sm;
+}
+
+.stamp {
+  padding-block-start: v.$space-4;
+  border-block-start: 1px solid v.$border;
+}
+
+p-button {
+  display: grid;
+}
+
+.muted {
+  margin: 0;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+  text-align: center;
+}

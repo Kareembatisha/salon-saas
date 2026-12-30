@@ -1,0 +1,41 @@
+<section class="pricing" id="pricing">
+  <div class="wrap center">
+    <h2 class="reveal" appReveal>{{ t.title }}</h2>
+    <p class="lead reveal" appReveal>{{ t.text }}</p>
+    <div class="period" role="group" [attr.aria-label]="t.periodLabel">
+      <button type="button" [attr.aria-pressed]="period() === 'month'" (click)="period.set('month')">{{ t.monthly }}</button>
+      <button type="button" [attr.aria-pressed]="period() === 'year'" (click)="period.set('year')">{{ t.yearly }}</button>
+    </div>
+
+    @if (status() === 'error') {
+      <p role="alert">{{ t.failed }}</p>
+      <div class="retry">
+        <button type="button" class="btn btn-ink" (click)="reload()">{{ t.retry }}</button>
+        <a class="btn btn-soft" [href]="help" target="_blank" rel="noopener">{{ common.whatsappLabel }}</a>
+      </div>
+    } @else if (status() === 'loading') {
+      <div class="plans" role="status" [attr.aria-label]="t.loading">
+        @for (i of [1, 2, 3]; track i) { <span class="ghost"></span> }
+      </div>
+    } @else {
+      <div class="plans">
+        @for (card of cards(); track card.id) {
+          <article [class.hot]="card.featured">
+            <h3>{{ card.name }}</h3>
+            <small>{{ card.audience }}</small>
+            <div class="price">
+              <b [appCountUp]="card.price"></b>
+              <span>{{ t.currency }} / {{ period() === 'year' ? t.year : t.month }}</span>
+            </div>
+            @if (card.anchor) { <p class="anchor">{{ t.anchor }}</p> }
+            <ul>
+              @for (line of card.lines; track line) { <li>{{ line }}</li> }
+            </ul>
+            <a class="btn" [class.btn-gold]="card.featured" [class.btn-soft]="!card.featured" routerLink="/register">{{ common.start }}</a>
+          </article>
+        }
+      </div>
+      <p class="note">{{ t.note }}</p>
+    }
+  </div>
+</section>

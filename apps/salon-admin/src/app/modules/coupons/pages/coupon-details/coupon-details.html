@@ -1,0 +1,70 @@
+<div class="sp-page">
+  @if (coupon(); as c) {
+    <sp-page-header
+      [heading]="c.code"
+      [description]="name(c)"
+      [crumbs]="[{ label: 'COUPONS.TITLE' | translate, link: '/coupons' }, { label: c.code }]"
+      [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+    >
+      <span class="sp-header-actions">
+        <p-button *appCan="can.Edit" [label]="'COMMON.EDIT' | translate" [routerLink]="['/coupons', c.id, 'edit']" />
+        @if (c.usedCount > 0) {
+          <p-button *appCan="canSeeBookings" routerLink="/bookings" [queryParams]="{ couponId: c.id, code: c.code }" [label]="'COUPONS.VIEW_BOOKINGS' | translate" />
+        }
+        @if (c.status !== Status.Ended) {
+          <p-button *appCan="can.Edit" [label]="(c.stoppedAt ? 'COUPONS.RESUME' : 'COUPONS.STOP') | translate" (onClick)="toggle(c)" />
+        }
+        @if (!c.usedCount) {
+          <p-button *appCan="can.Delete" severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="remove(c)" />
+        }
+      </span>
+    </sp-page-header>
+
+    <p><sp-status [tone]="tones[c.status]">{{ 'OFFERS.STATUS_' + c.status | translate }}</sp-status></p>
+
+    <div class="sp-page">
+      <section class="sp-card sp-form">
+        <h2>{{ 'COUPONS.RULE' | translate }}</h2>
+        <dl class="sp-facts">
+          <dt>{{ 'COUPONS.DISCOUNT' | translate }}</dt>
+          <dd>{{ c.discountType === Type.Percent ? c.discountValue + '%' : ('COMMON.MONEY' | translate: { amount: c.discountValue }) }}</dd>
+          @if (c.maxDiscountAmount !== null) {
+            <dt>{{ 'COUPONS.MAX_DISCOUNT' | translate }}</dt>
+            <dd>{{ 'COMMON.MONEY' | translate: { amount: c.maxDiscountAmount } }}</dd>
+          }
+          @if (c.minOrderAmount !== null) {
+            <dt>{{ 'COUPONS.MIN_ORDER' | translate }}</dt>
+            <dd>{{ 'COMMON.MONEY' | translate: { amount: c.minOrderAmount } }}</dd>
+          }
+          <dt>{{ 'COUPONS.VALIDITY' | translate }}</dt>
+          <dd><bdi>{{ c.endDate ? dates.range(c.startDate, c.endDate) : dates.full(c.startDate) + ' – ' + ('COUPONS.NO_END' | translate) }}</bdi></dd>
+          <dt>{{ 'COUPONS.PER_CUSTOMER' | translate }}</dt>
+          <dd>{{ c.perCustomerLimit ?? '—' }}</dd>
+          <dt>{{ 'COMMON.BRANCH' | translate }}</dt>
+          <dd>
+            @if (c.allBranches) {
+              {{ 'COUPONS.ALL_BRANCHES' | translate }}
+            } @else {
+              @for (branch of c.branches; track branch.id; let last = $last) {
+                {{ name(branch) }}{{ last ? '' : '، ' }}
+              }
+            }
+          </dd>
+        </dl>
+      </section>
+      <section class="sp-card sp-form">
+        <h2>{{ 'COUPONS.USAGE' | translate }}</h2>
+        <dl class="sp-facts">
+          <dt>{{ 'COUPONS.USED' | translate }}</dt>
+          <dd>{{ c.usedCount }}</dd>
+          <dt>{{ 'COUPONS.REMAINING' | translate }}</dt>
+          <dd>{{ c.remainingCount ?? ('COUPONS.UNLIMITED' | translate) }}</dd>
+          <dt>{{ 'COUPONS.TOTAL_DISCOUNT' | translate }}</dt>
+          <dd>{{ 'COMMON.MONEY' | translate: { amount: c.totalDiscount } }}</dd>
+        </dl>
+      </section>
+    </div>
+  } @else if (failed()) {
+    <sp-load-error (retry)="load()" />
+  }
+</div>

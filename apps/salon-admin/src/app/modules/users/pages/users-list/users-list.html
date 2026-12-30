@@ -1,0 +1,68 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'USERS.TITLE' | translate" [description]="'USERS.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" [label]="'USERS.ADD' | translate" (onClick)="editing.set(null)" />
+  </sp-page-header>
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'USERS.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="activeFilters()"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="service.setFilters({ roleId: undefined, status: undefined })"
+  >
+    <sp-filter-select [label]="'USERS.ROLE' | translate" [options]="roles()" [value]="service.query().roleId" (changed)="filterRole($event)" />
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="statusValue()" (changed)="filterStatus($event)" />
+  </sp-list-toolbar>
+
+  <sp-data-table
+    #table
+    [clickable]="canEdit"
+    (opened)="editing.set($event.id)"
+    [selectable]="canRemove"
+    [canSelect]="canSelect"
+    [dimmed]="isOff"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || activeFilters() > 0"
+    (cleared)="service.setFilters({ search: undefined, roleId: undefined, status: undefined })"
+    [emptyHeading]="'USERS.EMPTY' | translate"
+    [emptyText]="'USERS.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+  >
+    <ng-template spCell="user" let-row>
+      <span>{{ row.fullName }}@if (row.id === selfId()) { ({{ 'USERS.YOU' | translate }}) }<br /><small class="sp-form__hint">{{ row.email }}</small></span>
+    </ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="row.status ? 'success' : 'neutral'">{{ (row.status ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}</sp-status>
+    </ng-template>
+    <ng-template spCell="actions" let-row>
+      <ng-container *appCan="can.Edit">
+        <button spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="editing.set(row.id)"></button>
+        @if (row.id !== selfId()) {
+          <button [spRowAction]="row.status ? 'pi pi-pause' : 'pi pi-play'" [label]="(row.status ? 'COMMON.DEACTIVATE' : 'COMMON.ACTIVATE') | translate" (click)="toggle(row)"></button>
+        }
+      </ng-container>
+      @if (row.id !== selfId()) {
+        <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="remove(row)"></button>
+      }
+    </ng-template>
+    <ng-container bulk>
+      <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany(table.selected())" />
+    </ng-container>
+  </sp-data-table>
+
+  <sp-side-panel
+    [heading]="(editing() === null ? 'USERS.ADD' : 'USERS.EDIT_TITLE') | translate"
+    [open]="editing() !== undefined && !closing()"
+    (openChange)="!$event && close()"
+  >
+    @if (editing() !== undefined) {
+      <app-user-form [userId]="editing() ?? null" (done)="editing.set(undefined)" (cancelled)="close()" />
+    }
+  </sp-side-panel>
+</div>

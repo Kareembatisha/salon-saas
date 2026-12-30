@@ -1,0 +1,109 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'BOOKINGS.TITLE' | translate" [description]="'BOOKINGS.DESCRIPTION' | translate">
+    <span class="sp-header-actions" *appCan="can.Create">
+      <p-button icon="pi pi-plus" [label]="'BOOKINGS.NEW_TITLE' | translate" (onClick)="newBooking()" />
+    </span>
+  </sp-page-header>
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'BOOKINGS.DATE_TIME' | translate">
+    @for (item of tabs; track item) {
+      <button type="button" [attr.aria-pressed]="tab() === item" (click)="pick(item)">
+        {{ 'BOOKINGS.TAB_' + item | translate }}
+        @if (item === Tab.Today && todayCount() !== null) {
+          <span>{{ todayCount() }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (customerId()) {
+    <div class="sp-applied" role="status">
+      <span>{{ 'BOOKINGS.CUSTOMER_FILTER' | translate: { name: customerName() } }}</span>
+      <button type="button" class="sp-link" (click)="showAll()">{{ 'BOOKINGS.SHOW_ALL' | translate }} ✕</button>
+    </div>
+  }
+  @if (couponId()) {
+    <div class="sp-applied" role="status">
+      <span>{{ 'BOOKINGS.COUPON_FILTER' | translate: { code: code() || '#' + couponId() } }}</span>
+      <button type="button" class="sp-link" (click)="showAll()">{{ 'BOOKINGS.SHOW_ALL' | translate }} ✕</button>
+    </div>
+  }
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'BOOKINGS.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="activeFilters()"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="clear()"
+  >
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="service.query().statuses?.[0]" (changed)="filterStatus($event)" />
+    <sp-filter-select [label]="'BARBERS.BARBER' | translate" [options]="barbers()" [value]="service.query().barberId" (changed)="filterBarber($event)" />
+    <sp-filter-select [label]="'BOOKINGS.SOURCE' | translate" [options]="sources()" [value]="service.query().sources?.[0]" (changed)="filterSource($event)" />
+    <sp-filter-select [label]="'BOOKINGS.PAYMENT' | translate" [options]="methods()" [value]="service.query().paymentMethods?.[0]" (changed)="filterMethod($event)" />
+    <sp-filter-date [label]="'BOOKINGS.DATE_FROM' | translate" [value]="from()" (changed)="filterDate('dateFrom', $event)" />
+    <sp-filter-date [label]="'BOOKINGS.DATE_TO' | translate" [value]="to()" (changed)="filterDate('dateTo', $event)" />
+  </sp-list-toolbar>
+
+  @if (unpaid() || unpaidOnly()) {
+    <button type="button" class="unpaid" [attr.aria-pressed]="unpaidOnly()" (click)="toggleUnpaid()">
+      {{ 'BOOKINGS.COMPLETED_UNPAID' | translate: { count: unpaid() } }}
+    </button>
+  }
+
+  <sp-data-table
+    [noun]="'BOOKINGS.NOUN' | translate"
+    clickable
+    [group]="day()"
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || activeFilters() > 0"
+    (cleared)="service.setFilters({ search: undefined }); clear()"
+    [emptyHeading]="emptyKey() | translate"
+    [emptyText]="emptyKey() + '_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+    (opened)="open($event)"
+  >
+    <ng-template spCell="startAt" let-row>
+      <span><strong class="hour">{{ when.time(row.startAt) }}</strong><small class="sp-form__hint"><bdi>#{{ row.bookingNumber }}</bdi></small></span>
+    </ng-template>
+    <ng-template spCell="customer" let-row>
+      <span>
+        <strong>{{ row.customer.fullName }}</strong>
+        @if (row.source !== Source.App) {
+          <sp-status [dot]="false">{{ 'BOOKINGS.SOURCE_' + row.source | translate }}</sp-status>
+        }
+        <small class="sp-form__hint">
+          @if (row.customer.phoneNumber) {
+            <bdi>{{ row.customer.phoneNumber }}</bdi>
+          } @else {
+            {{ 'BOOKINGS.NO_PHONE' | translate }}
+          }
+        </small>
+      </span>
+    </ng-template>
+    <ng-template spCell="barber" let-row>{{ row.barber.fullName }}</ng-template>
+    <ng-template spCell="amount" let-row>
+      <span class="pay">
+        @if (row.payment.method === 2) {
+          {{ 'BOOKINGS.PAID_WITH_POINTS' | translate }}
+        } @else {
+          <strong>{{ 'COMMON.MONEY' | translate: { amount: row.payment.totalPrice } }}</strong>
+          <small class="sp-form__hint">{{ 'BOOKINGS.METHOD_' + row.payment.method | translate }}</small>
+          @if (unpaidBadge(row)) {
+            <sp-status tone="warning" [dot]="false">{{ 'BOOKINGS.UNPAID' | translate }}</sp-status>
+          } @else if (row.payment.method === Method.Salon && row.payment.isPaid) {
+            <sp-status tone="success" [dot]="false">{{ 'BOOKINGS.PAID_BADGE' | translate }}</sp-status>
+          }
+        }
+      </span>
+    </ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="tone(row.status, row.isInProgress)">{{ label(row.status, row.isInProgress) | translate }}</sp-status>
+    </ng-template>
+  </sp-data-table>
+</div>

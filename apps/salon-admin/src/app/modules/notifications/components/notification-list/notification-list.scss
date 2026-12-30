@@ -1,0 +1,175 @@
+@use 'variables' as v;
+
+.panel {
+  width: min(400px, calc(100vw - #{v.$space-6}));
+
+  &__head,
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: v.$space-2;
+    padding: v.$space-3 v.$space-4;
+  }
+
+  &__head {
+    border-block-end: 1px solid v.$border;
+
+    h2 {
+      margin: 0;
+      font-size: v.$text-lg;
+    }
+  }
+
+  &__count {
+    padding: 0 v.$space-2;
+    border-radius: v.$radius-full;
+    background: v.$primary;
+    color: v.$on-primary;
+    font-size: v.$text-xs;
+    font-weight: v.$fw-bold;
+  }
+
+  &__read-all {
+    margin-inline-start: auto;
+    font-size: v.$text-sm;
+    font-weight: v.$fw-medium;
+  }
+
+  &__body {
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+
+    // The panel is already a card: an error inside it needs no frame of its own.
+    sp-state {
+      border: 0;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li + li {
+      border-block-start: 1px solid v.$border;
+    }
+  }
+
+  &__foot {
+    justify-content: space-between;
+    border-block-start: 1px solid v.$border;
+    color: v.$text-muted;
+    font-size: v.$text-sm;
+
+    small {
+      display: block;
+      color: v.$danger-text;
+      font-size: v.$text-xs;
+    }
+  }
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: v.$space-3;
+  width: 100%;
+  padding: v.$space-3 v.$space-4;
+  border: 0;
+  background: none;
+  color: v.$text;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$fill;
+  }
+
+  // The list scrolls, so an outline drawn outside the row would be cut off.
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &--skeleton {
+    cursor: default;
+
+    &:hover {
+      background: none;
+    }
+
+    .item__text {
+      gap: v.$space-2;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: v.$radius-full;
+    background: v.$fill;
+    color: v.$text-muted;
+
+    &[data-tone='primary'] {
+      background: v.$primary-soft;
+      color: v.$primary-soft-text;
+    }
+
+    &[data-tone='danger'] {
+      background: v.$danger-bg;
+      color: v.$danger-text;
+    }
+
+    &[data-tone='warning'] {
+      background: v.$warning-bg;
+      color: v.$warning-text;
+    }
+  }
+
+  &__text {
+    display: grid;
+    flex: 1;
+    gap: v.$space-1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-weight: v.$fw-medium;
+  }
+
+  &--unread &__title {
+    font-weight: v.$fw-bold;
+  }
+
+  &__body {
+    color: v.$text-muted;
+    font-size: v.$text-sm;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$space-1 v.$space-2;
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+
+  &__dot {
+    flex: none;
+    width: v.$space-2;
+    height: v.$space-2;
+    margin-block-start: v.$space-4;
+    border-radius: v.$radius-full;
+    background: v.$primary;
+  }
+}
+
+// A read row keeps the dot's room, so every row's text ends on one line.
+.item:not(.item--unread, .item--skeleton) {
+  padding-inline-end: calc(#{v.$space-4} + #{v.$space-2} + #{v.$space-3});
+}

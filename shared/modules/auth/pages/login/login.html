@@ -1,0 +1,15 @@
+<app-auth-shell heading="AUTH.SIGN_IN" hero [notice]="notice()">
+  <div class="head">
+    <h1>{{ 'AUTH.WELCOME' | translate }}</h1>
+    <p>{{ 'APP.SIGN_IN_HINT' | translate }}</p>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (failure() && !notice()) {
+      <p class="alert" role="alert">{{ failure() | translate }}</p>
+    }
+    <sp-text-field type="email" formControlName="email" autocomplete="username" focusOnInit [label]="'AUTH.EMAIL' | translate" [error]="error('email') ? (error('email') | translate) : ''" />
+    <sp-text-field type="password" formControlName="password" autocomplete="current-password" [label]="'AUTH.PASSWORD' | translate" [error]="error('password') ? (error('password') | translate) : ''" />
+    <a class="link" routerLink="/forgot-password">{{ 'AUTH.FORGOT' | translate }}</a>
+    <p-button type="submit" [label]="'AUTH.SIGN_IN' | translate" [loading]="busy()" />
+  </form>
+</app-auth-shell>
