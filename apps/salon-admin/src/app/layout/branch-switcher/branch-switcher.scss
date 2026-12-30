@@ -35,6 +35,56 @@
   }
 }
 
+.trigger--locked {
+  cursor: default;
+  background: v.$fill;
+  color: v.$text-muted;
+
+  &:hover {
+    background: v.$fill;
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  height: v.$space-10;
+  padding-inline: v.$space-3;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+  color: v.$text-muted;
+
+  &:focus-within {
+    outline: 2px solid v.$focus-ring;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: v.$text;
+    font: inherit;
+  }
+}
+
+.list {
+  display: grid;
+  grid-auto-rows: max-content; // rows keep their height and the list scrolls
+  gap: v.$space-1;
+  max-height: min(360px, 50dvh); /* ds-ok: about five branches */
+  overflow-y: auto;
+}
+
+.none {
+  margin: 0;
+  padding: v.$space-3;
+  color: v.$text-muted;
+  text-align: center;
+}
+
 .text {
   display: grid;
   min-width: 0;

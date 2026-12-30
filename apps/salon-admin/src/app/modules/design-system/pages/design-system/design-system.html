@@ -199,6 +199,15 @@
   </sp-side-panel>
 
   <section>
+    <h2>{{ 'DS.DATA' | translate }}</h2>
+    <div class="sp-stats">
+      <sp-stat-card [label]="'REPORTS.REVENUE' | translate" [value]="'COMMON.MONEY' | translate: { amount: 2450 }" />
+      <sp-stat-card [label]="'REPORTS.BOOKINGS' | translate" [value]="412" />
+    </div>
+    <sp-bar-chart [bars]="bars" [label]="'REPORTS.REVENUE_BY_DAY' | translate" />
+  </section>
+
+  <section>
     <h2>{{ 'DS.COLORS' | translate }}</h2>
     <div class="swatches">
       @for (color of colors; track color) {

@@ -1,0 +1,70 @@
+<div class="sp-page">
+  <sp-page-header
+    [heading]="heading()"
+    [description]="(id() ? 'BRANCHES.EDIT_HINT' : 'BRANCHES.NEW_HINT') | translate"
+    [crumbs]="crumbs()"
+    [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+  />
+
+  @if (form(); as f) {
+    <form class="sp-page" [formGroup]="f" (ngSubmit)="submit(f)" novalidate>
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'BRANCHES.BASIC_INFO' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'BRANCHES.BASIC_INFO_HINT' | translate }}</p>
+        </div>
+        <div class="sp-form__row">
+          <sp-text-field formControlName="nameAr" [label]="'BRANCHES.NAME_AR' | translate" [error]="error(f, 'nameAr')" />
+          <sp-text-field formControlName="nameEn" [label]="'BRANCHES.NAME_EN' | translate" [error]="error(f, 'nameEn')" />
+        </div>
+        <sp-text-field formControlName="address" [label]="'BRANCHES.ADDRESS' | translate" [error]="error(f, 'address')" />
+        <div class="sp-form__row">
+          <sp-phone-field formControlName="phone" [label]="'BRANCHES.PHONE' | translate" [validText]="'BRANCHES.PHONE_VALID' | translate" [hint]="'BRANCHES.PHONE_HINT' | translate" [error]="error(f, 'phone')" />
+          <sp-text-field formControlName="mapUrl" [label]="'BRANCHES.MAP_URL' | translate" [hint]="'BRANCHES.MAP_URL_HINT' | translate" [error]="error(f, 'mapUrl')" />
+        </div>
+      </section>
+
+      <section class="sp-card sp-form" formArrayName="workingHours">
+        <div>
+          <h2>{{ 'BRANCHES.WORKING_HOURS' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'BRANCHES.WORKING_HOURS_HINT' | translate }}</p>
+        </div>
+        @for (group of f.controls.workingHours.controls; track $index) {
+          <div class="day" [formGroupName]="$index">
+            @let dayName = 'DAYS.' + group.controls.dayOfWeek.value | translate;
+            <strong>{{ dayName }}</strong>
+            <label class="open">
+              <p-toggleswitch formControlName="isOpen" [ariaLabel]="dayName" />
+              <span>{{ (group.controls.isOpen.value ? 'BRANCHES.OPEN' : 'BRANCHES.CLOSED') | translate }}</span>
+            </label>
+            @if (group.controls.isOpen.value) {
+              <input class="sp-input" type="time" formControlName="openTime" [attr.aria-label]="('BRANCHES.OPENING_TIME' | translate) + ' ' + dayName" />
+              <input class="sp-input" type="time" formControlName="closeTime" [attr.aria-label]="('BRANCHES.CLOSING_TIME' | translate) + ' ' + dayName" />
+            } @else {
+              <span class="off">{{ 'BRANCHES.DAY_OFF' | translate }}</span>
+            }
+            @if (copyFrom(f) === $index) {
+              <button type="button" class="sp-link copy" (click)="copyHours(f, $index)">{{ 'BRANCHES.COPY_HOURS' | translate }}</button>
+            }
+            @if (submitted() && group.errors) {
+              <p class="sp-error" role="alert">{{ 'VALIDATION.' + objectKey(group.errors) | translate }}</p>
+            }
+          </div>
+        }
+      </section>
+
+      <sp-form-actions [submitLabel]="(id() ? 'COMMON.SAVE' : 'BRANCHES.CREATE') | translate" [busy]="busy()" (cancelled)="back()" />
+    </form>
+  } @else {
+    <sp-page-state
+      [failed]="failed()"
+      [missingTitle]="'BRANCHES.NOT_FOUND' | translate"
+      [missingText]="'BRANCHES.NOT_FOUND_TEXT' | translate"
+      backLink="/branches"
+      [backLabel]="'BRANCHES.BACK' | translate"
+      (retry)="load()"
+    >
+      <div class="sp-page" aria-busy="true" [spSkeleton]="['14rem', '20rem']"></div>
+    </sp-page-state>
+  }
+</div>

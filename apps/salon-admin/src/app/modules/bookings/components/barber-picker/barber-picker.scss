@@ -1,0 +1,91 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  gap: v.$space-4;
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-lg;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+
+  small {
+    display: block;
+    font-size: v.$text-sm;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+.muted {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: v.$space-2;
+
+  > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-2;
+    padding: v.$space-3;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+    background: v.$surface;
+    color: v.$text;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: v.$primary;
+      background: v.$primary-soft;
+    }
+
+    &:disabled {
+      background: v.$fill;
+      color: v.$text-muted;
+      cursor: default;
+    }
+  }
+}
+
+.grid small {
+  display: block;
+}
+
+.more {
+  justify-self: center;
+}
+
+@media (max-width: v.$bp-md) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: v.$bp-sm) {
+  .suggest {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

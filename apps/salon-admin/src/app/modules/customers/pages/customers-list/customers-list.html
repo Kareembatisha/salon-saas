@@ -1,0 +1,38 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'CUSTOMERS.TITLE' | translate" [description]="'CUSTOMERS.DESCRIPTION' | translate" />
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'CUSTOMERS.TITLE' | translate">
+    @for (item of tabs; track item.key) {
+      <button type="button" [attr.aria-pressed]="service.query().tab === item.tab" (click)="service.setFilters({ tab: item.tab })">{{ item.key | translate }}@if (service.meta()) { ({{ service.extra(item.count) }}) }</button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'CUSTOMERS.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  <sp-data-table
+    [noun]="'CUSTOMERS.NOUN' | translate"
+    clickable
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search"
+    (cleared)="service.setFilters({ search: undefined })"
+    [emptyHeading]="'CUSTOMERS.' + emptyKey() | translate"
+    [emptyText]="'CUSTOMERS.' + emptyKey() + '_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+    (opened)="open($event)"
+  >
+    <ng-template spCell="phoneNumber" let-row><bdi>{{ row.phoneNumber }}</bdi></ng-template>
+    <ng-template spCell="lastVisit" let-row>{{ row.lastVisitDate ? when.date(row.lastVisitDate) : '—' }}</ng-template>
+    <ng-template spCell="missed" let-row>
+      @if (row.missedCount > 2) {
+        <sp-status tone="danger">{{ row.missedCount }}</sp-status>
+      } @else {
+        {{ row.missedCount }}
+      }
+    </ng-template>
+  </sp-data-table>
+</div>

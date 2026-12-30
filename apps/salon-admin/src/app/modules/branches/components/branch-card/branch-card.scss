@@ -1,0 +1,77 @@
+@use 'variables' as v;
+
+article {
+  position: relative;
+  display: grid;
+  gap: v.$space-2;
+  align-content: start;
+  height: 100%;
+  padding: v.$space-4;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+
+  &:hover,
+  &:focus-within {
+    border-color: v.$primary;
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-2;
+}
+
+p {
+  margin: 0;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.counts {
+  color: v.$text;
+  font-weight: v.$fw-medium;
+}
+
+.name {
+  color: v.$text;
+  font-weight: v.$fw-bold;
+  text-decoration: none;
+
+  // The whole card opens the branch.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: v.$radius-lg;
+  }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-2;
+}
+
+// Above the card's link, so they answer for themselves.
+.visibility,
+.edit {
+  position: relative;
+  z-index: 1;
+}
+
+.visibility {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  font-size: v.$text-sm;
+}
+
+.edit {
+  flex: none;
+  padding-inline: v.$space-4;
+}

@@ -1,0 +1,12 @@
+@use 'variables' as v;
+
+small {
+  display: block;
+  color: v.$warning-text;
+  font-size: v.$text-xs;
+  font-weight: v.$fw-medium;
+
+  &.is-urgent {
+    color: v.$danger-text;
+  }
+}

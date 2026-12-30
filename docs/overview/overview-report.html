@@ -1,0 +1,233 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير صفحة الرئيسية</title><style>
+@page{size:A4;margin:14mm 13mm 16mm}
+*{box-sizing:border-box}body{font-family:'Rubik','Segoe UI',Tahoma,sans-serif;color:#161b26;font-size:10.5pt;line-height:1.75;margin:0;-webkit-print-color-adjust:exact}
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;border-inline-start:10px solid #3446b8;padding-inline-start:28px;break-after:page}
+.cover h1{font-size:34pt;margin:0;line-height:1.3}.cover p{color:#5b6372;font-size:13pt;margin:6px 0}
+h2{font-size:17pt;color:#2b3aa0;border-bottom:2px solid #3446b8;padding-bottom:4px;margin:0 0 12px}h3{font-size:12pt;margin:16px 0 6px;break-after:avoid}
+section{break-before:page}section.cont{break-before:auto;margin-top:22px}h2{break-after:avoid}.toc{font-size:12pt;line-height:2.1}.toc a{color:inherit;text-decoration:none}
+figure{margin:8px 0 12px;text-align:center;break-inside:avoid}img{max-width:100%;max-height:200mm;border:1px solid #dde0e7;border-radius:8px}
+figure.small img{max-width:56%;max-height:80mm}figcaption{font-size:9pt;color:#5b6372}
+.pair{display:flex;gap:14px;justify-content:center}.pair figure{width:46%}.pair img{max-height:180mm}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;break-inside:avoid}th,td{border:1px solid #dde0e7;padding:5px 9px;text-align:right;vertical-align:top}th{background:#eef0fb;font-weight:600}
+pre{direction:ltr;text-align:left;background:#f5f6f9;border:1px solid #dde0e7;border-radius:8px;padding:9px 11px;font:8.2pt/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:6px 0 12px}
+code{font:9pt Consolas,monospace;background:#f1f2f6;border-radius:4px;padding:0 4px;unicode-bidi:isolate}
+.ct{font-size:9pt;color:#5b6372;margin-top:6px;break-after:avoid}
+h3.file{font:600 11pt Consolas,monospace;background:#eef0fb;padding:6px 10px;border-radius:6px;display:flex;justify-content:space-between;gap:10px}h3.file span{color:#5b6372;font-weight:400;font-size:9pt}
+.note{background:#fff6e0;border-radius:8px;padding:8px 12px}
+.flow{list-style:none;counter-reset:n;padding:0;margin:0}.flow li{counter-increment:n;display:grid;grid-template-columns:26px 92px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #eceef3;break-inside:avoid}
+.flow li::before{content:counter(n);background:#3446b8;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:9pt}
+.layers{display:grid;gap:4px;justify-items:center;break-inside:avoid;margin:10px 0}.layers div{border:1px solid #c5cbee;background:#eef0fb;border-radius:8px;padding:5px 14px;text-align:center;width:80%}
+.layers small{display:block;color:#5b6372}.layers i{font-style:normal;color:#3446b8;font-size:9pt}.layers .two{display:flex;gap:8px;border:0;background:none;padding:0}.layers .two div{width:50%}
+</style></head><body><div class="cover"><h1>صفحة «الرئيسية»<br>Overview</h1><p>تقرير توثيقي: الغرض، مكونات الشاشة، والكود</p><p>لوحة تحكم الصالون (salon-admin) · منصة SaaS للصالونات</p><p>27 ديسمبر 2026</p></div><section style="break-before:auto"><h2>المحتويات</h2><ol class="toc"><li><a href="#s0">أهمية الصفحة</a></li><li><a href="#s1">الشاشة كاملة ومكوناتها</a></li><li><a href="#s2">1. رأس الصفحة</a></li><li><a href="#s3">2. التنبيهات</a></li><li><a href="#s4">3. كارت «الآن»</a></li><li><a href="#s5">تأكيد بدء وإنهاء الجلسة</a></li><li><a href="#s6">4. الإيرادات</a></li><li><a href="#s7">5. جلسات اليوم</a></li><li><a href="#s8">6. الأرقام الثلاثة</a></li><li><a href="#s9">7. سعة الفرع</a></li><li><a href="#s10">8. حجوزات اليوم بالساعة</a></li><li><a href="#s11">حالات الصفحة</a></li><li><a href="#s12">على الموبايل</a></li><li><a href="#s13">الكود: التقسيم العام</a></li><li><a href="#s14">رحلة البيانات</a></li><li><a href="#s15">شكل البيانات (model)</a></li><li><a href="#s16">ملف ملف: البيانات</a></li><li><a href="#s17">ملف ملف: المنطق</a></li><li><a href="#s18">ملف ملف: الصفحة</a></li><li><a href="#s19">ملف ملف: المكونات</a></li><li><a href="#s20">ما تستعيره الصفحة من المشروع</a></li><li><a href="#s21">كيف تعدّل وتشغّل</a></li><li><a href="#s22">الوضع الحالي والنقاط المفتوحة</a></li></ol></section><section id="s0" class=""><h2>أهمية الصفحة</h2><p>«الرئيسية» هي أول شاشة يفتحها صاحب الصالون أو مدير الفرع أو موظف الاستقبال. وظيفتها أن تجيب في ثوانٍ، ومن غير تنقل بين الصفحات، على ثلاثة أسئلة:</p><table><thead><tr><th>السؤال</th><th>الجزء الذي يجيب عليه</th></tr></thead><tbody><tr><td>هل هناك شيء يحتاج تصرفًا مني الآن؟</td><td>التنبيهات أعلى الصفحة</td></tr><tr><td>ماذا يحدث في الصالون هذه اللحظة؟</td><td>كارت «الآن»: كل حلاق وجلسته وحجوزاته القادمة</td></tr><tr><td>كيف يسير اليوم مقارنة بالمعتاد؟</td><td>الإيرادات، الجلسات، الغياب، التقييم، السعة، ورسم الساعات</td></tr></tbody></table><p>الصفحة تعرض <b>فرعًا واحدًا</b> و<b>يوم النهارده فقط</b>. التحليل على فترات طويلة مكانه صفحة التقارير.</p><h3>من يستخدمها وماذا يفعل</h3><table><thead><tr><th>المستخدم</th><th>استخدامه المعتاد</th></tr></thead><tbody><tr><td>الاستقبال</td><td>يبدأ الجلسة عند وصول العميل وينهيها، ويرى المتأخرين</td></tr><tr><td>مدير الفرع</td><td>يتابع الحلاقين والكراسي والغياب والتقييمات المنخفضة</td></tr><tr><td>صاحب الصالون</td><td>يطمئن على الإيرادات والمبالغ المستردة المتعثرة</td></tr></tbody></table></section><section id="s1" class=""><h2>الشاشة كاملة ومكوناتها</h2><figure class=""><img src="images/01-screen.png"><figcaption>الشاشة على الكمبيوتر (فرع المعادي، ببيانات تجريبية)</figcaption></figure><table><thead><tr><th>#</th><th>الجزء</th><th>الملف المسؤول</th></tr></thead><tbody><tr><td>1</td><td>رأس الصفحة</td><td>overview.html</td></tr><tr><td>2</td><td>التنبيهات</td><td>overview.html</td></tr><tr><td>3</td><td>كارت «الآن»</td><td>now-board</td></tr><tr><td>4</td><td>الإيرادات</td><td>today-summary</td></tr><tr><td>5</td><td>جلسات اليوم</td><td>today-summary</td></tr><tr><td>6</td><td>الأرقام الثلاثة</td><td>today-summary</td></tr><tr><td>7</td><td>سعة الفرع</td><td>today-summary</td></tr><tr><td>8</td><td>حجوزات اليوم بالساعة</td><td>overview.html + sp-bar-chart</td></tr></tbody></table></section><section id="s2" class=""><h2>1. رأس الصفحة</h2><figure class=""><img src="images/02-head.png"><figcaption>رأس الصفحة</figcaption></figure><h3>ما هو</h3><p>العنوان وتاريخ اليوم، ومواعيد عمل الفرع، ووقت آخر تحديث، وزر التحديث.</p><h3>قواعد العرض</h3><ul><li>الشارة خضراء بمواعيد العمل، أو «مغلق اليوم» بالرمادي.</li><li>التحديث تلقائي كل 60 ثانية ما دام التبويب ظاهرًا، والزر يحدّث فورًا.</li><li>في هذه الصفحة لا يوجد «كل الفروع» في قائمة الفروع.</li><li>على الموبايل: الزر بجانب العنوان، والمواعيد تُختصر («مفتوح 10 ص – 11 م»).</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">date</code>، <code dir="ltr">generatedAt</code>، <code dir="ltr">hours.openTime</code>، <code dir="ltr">hours.closeTime</code></p></section><section id="s3" class="cont"><h2>2. التنبيهات</h2><figure class=""><img src="images/03-attention.png"><figcaption>المبالغ المستردة المتعثرة والتقييمات المنخفضة</figcaption></figure><h3>ما هو</h3><p>الأمور التي تنتظر تصرفًا منك. الضغط على الكارت يفتح الصفحة الخاصة به.</p><h3>قواعد العرض</h3><ul><li>يظهر الكارت فقط إذا كان العدد أكبر من صفر <b>ومعك الصلاحية</b>.</li><li>إذا كان العددان صفرًا يظهر شريط أخضر «لا شيء يحتاج إلى إجراء منك الآن».</li><li>المبلغ يختفي عند إخفاء المبالغ.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">needsAction.cardRefundIssues</code> (العدد والمبلغ)، <code dir="ltr">needsAction.lowRatings</code> (العدد وعدد الأيام)</p></section><section id="s4" class=""><h2>3. كارت «الآن»</h2><figure class=""><img src="images/04-now.png"><figcaption>كارت «الآن»</figcaption></figure><h3>ما هو</h3><p>صف لكل حلاق: اسمه وحالته، ثم الجلسة الشغالة (خلفية زرقاء فاتحة) وحجوزات الستين دقيقة القادمة.</p><h3>قواعد العرض</h3><ul><li>يُعرض <b>أول 4 حلاقين</b>، وإذا كان هناك أكثر يظهر «مراجعة باقي الحجوزات».</li><li>الترتيب: من عنده عميل متأخر أو جاهز للبدء، ثم من في جلسة، ثم من له حجز لاحق، ثم المتاح بلا حجوزات.</li><li>«متأخر N د» إذا فات موعد الحجز، و«عدّت N د» إذا تجاوزت الجلسة وقت انتهائها المتوقع.</li><li>زر «بدء الجلسة» يظهر فقط عندما يقول الخادم إن الحجز جاهز.</li><li>الحلاقون خارج الدوام بلا حجوزات يُجمعون في سطر واحد أسفل الكارت.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">barbers.items</code>، <code dir="ltr">inSession</code>، <code dir="ltr">next</code>، <code dir="ltr">generatedAt</code></p></section><section id="s5" class="cont"><h2>تأكيد بدء وإنهاء الجلسة</h2><figure class="small"><img src="images/10-confirm.png"><figcaption>رسالة التأكيد قبل بدء الجلسة</figcaption></figure><p>لا يُنفَّذ أي إجراء من أول ضغطة. تظهر رسالة تأكيد، لأن بدء الجلسة يمنع تسجيل الحجز «فائتًا» بعدها. بعد التأكيد تظهر رسالة نجاح وتُعاد قراءة بيانات الصفحة.</p></section><section id="s6" class="cont"><h2>4. الإيرادات</h2><figure class="small"><img src="images/05-revenue.png"><figcaption>كارت الإيرادات</figcaption></figure><h3>ما هو</h3><p>إيرادات اليوم ونسبة التغير، مقارنة بنفس اليوم من الأسبوع الماضي.</p><h3>قواعد العرض</h3><ul><li>أيقونة العين تخفي كل المبالغ في الصفحة، والاختيار يُحفظ على هذا الجهاز.</li><li>النسبة خضراء إذا زادت وحمراء إذا قلت.</li><li>إن لم توجد بيانات للأسبوع الماضي تُكتب جملة توضح ذلك بدل النسبة.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">summary.revenue</code>، <code dir="ltr">revenueChangePercent</code>، <code dir="ltr">lastWeekDate</code>، <code dir="ltr">revenueLastWeek</code></p></section><section id="s7" class="cont"><h2>5. جلسات اليوم</h2><figure class="small"><img src="images/06-sessions.png"><figcaption>كارت الجلسات</figcaption></figure><h3>ما هو</h3><p>شريط ملون يوزع جلسات اليوم: تمّت، قيد الجلسة، لسه جاية، فائتة.</p><h3>قواعد العرض</h3><ul><li>طول كل لون بنسبة عدده، والأعداد مكتوبة تحته، فاللون ليس وسيلة التمييز الوحيدة.</li><li>«الجلسات: N» يفتح صفحة الحجوزات.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">sessionsCount</code>، <code dir="ltr">doneCount</code>، <code dir="ltr">inSessionCount</code>، <code dir="ltr">leftCount</code>، <code dir="ltr">missedCount</code></p></section><section id="s8" class="cont"><h2>6. الأرقام الثلاثة</h2><figure class="small"><img src="images/07-figures.png"><figcaption>الغياب والتقييم</figcaption></figure><h3>ما هو</h3><p>نسبة الغياب الأسبوعية، ومتوسط التقييم، وعدد التقييمات.</p><h3>قواعد العرض</h3><ul><li>تغير الغياب بالنقاط المئوية: الزيادة حمراء (أسوأ) والنقص أخضر.</li><li>إذا لم توجد قيمة تظهر «—».</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">weekMissedRate</code>، <code dir="ltr">weekMissedRateChange</code>، <code dir="ltr">averageRating</code>، <code dir="ltr">reviewsCount</code></p></section><section id="s9" class="cont"><h2>7. سعة الفرع</h2><figure class="small"><img src="images/08-capacity.png"><figcaption>سعة الفرع</figcaption></figure><h3>ما هو</h3><p>الكراسي المشغولة من الإجمالي، والحلاقون الحاضرون من الإجمالي.</p><h3>قواعد العرض</h3><ul><li>كل عنوان رابط لصفحته (الكراسي أو الحلاقين). ومن لا يملك صلاحية الصفحة يرى العنوان نصًا عاديًا بلا رابط.</li><li>الشريط لا يتجاوز 100%، ولا يحدث قسمة على صفر.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">chairs.busy / total</code>، <code dir="ltr">barbers.presentCount / totalCount</code></p></section><section id="s10" class=""><h2>8. حجوزات اليوم بالساعة</h2><figure class=""><img src="images/09-hours.png"><figcaption>رسم الساعات</figcaption></figure><h3>ما هو</h3><p>عمود لكل ساعة عمل يبين عدد الحجوزات، مع ساعة الذروة.</p><h3>قواعد العرض</h3><ul><li>رمادي: ساعة مضت. أزرق: الساعة الحالية. أزرق فاتح بإطار: قادمة.</li><li>يوم الإغلاق تظهر رسالة بدل الرسم.</li><li>على الشاشة الصغيرة يمكن تمرير الرسم أفقيًا.</li></ul><h3>البيانات المستخدمة</h3><p><code dir="ltr">hours.items[]</code> (الساعة والعدد والحالة)، <code dir="ltr">peakHour</code>، <code dir="ltr">peakCount</code></p></section><section id="s11" class=""><h2>حالات الصفحة</h2><p>الصفحة مصممة لكل ما قد يحدث، وليس للحالة المثالية فقط.</p><h3>التحميل</h3><figure class=""><img src="images/11-loading.png"><figcaption>هيكل رمادي بلمعة متحركة مكان الكروت أثناء أول تحميل</figcaption></figure><h3>فشل أول تحميل</h3><figure class=""><img src="images/12-error.png"><figcaption>رسالة خطأ وزر إعادة المحاولة</figcaption></figure><h3>فشل التحديث مع وجود بيانات</h3><figure class=""><img src="images/13-stale.png"><figcaption>شريط تحذير، وآخر بيانات وصلت تظل ظاهرة</figcaption></figure><h3>يوم مغلق ولا شيء ينتظرك</h3><figure class=""><img src="images/14-closed.png"><figcaption>شريط أخضر وأصفار ورسالة مكان الرسم</figcaption></figure><h3>لا توجد فروع</h3><figure class=""><img src="images/15-nobranch.png"><figcaption>صالون لم يضف أي فرع</figcaption></figure></section><section id="s12" class=""><h2>على الموبايل</h2><div class="pair"><figure class="phone"><img src="images/16-mobile-top.png"><figcaption>أعلى الصفحة</figcaption></figure><figure class="phone"><img src="images/17-mobile-summary.png"><figcaption>ملخص اليوم</figcaption></figure></div><ul><li>التنبيهات تحت بعضها، ثم «الآن»، ثم ملخص اليوم، ثم الرسم.</li><li>أزرار الجلسة بعرض الكارت لتسهيل الضغط.</li></ul></section><section id="s13" class=""><h2>الكود: التقسيم العام</h2><p>التقنيات: Angular 21 (مكونات standalone و signals و OnPush) و PrimeNG و ngx-translate. «الرئيسية» <b>صفحة واحدة</b> على المسار <code dir="ltr">/overview</code>، مقسومة إلى مكونين للعرض.</p><p>كل الملفات داخل <code dir="ltr">apps/salon-admin/src/app/modules/overview/</code>:</p><table><thead><tr><th>المسار</th><th>ما فيه</th></tr></thead><tbody><tr><td><code dir="ltr">pages/overview/</code></td><td>الصفحة نفسها (ts و html و scss): تجمع الأجزاء</td></tr><tr><td><code dir="ltr">components/now-board/</code></td><td>كارت «الآن»</td></tr><tr><td><code dir="ltr">components/today-summary/</code></td><td>الإيرادات والجلسات والأرقام والسعة</td></tr><tr><td><code dir="ltr">components/_panel.scss</code></td><td>تنسيق مشترك بين المكونين</td></tr><tr><td><code dir="ltr">service/overview.service.ts</code></td><td>حالة البيانات والتحميل</td></tr><tr><td><code dir="ltr">repository/overview.repository.ts</code></td><td>العقد (interface + token)</td></tr><tr><td><code dir="ltr">repository/overview-api.repository.ts</code></td><td>السيرفر الحقيقي</td></tr><tr><td><code dir="ltr">repository/overview-mock.repository.ts</code></td><td>بيانات تجريبية</td></tr><tr><td><code dir="ltr">model/overview.model.ts</code></td><td>شكل البيانات</td></tr><tr><td><code dir="ltr">utils/now-board.ts</code></td><td>تجهيز صفوف «الآن»</td></tr><tr><td><code dir="ltr">utils/now-board.spec.ts</code></td><td>اختبارها</td></tr></tbody></table><h3>الطبقات</h3><p>كل طبقة تكلم التي تحتها فقط، ولذلك يمكن تغيير مصدر البيانات دون لمس الشاشة.</p><div class="layers" dir="rtl"><div><b>المكونات</b><small>now-board، today-summary: تعرض ما تستلمه وترسل الأحداث</small></div><i>▲ inputs &nbsp; ▼ outputs</i><div><b>الصفحة</b><small>overview.ts: تربط الأجزاء، وتقرر متى تحمّل</small></div><i>▼</i><div><b>الخدمة</b><small>OverviewService: تحتفظ بالبيانات وحالة التحميل والفشل</small></div><i>▼</i><div><b>المستودع (token)</b><small>OVERVIEW_REPOSITORY</small></div><i>▼</i><div class="two"><div><b>Mock</b><small>أثناء التطوير</small></div><div><b>API</b><small>في الإنتاج</small></div></div></div><p class="note">التبديل بين الاثنين يحدث وقت البناء: <code dir="ltr">app.providers.ts</code> يربط الـ token بالبيانات التجريبية، وفي بناء الإنتاج يُستبدل بملف <code dir="ltr">app.providers.prod.ts</code> (إعداد <code dir="ltr">fileReplacements</code> في angular.json). لا يتغير أي سطر في الصفحة.</p></section><section id="s14" class=""><h2>رحلة البيانات</h2><h3>أولًا: فتح الصفحة</h3><ol class="flow"><li><b>المسار</b><span>/overview يتأكد من صلاحية Overview.View ثم يحمّل الصفحة عند الحاجة فقط (lazy).</span></li><li><b>الفرع</b><span>الصفحة تطلب فرعًا واحدًا: branches.requireOne(true).</span></li><li><b>الطلب</b><span>effect يراقب الفرع المختار، وينادي service.load(branchId).</span></li><li><b>الخدمة</b><span>تلغي أي طلب سابق، وتشغّل loading، وتنادي repository.get(branchId).</span></li><li><b>السيرفر</b><span>GET /overview?branchId=1. في الطريق تضيف الـ interceptors التوكن واللغة وتعالج الأخطاء.</span></li><li><b>الاستلام</b><span>تُحفظ البيانات في signal، فتتحدث الشاشة تلقائيًا.</span></li><li><b>التجهيز</b><span>nowBoard() تحوّل القوائم إلى صف لكل حلاق.</span></li><li><b>العرض</b><span>الصفحة تمرر البيانات للمكونين عن طريق inputs.</span></li></ol><h3>ثانيًا: بدء أو إنهاء جلسة</h3><ol class="flow"><li><b>الضغط</b><span>now-board لا ينفذ بنفسه، بل يرسل الحدث start أو finish للصفحة.</span></li><li><b>التأكيد</b><span>FeedbackService.confirm تعرض الرسالة.</span></li><li><b>التنفيذ</b><span>BookingsService.start أو complete: PATCH /bookings/{id}/start أو /complete.</span></li><li><b>النتيجة</b><span>رسالة نجاح، ثم load() لإحضار الأرقام الجديدة.</span></li></ol><h3>ثالثًا: التحديث التلقائي</h3><p>مؤقت كل 60 ثانية يعيد التحميل إذا كان التبويب ظاهرًا ولا يوجد طلب جارٍ. ويُلغى المؤقت عند مغادرة الصفحة.</p><h3>رابعًا: تغيير الفرع</h3><p>الـ effect يعيد التحميل. وتُمسح بيانات الفرع القديم فورًا حتى لا تظهر أرقام فرع تحت اسم فرع آخر. أما عند تحديث نفس الفرع فتبقى الأرقام القديمة ظاهرة لحين وصول الجديدة.</p></section><section id="s15" class=""><h2>شكل البيانات (model)</h2><p>هذا هو العقد بين الواجهة والسيرفر. أي حقل ناقص أو باسم مختلف من الباك إند سيظهر أثره في الشاشة.</p><div class="ct">model/overview.model.ts</div><pre dir="ltr">export enum BarberNowStatus {
+  InSession = 0,
+  Available = 2,
+  Off = 3,
+}
+
+export enum HourState {
+  Past = 0,
+  Current = 1,
+  Upcoming = 2,
+}
+
+interface OverviewBooking {
+  bookingId: number;
+  bookingNumber: string;
+  customerName: string;
+  barberId: number;
+  barberName: string;
+  items: ItemName[];
+  startAt: string;
+}
+
+export interface OverviewSession extends OverviewBooking {
+  startedAt: string | null;
+  expectedEndAt: string | null;
+}
+
+export interface OverviewNext extends OverviewBooking {
+  totalPrice: number;
+  isLate: boolean;
+  /** The source of truth for the start button. */
+  canStart: boolean;
+}
+
+export interface OverviewData {
+  branch: { id: number; nameAr: string; nameEn: string };
+  /** Today in salon time, as yyyy-MM-dd. */
+  date: string;
+  generatedAt: string;
+  summary: {
+    revenue: number;
+    revenueLastWeek: number;
+    lastWeekDate: string;
+    /** Null when there was nothing last week. */
+    revenueChangePercent: number | null;
+    sessionsCount: number;
+    doneCount: number;
+    inSessionCount: number;
+    leftCount: number;
+    missedCount: number;
+    weekMissedRate: number | null;
+    /** Percentage points against last week; positive is worse. */
+    weekMissedRateChange: number | null;
+    averageRating: number | null;
+    reviewsCount: number;
+  };
+  inSession: OverviewSession[];
+  next: OverviewNext[];
+  needsAction: {
+    cardRefundIssues: { count: number; amount: number };
+    lowRatings: { count: number; days: number };
+  };
+  chairs: { total: number; busy: number };
+  barbers: {
+    presentCount: number;
+    totalCount: number;
+    items: { barberId: number; fullName: string; status: BarberNowStatus }[];
+  };
+  hours: {
+    /** Null, with no items, when the branch is closed today. */
+    openTime: string | null;
+    closeTime: string | null;
+    items: { hour: number; count: number; state: HourState }[];
+    peakHour: number | null;
+    peakCount: number | null;
+  };
+}</pre></section><section id="s16" class=""><h2>ملف ملف: البيانات</h2><h3 dir="ltr" class="file">repository/overview.repository.ts<span>11 lines</span></h3><p>العقد: ما الذي تحتاجه الصفحة من مصدر البيانات.</p><ul><li>interface بدالة واحدة get(branchId).</li><li>InjectionToken حتى نقدر نبدّل التنفيذ.</li></ul><pre dir="ltr">export interface OverviewRepository {
+  /** One branch at a time; there is no &quot;all branches&quot;. */
+  get(branchId: number): Observable&lt;ApiResponse&lt;OverviewData&gt;&gt;;
+}
+
+export const OVERVIEW_REPOSITORY = new InjectionToken&lt;OverviewRepository&gt;(&#x27;OVERVIEW_REPOSITORY&#x27;);</pre><h3 dir="ltr" class="file">repository/overview-api.repository.ts<span>17 lines</span></h3><p>التنفيذ الحقيقي: ينادي السيرفر ولا يحتوي أي منطق.</p><ul><li>يبني العنوان من API_CONFIG.</li></ul><pre dir="ltr">@Injectable({ providedIn: &#x27;root&#x27; })
+export class OverviewApiRepository implements OverviewRepository {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${inject(API_CONFIG).apiUrl}/overview`;
+
+  get(branchId: number) {
+    return this.http.get&lt;ApiResponse&lt;OverviewData&gt;&gt;(this.url, { params: toParams({ branchId }) });
+  }
+}</pre><h3 dir="ltr" class="file">repository/overview-mock.repository.ts<span>129 lines</span></h3><p>يقلد السيرفر من قاعدة بيانات وهمية (mock/db.ts) حتى نطور ونجرب قبل جاهزية الباك إند.</p><ul><li>يحسب الإيرادات والأعداد ومواعيد الساعات من حجوزات اليوم.</li><li>«جاهزة للبدء» = باقي 15 دقيقة أو أقل والحلاق ليس في جلسة. هذه قاعدة تجريبية، والحقيقية عند السيرفر.</li><li>قيم ثابتة للتجربة: نسبة الغياب ومتوسط التقييم، وحلاق خارج الدوام.</li></ul><pre dir="ltr">    const next = today
+      .filter((b) =&gt; !b.isInProgress &amp;&amp; b.status === BookingStatus.Confirmed &amp;&amp; Date.parse(b.startAt) &lt;= now.getTime() + 60 * MINUTE)
+      .sort((a, b) =&gt; a.startAt.localeCompare(b.startAt))
+      .map((b) =&gt; ({
+        ...view(b),
+        totalPrice: this.db.bookingRow(b).payment.totalPrice,
+        isLate: Date.parse(b.startAt) &lt; now.getTime(),
+        canStart: Date.parse(b.startAt) &lt;= now.getTime() + 15 * MINUTE &amp;&amp; !inSession.some((s) =&gt; s.barberId === b.barberId),
+      }));</pre><h3 dir="ltr" class="file">service/overview.service.ts<span>35 lines</span></h3><p>تحتفظ بحالة الصفحة في ثلاث signals: data و loading و failed.</p><ul><li>الـ signals الخاصة قابلة للكتابة، والمتاحة للخارج للقراءة فقط.</li><li>تلغي الطلب السابق حتى لا يصل رد قديم فوق الجديد.</li></ul><pre dir="ltr">  load(branchId: number): void {
+    this.request?.unsubscribe();
+    // Another branch&#x27;s numbers must not stay under this branch&#x27;s name.
+    if (this._data()?.branch.id !== branchId) this._data.set(null);
+    this._loading.set(true);
+    this._failed.set(false);
+    this.request = this.repository.get(branchId).subscribe({
+      next: ({ data }) =&gt; {
+        this._data.set(data);
+        this._loading.set(false);
+      },
+      error: () =&gt; {
+        this._failed.set(true);
+        this._loading.set(false);
+      },
+    });
+  }</pre></section><section id="s17" class="cont"><h2>ملف ملف: المنطق</h2><h3 dir="ltr" class="file">utils/now-board.ts<span>51 lines</span></h3><p>دالة نقية (لا تعتمد على Angular) تحول ردّ السيرفر إلى صفوف كارت «الآن».</p><ul><li>صف لكل حلاق، وحجز لحلاق غير موجود في القائمة يحصل على صف أيضًا حتى لا يختفي.</li><li>تحسب دقائق التأخير وتجاوز الجلسة من generatedAt (وقت السيرفر، لا ساعة الجهاز).</li><li>rank() تحدد الترتيب.</li></ul><div class="ct">الترتيب</div><pre dir="ltr">/** Whoever can be started now comes first, then running sessions, then the rest. */
+function rank({ sessions, upcoming }: BoardRow): number {
+  if (sessions.length) return 1;
+  if (upcoming.some((booking) =&gt; booking.canStart || booking.isLate)) return 0;
+  return upcoming.length ? 2 : 3;
+}</pre><div class="ct">بناء الصفوف</div><pre dir="ltr">  const all = [...known].map(([id, { name, status }]): BoardRow =&gt; {
+    const sessions = inSession
+      .filter((booking) =&gt; booking.barberId === id)
+      .map((booking) =&gt; ({ ...booking, overMinutes: minutesPast(generatedAt, booking.expectedEndAt) }));
+    const upcoming = next
+      .filter((booking) =&gt; booking.barberId === id)
+      .map((booking) =&gt; ({ ...booking, lateMinutes: booking.isLate ? minutesPast(generatedAt, booking.startAt) : 0 }));
+    const state: BarberState = sessions.length ? &#x27;session&#x27; : status === BarberNowStatus.Off ? &#x27;off&#x27; : &#x27;free&#x27;;
+    return { id, name, state, sessions, upcoming };
+  });
+
+  const idle = (row: BoardRow) =&gt; row.state === &#x27;off&#x27; &amp;&amp; !row.upcoming.length;
+  return {
+    rows: all.filter((row) =&gt; !idle(row)).sort((a, b) =&gt; rank(a) - rank(b)),
+    off: all.filter(idle).map((row) =&gt; row.name),
+  };
+}</pre><h3 dir="ltr" class="file">utils/now-board.spec.ts<span>31 lines</span></h3><p>اختباران: ترتيب الصفوف وفصل الحلاق الخارج عن الدوام، وحساب دقائق التأخير.</p><ul><li>يُشغّل مع باقي اختبارات اللوحة.</li></ul></section><section id="s18" class=""><h2>ملف ملف: الصفحة</h2><h3 dir="ltr" class="file">pages/overview/overview.ts<span>119 lines</span></h3><p>العقل المنسق للصفحة.</p><ul><li>computed للأشياء المشتقة: الصلاحيات، صفوف «الآن»، أعمدة الرسم، ساعة الذروة.</li><li>moneyHidden محفوظة في localStorage بالمفتاح sp.overview.hideMoney.</li><li>لا تنادي السيرفر بنفسها أبدًا.</li></ul><div class="ct">التشغيل والتحديث التلقائي</div><pre dir="ltr">  constructor() {
+    this.branches.requireOne(true);
+    effect(() =&gt; {
+      this.branches.selectedId();
+      untracked(() =&gt; this.load());
+    });
+    const timer = setInterval(() =&gt; {
+      if (document.visibilityState === &#x27;visible&#x27; &amp;&amp; !this.service.loading()) this.load();
+    }, REFRESH_EVERY);
+    inject(DestroyRef).onDestroy(() =&gt; {
+      clearInterval(timer);
+      this.branches.requireOne(false);
+    });
+  }</pre><div class="ct">بدء الجلسة</div><pre dir="ltr">  protected async start(job: BoardNext): Promise&lt;void&gt; {
+    const params = { number: job.bookingNumber, name: job.customerName };
+    if (!(await this.feedback.confirm(this.t(&#x27;BOOKINGS.START_TITLE&#x27;), this.t(&#x27;BOOKINGS.START_BODY&#x27;, params)))) return;
+    this.bookings.start(job.bookingId).subscribe((result) =&gt; result &amp;&amp; this.load());
+  }</pre><h3 dir="ltr" class="file">pages/overview/overview.html<span>124 lines</span></h3><p>يرسم رأس الصفحة والتنبيهات والرسم، ويستدعي المكونين.</p><ul><li>ترتيب الشروط: لا فروع ← توجد بيانات ← فشل ← تحميل.</li></ul><div class="ct">استدعاء المكونين</div><pre dir="ltr">    &lt;div class=&quot;columns&quot;&gt;
+      &lt;app-now-board
+        [rows]=&quot;board().rows&quot;
+        [off]=&quot;board().off&quot;
+        [canView]=&quot;canViewBookings()&quot;
+        [canManage]=&quot;canManage()&quot;
+        [moneyHidden]=&quot;moneyHidden()&quot;
+        (start)=&quot;start($event)&quot;
+        (finish)=&quot;finish($event)&quot;
+      /&gt;
+      &lt;app-today-summary [data]=&quot;data&quot; [moneyHidden]=&quot;moneyHidden()&quot; (moneyToggle)=&quot;toggleMoney()&quot; /&gt;
+    &lt;/div&gt;</pre><h3 dir="ltr" class="file">pages/overview/overview.scss<span>245 lines</span></h3><p>توزيع الأعمدة والتنبيهات ومقاسات هيكل التحميل (p-skeleton).</p><ul><li>عمودان، ويصبحان عمودًا واحدًا إذا ضاق عرض الصفحة عن 760px (container query).</li><li>رأس الموبايل تحت 600px.</li><li>كل الألوان والمسافات من متغيرات نظام التصميم، فيعمل الوضع الداكن تلقائيًا.</li></ul></section><section id="s19" class="cont"><h2>ملف ملف: المكونات</h2><h3 dir="ltr" class="file">components/now-board/now-board.ts<span>42 lines</span></h3><p>كارت «الآن». مكون عرض: يستلم البيانات ويرسل الأحداث، ولا يعرف شيئًا عن السيرفر.</p><ul><li>inputs: rows، off، canView، canManage، moneyHidden.</li><li>outputs: start و finish.</li><li>MAX_ROWS = 4 يحدد عدد الحلاقين المعروضين.</li></ul><pre dir="ltr">export class NowBoard {
+  readonly rows = input.required&lt;BoardRow[]&gt;();
+  readonly off = input.required&lt;string[]&gt;();
+  readonly canView = input(false);
+  readonly canManage = input(false);
+  readonly moneyHidden = input(false);
+  readonly start = output&lt;BoardNext&gt;();
+  readonly finish = output&lt;BoardSession&gt;();
+
+  protected readonly shown = computed(() =&gt; this.rows().slice(0, MAX_ROWS));
+  protected readonly hidden = computed(() =&gt; this.rows().length &gt; MAX_ROWS);
+  protected readonly when = dateLabels();
+  private readonly name = localizedName();
+  protected readonly tones = TONES;
+
+  protected items(items: ItemName[]): string {
+    return items.map((item) =&gt; this.name(item)).join(&#x27; + &#x27;);
+  }
+}</pre><h3 dir="ltr" class="file">components/now-board/now-board.html<span>85 lines</span></h3><p>قالب الكارت: صف لكل حلاق، ثم بطاقة لكل جلسة وحجز.</p><ul><li>يبدأ بالعنوان ورابط كل الحجوزات، ثم الصفوف، ثم رابط الباقي، ثم سطر خارج الدوام.</li><li>الروابط والأزرار تظهر حسب canView و canManage.</li></ul><h3 dir="ltr" class="file">components/now-board/now-board.scss<span>96 lines</span></h3><p>تنسيق الصفوف والبطاقات.</p><ul><li>على العرض الضيق (480px أو أقل) يصير اسم الحلاق فوق، والزر بعرض البطاقة.</li></ul><h3 dir="ltr" class="file">components/today-summary/today-summary.ts<span>59 lines</span></h3><p>عمود ملخص اليوم.</p><ul><li>يستلم data كاملة و moneyHidden، ويرسل moneyToggle.</li><li>segments تجهز أجزاء شريط الجلسات، و capacity تجهز شريطي السعة.</li></ul><pre dir="ltr">  protected readonly segments = computed(() =&gt; {
+    const summary = this.data().summary;
+    return [
+      { key: &#x27;done&#x27;, label: &#x27;OVERVIEW.DONE&#x27;, count: summary.doneCount },
+      { key: &#x27;session&#x27;, label: &#x27;OVERVIEW.IN_SESSION&#x27;, count: summary.inSessionCount },
+      { key: &#x27;left&#x27;, label: &#x27;OVERVIEW.LEFT&#x27;, count: summary.leftCount },
+      { key: &#x27;missed&#x27;, label: &#x27;OVERVIEW.MISSED&#x27;, count: summary.missedCount },
+    ];
+  });
+  protected readonly capacity = computed(() =&gt; {
+    const { chairs, barbers } = this.data();
+    // Without the page&#x27;s permission the name stays, only the link goes.
+    const canOpen = (permission: Permission) =&gt; this.auth.hasAnyPermission([permission]);
+    return [
+      { label: &#x27;OVERVIEW.CHAIRS&#x27;, link: &#x27;/chairs&#x27;, canOpen: canOpen(PERMISSIONS.Chair.View), part: chairs.busy, total: chairs.total, key: &#x27;chairs&#x27; },
+      { label: &#x27;OVERVIEW.BARBERS&#x27;, link: &#x27;/barbers&#x27;, canOpen: canOpen(PERMISSIONS.Barber.View), part: barbers.presentCount, total: barbers.totalCount, key: &#x27;barbers&#x27; },
+    ];
+  });
+
+  protected amount(value: number): string {
+    return this.moneyHidden() ? &#x27;•••&#x27; : value.toLocaleString(&#x27;en-US&#x27;);
+  }
+
+  protected share(part: number, total: number): number {
+    return total &gt; 0 ? Math.min(100, (part / total) * 100) : 0;
+  }
+
+  protected signed(value: number): string {
+    return value &gt; 0 ? `+${value}` : `${value}`;
+  }
+}</pre><h3 dir="ltr" class="file">components/today-summary/today-summary.html<span>89 lines</span></h3><p>أربع مجموعات بالترتيب: كارت الإيرادات، كارت الجلسات، الأرقام الثلاثة، كارت السعة.</p><ul><li>رابطا التقارير والحجوزات يظهران حسب الصلاحية عن طريق *appCan.</li><li>عنوانا الكراسي والحلاقين يظهران دائمًا، ويصيران رابطًا فقط مع الصلاحية.</li><li>شريط الجلسات: عرض كل جزء يتحدد بـ flex-grow يساوي العدد.</li><li>شريطا السعة عليهما role="progressbar" لقارئ الشاشة.</li></ul><h3 dir="ltr" class="file">components/today-summary/today-summary.scss<span>135 lines</span></h3><p>تنسيق الكروت والشريط الملون وأشرطة السعة، بمتغيرات نظام التصميم.</p><ul></ul><h3 dir="ltr" class="file">components/_panel.scss<span>36 lines</span></h3><p>تنسيق عنوان الكارت والرابط والنص الثانوي، مشترك بين المكونين حتى لا يتكرر.</p><ul></ul></section><section id="s20" class=""><h2>ما تستعيره الصفحة من المشروع</h2><table><thead><tr><th>الشيء</th><th>وظيفته</th></tr></thead><tbody><tr><td><code dir="ltr">sp-page-header</code></td><td>العنوان والوصف ومكان الأزرار</td></tr><tr><td><code dir="ltr">sp-status</code></td><td>الشارة الملونة (أضيف لها خيار إخفاء النقطة)</td></tr><tr><td><code dir="ltr">sp-bar-chart</code></td><td>رسم الأعمدة (أضيفت له القيمة والساعة وحالة العمود)</td></tr><tr><td><code dir="ltr">sp-state</code></td><td>رسائل الفراغ والخطأ</td></tr><tr><td><code dir="ltr">BranchStore</code></td><td>الفرع المختار (أضيف requireOne)</td></tr><tr><td><code dir="ltr">BookingsService</code></td><td>بدء وإنهاء الجلسة</td></tr><tr><td><code dir="ltr">dateLabels()</code></td><td>تنسيق التاريخ والوقت بتوقيت القاهرة</td></tr><tr><td><code dir="ltr">public/i18n/ar.json و en.json</code></td><td>كل نصوص الصفحة تحت المفتاح OVERVIEW</td></tr></tbody></table><h3>الصلاحيات</h3><table><thead><tr><th>الصلاحية</th><th>تتحكم في</th></tr></thead><tbody><tr><td><code dir="ltr">Overview.View</code></td><td>فتح الصفحة وظهورها في القائمة</td></tr><tr><td><code dir="ltr">Booking.View</code></td><td>تنبيه المبالغ المستردة وروابط الحجوزات</td></tr><tr><td><code dir="ltr">Booking.Manage</code></td><td>زرا بدء وإنهاء الجلسة</td></tr><tr><td><code dir="ltr">Review.View</code></td><td>تنبيه التقييمات المنخفضة</td></tr><tr><td><code dir="ltr">Report.View</code></td><td>رابط التقارير</td></tr><tr><td><code dir="ltr">Chair.View / Barber.View</code></td><td>رابطا الكراسي والحلاقين (العنوان يظهر للجميع)</td></tr></tbody></table><p class="note">إخفاء الأزرار في الواجهة لتسهيل الاستخدام فقط، والحماية الحقيقية يجب أن تكون في السيرفر.</p></section><section id="s21" class="cont"><h2>كيف تعدّل وتشغّل</h2><table><thead><tr><th>أريد أن</th><th>أعدّل</th></tr></thead><tbody><tr><td>أغيّر عدد الحلاقين المعروضين</td><td><code dir="ltr">MAX_ROWS</code> في now-board.ts</td></tr><tr><td>أغيّر ترتيب الحلاقين</td><td><code dir="ltr">rank()</code> في utils/now-board.ts</td></tr><tr><td>أغيّر مدة التحديث التلقائي</td><td><code dir="ltr">REFRESH_EVERY</code> في overview.ts</td></tr><tr><td>أغيّر نصًا</td><td><code dir="ltr">OVERVIEW.*</code> في ar.json و en.json معًا</td></tr><tr><td>أضيف رقمًا جديدًا</td><td>model ثم mock ثم المكون، والتأكد من وجوده في الـ API</td></tr><tr><td>أجرب بيانات مختلفة</td><td><code dir="ltr">mock/db.ts</code></td></tr></tbody></table><h3>التشغيل والفحص</h3><pre dir="ltr">npx ng serve salon-admin
+npx ng test salon-admin --watch=false
+npx ng build salon-admin</pre><h3>ترتيب العمل المتبع في المشروع</h3><p>نقرأ الصفحة في Odel أولًا، ثم نرسمها في Figma بنظام تصميمنا، ثم ننفذها: الشكل من Figma، والمنطق من Odel، والـ API من ملف العقد. شاشات الصفحة في Figma داخل قسم «سبرنت 0» ← «الرئيسية».</p></section><section id="s22" class=""><h2>الوضع الحالي والنقاط المفتوحة</h2><h3>ما تم التحقق منه</h3><ul><li>البناء ناجح، واختبارات لوحة الصالون (72) ناجحة.</li><li>المعاينة بالعربية والوضع الفاتح على الكمبيوتر والموبايل.</li><li>الحالات (تحميل، خطأ، إغلاق، لا فروع) صُوّرت بفرضها داخل المتصفح.</li></ul><h3>لم يُنفذ أو لم يُراجع بعد</h3><ul><li>الصفحة تعمل ببيانات تجريبية، ولم تُجرَّب مع السيرفر الحقيقي.</li><li>الوضع الداكن واللغة الإنجليزية لم يُراجعا في هذه الصفحة.</li><li>شاشة «صالون جديد» مرسومة في Figma ولم تُنفذ في الكود.</li></ul><h3>أسئلة للباك إند</h3><ul><li><code dir="ltr">revenueLastWeek</code>: هل لنفس الساعة أم لليوم كاملًا؟</li><li><code dir="ltr">leftCount</code>: نعرضه «لسه جاية». هل هذا معناه؟</li><li><code dir="ltr">canStart = false</code>: هل يمكن إرسال السبب؟</li></ul><h3>حدود معروفة</h3><ul><li>الحلاقون بعد الأربعة لا يمكن بدء أو إنهاء جلساتهم من الرئيسية.</li><li>روابط التنبيهات و«الحجوزات» لا ترسل فلتر الفرع أو اليوم. فإذا كان اختيارك «كل الفروع» قد تعرض الصفحة المفتوحة عددًا أكبر من المكتوب هنا.</li></ul></section></body></html>

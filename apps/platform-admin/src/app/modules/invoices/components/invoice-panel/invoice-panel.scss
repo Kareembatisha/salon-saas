@@ -1,0 +1,25 @@
+@use 'variables' as v;
+
+.rows {
+  display: grid;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: v.$space-3;
+    padding-block: v.$space-3;
+    border-block-end: 1px solid v.$border;
+  }
+
+  dt {
+    color: v.$text-muted;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: v.$fw-medium;
+  }
+}

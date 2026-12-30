@@ -1,0 +1,109 @@
+@if (error() && !rows().length) {
+  <sp-load-error (retry)="retry.emit()" />
+} @else if (loading() && !rows().length) {
+  <div class="frame loading" aria-busy="true">
+    <div class="loading__row loading__row--head">
+      @for (column of columns(); track column.key) {
+        <p-skeleton width="4rem" height="0.625rem" />
+      }
+    </div>
+    @for (row of skeletons(); track row) {
+      <div class="loading__row">
+        @for (column of columns(); track column.key) {
+          <div class="loading__cell">
+            <p-skeleton width="70%" height="1rem" />
+            <p-skeleton width="45%" height="0.625rem" />
+          </div>
+        }
+      </div>
+    }
+  </div>
+} @else if (!rows().length && filtered()) {
+  <sp-no-results (cleared)="cleared.emit()" />
+} @else if (!rows().length) {
+  <sp-state [heading]="emptyHeading()" [text]="emptyText()" />
+} @else {
+  <div class="frame">
+    @if (selected().length) {
+      <div class="bulk" role="status">
+        <button type="button" class="bulk__clear" [attr.aria-label]="'COMMON.CLEAR_SELECTION' | translate" [title]="'COMMON.CLEAR_SELECTION' | translate" (click)="selected.set([])">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+        <strong>{{ 'COMMON.SELECTED' | translate: { count: selected().length } }}</strong>
+        <div class="bulk__actions"><ng-content select="[bulk]" /></div>
+      </div>
+    }
+
+    <table [attr.aria-busy]="loading()">
+      <thead>
+        <tr>
+          @if (selectable()) {
+            <th scope="col" class="select">
+              <input type="checkbox" [checked]="allSelected()" [indeterminate]="!!selected().length && !allSelected()" [attr.aria-label]="'COMMON.SELECT_ALL' | translate" (change)="selectAll($any($event.target).checked)" />
+            </th>
+          }
+          @for (column of columns(); track column.key) {
+            <th scope="col" [class.actions]="column.role === 'actions'">{{ column.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id; let index = $index) {
+          @if (group(); as by) {
+            @if (index === 0 || by(rows()[index - 1]) !== by(row)) {
+              <tr class="group">
+                <th scope="colgroup" [attr.colspan]="columns().length + (selectable() ? 1 : 0)">{{ by(row) }}</th>
+              </tr>
+            }
+          }
+          <tr
+            [class.clickable]="clickable()"
+            [class.selected]="selected().includes(+row.id)"
+            [class.dimmed]="dimmed()(row)"
+            [attr.tabindex]="clickable() ? 0 : null"
+            (click)="open(row, $event)"
+            (keydown.enter)="open(row, $event)"
+          >
+            @if (selectable()) {
+              <td class="select" data-role="select">
+                @if (canSelect()(row)) {
+                  <input type="checkbox" [checked]="selected().includes(+row.id)" [attr.aria-label]="'COMMON.SELECT_ROW' | translate" (change)="select(row.id, $any($event.target).checked)" />
+                }
+              </td>
+            }
+            @for (column of columns(); track column.key) {
+              <td [attr.data-role]="column.role ?? 'line'" [attr.data-label]="column.label">
+                <div class="cell">
+                  @if (column.icon) {
+                    <span class="tile" aria-hidden="true"><i [class]="column.icon"></i></span>
+                  }
+                  <div class="cell__body">
+                    @if (template(column.key); as custom) {
+                      <ng-container *ngTemplateOutlet="custom; context: { $implicit: row }" />
+                    } @else {
+                      {{ value(row, column.key) }}
+                    }
+                  </div>
+                </div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (range(); as shown) {
+      <footer>
+        <span>{{ 'COMMON.SHOWING_RANGE' | translate: shown }} {{ noun() }}</span>
+        @if (meta()!.totalPages > 1) {
+          <p-paginator
+            [rows]="pageSize()"
+            [totalRecords]="shown.total"
+            [first]="(meta()!.currentPage - 1) * pageSize()"
+            (onPageChange)="turn($event)"
+          />
+        }
+      </footer>
+    }
+  </div>
+}

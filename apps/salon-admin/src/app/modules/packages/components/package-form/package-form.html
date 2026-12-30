@@ -1,0 +1,21 @@
+<form class="sp-form" [formGroup]="form()" (ngSubmit)="submit()" novalidate>
+  <p class="sp-form__hint">{{ 'PACKAGES.FORM_HINT' | translate }}</p>
+  @if (!editing()) {
+    <p class="sp-form__hint">{{ 'PACKAGES.BRANCH_NOTE' | translate: { branch: branchName() } }}</p>
+  }
+  <sp-text-field formControlName="nameAr" [label]="('COMMON.NAME_AR' | translate) + ' *'" [error]="error('nameAr')" />
+  <sp-text-field formControlName="nameEn" [label]="('COMMON.NAME_EN' | translate) + ' *'" [error]="error('nameEn')" />
+  <app-service-picker [branchId]="branchId()" [showStopped]="editing()" [(selected)]="serviceIds" [hint]="'PACKAGES.PICK_HINT' | translate" [error]="servicesError()" />
+  <label class="sp-labelled">
+    <span>{{ 'COMMON.PRICE' | translate }} *</span>
+    <input class="sp-input" type="number" formControlName="price" />
+  </label>
+  @if (error('price'); as message) {
+    <p class="sp-error" role="alert">{{ message }}</p>
+  } @else if (tooExpensive()) {
+    <p class="sp-error" role="alert">{{ 'PACKAGES.PRICE_BELOW' | translate }}</p>
+  } @else if (form().controls.price.value && saving() > 0) {
+    <p class="sp-form__hint">{{ 'PACKAGES.SAVE' | translate: { amount: saving() } }}</p>
+  }
+  <sp-form-actions [submitLabel]="(editing() ? 'COMMON.SAVE' : 'PACKAGES.CREATE') | translate" [busy]="busy()" (cancelled)="done.emit()" />
+</form>

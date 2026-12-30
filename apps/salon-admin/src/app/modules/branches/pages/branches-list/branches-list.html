@@ -1,0 +1,34 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'BRANCHES.TITLE' | translate" [description]="'BRANCHES.DESCRIPTION' | translate">
+    <p-button *appCan="can.Create" routerLink="/branches/new" [label]="'BRANCHES.ADD' | translate" />
+  </sp-page-header>
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" [attr.aria-pressed]="service.query().isVisible === tab.value" (click)="service.setFilters({ isVisible: tab.value })">
+        {{ tab.key | translate }}
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'BRANCHES.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  @if (service.hasError() && !service.rows().length) {
+    <sp-load-error (retry)="service.load()" />
+  } @else if (service.loading() && !service.rows().length) {
+    <div class="grid" aria-busy="true" [spSkeleton]="['10rem', '10rem', '10rem']"></div>
+  } @else if (!service.rows().length && !service.loading() && (!!service.query().search || service.query().isVisible !== undefined)) {
+    <sp-no-results (cleared)="service.setFilters({ search: undefined, isVisible: undefined })" />
+  } @else if (!service.rows().length) {
+    <sp-state [heading]="'BRANCHES.EMPTY' | translate" [text]="'BRANCHES.EMPTY_HINT' | translate" />
+  } @else {
+    <div class="grid" [attr.aria-busy]="service.loading()">
+      @for (branch of service.rows(); track branch.id) {
+        <app-branch-card [branch]="branch" [busy]="service.busy()" (toggled)="toggle(branch)" />
+      }
+    </div>
+    @if ((service.meta()?.totalPages ?? 0) > 1) {
+      <p-paginator [rows]="service.query().pageSize" [totalRecords]="service.total()" [first]="(service.query().pageNumber - 1) * service.query().pageSize" (onPageChange)="turn($event)" />
+    }
+  }
+</div>

@@ -1,0 +1,22 @@
+@if (invoice(); as i) {
+  <div class="sp-form">
+    <dl class="rows">
+      <div><dt>{{ 'COMMON.STATUS' | translate }}</dt><dd><sp-status [tone]="tone(i.status)">{{ 'INVOICES.STATUS_' + i.status | translate }}</sp-status></dd></div>
+      <div><dt>{{ 'INVOICES.SALON' | translate }}</dt><dd>{{ name({ nameAr: i.salonNameAr, nameEn: i.salonNameEn }) }}</dd></div>
+      <div><dt>{{ 'INVOICES.PLAN' | translate }}</dt><dd>{{ name({ nameAr: i.planNameAr, nameEn: i.planNameEn }) }} · {{ 'PLANS.PERIOD_' + i.period | translate }}</dd></div>
+      <div><dt>{{ 'INVOICES.AMOUNT' | translate }}</dt><dd>{{ 'COMMON.MONEY' | translate: { amount: (i.amount | number) } }}</dd></div>
+      <div><dt>{{ 'INVOICES.METHOD' | translate }}</dt><dd>{{ i.method === null ? '—' : ('INVOICES.METHOD_' + i.method | translate) }}</dd></div>
+      <div><dt>{{ 'INVOICES.PAID_AT' | translate }}</dt><dd><bdi>{{ i.paidAt ? when.date(i.paidAt) : '—' }}</bdi></dd></div>
+      <div><dt>{{ 'INVOICES.PERIOD' | translate }}</dt><dd>{{ 'INVOICES.FROM_TO' | translate: { from: when.date(i.periodStart), to: when.date(i.periodEnd) } }}</dd></div>
+      <div><dt>{{ 'INVOICES.TRANSACTION' | translate }}</dt><dd><bdi dir="ltr">{{ i.transactionId ?? '—' }}</bdi></dd></div>
+    </dl>
+    <div class="sp-header-actions">
+      <a pButton [routerLink]="['/salons', i.salonId]">{{ 'INVOICES.OPEN_SALON' | translate }}</a>
+      <p-button severity="secondary" [outlined]="true" [label]="'INVOICES.CLOSE' | translate" (onClick)="closed.emit()" />
+    </div>
+  </div>
+} @else if (failed()) {
+  <sp-load-error (retry)="load()" />
+} @else {
+  <div class="sp-form" aria-busy="true" [spSkeleton]="['1.25rem', '1.25rem', '1.25rem', '1.25rem', '1.25rem', '1.25rem']"></div>
+}

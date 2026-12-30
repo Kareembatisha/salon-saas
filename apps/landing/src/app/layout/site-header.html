@@ -1,0 +1,16 @@
+<header class="header" [class.stuck]="stuck()" [class.open]="menuOpen()" (keydown.escape)="menuOpen.set(false)">
+  <a class="logo" routerLink="/" fragment="home" [attr.aria-label]="common.brand">
+    <img class="on-dark" [src]="brand.wordmark" alt="" width="170" height="58" />
+    <img class="on-light" [src]="brand.wordmarkDark" alt="" width="170" height="58" />
+  </a>
+  <nav class="links" id="site-links">
+    @for (link of nav; track link.id) {
+      <a routerLink="/" [fragment]="link.id" [class.active]="current() === link.id" (click)="menuOpen.set(false)">{{ link.label }}</a>
+    }
+  </nav>
+  <div class="actions">
+    <a class="btn btn-line" [href]="loginUrl"><app-icon name="user" />{{ common.salonLogin }}</a>
+    <a class="btn btn-gold cta" routerLink="/register">{{ common.start }}</a>
+    <button class="menu" type="button" aria-label="القائمة" aria-controls="site-links" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())"><app-icon name="menu" /></button>
+  </div>
+</header>

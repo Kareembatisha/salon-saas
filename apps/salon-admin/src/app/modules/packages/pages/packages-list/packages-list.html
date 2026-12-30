@@ -1,0 +1,57 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'PACKAGES.TITLE' | translate" [description]="('PACKAGES.DESCRIPTION' | translate) + ' — ' + branch.name()">
+    <p-button *appCan="can.Create" [label]="'PACKAGES.ADD' | translate" (onClick)="editing.set(null)" />
+  </sp-page-header>
+
+  <div class="sp-stats">
+    <sp-stat-card [label]="'PACKAGES.ACTIVE_COUNT' | translate" [value]="service.extra('active')" />
+    <sp-stat-card [label]="'PACKAGES.INACTIVE_COUNT' | translate" [value]="service.extra('total') - service.extra('active')" />
+  </div>
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'PACKAGES.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="service.query().isActive === undefined ? 0 : 1"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="filterStatus(undefined)"
+  >
+    <sp-filter-select [label]="'COMMON.STATUS' | translate" [options]="statuses()" [value]="statusValue()" (changed)="filterStatus($event)" />
+  </sp-list-toolbar>
+
+  @if (service.hasError() && !service.rows().length) {
+    <sp-load-error (retry)="service.load()" />
+  } @else if (service.loading() && !service.rows().length) {
+    <div class="sp-cards" aria-busy="true" [spSkeleton]="['12rem', '12rem', '12rem']"></div>
+  } @else if (!service.rows().length && !service.loading() && (!!service.query().search || service.query().isActive !== undefined)) {
+    <sp-no-results (cleared)="service.setFilters({ search: undefined, isActive: undefined })" />
+  } @else if (!service.rows().length && !service.loading()) {
+    <sp-state [heading]="'PACKAGES.EMPTY' | translate" [text]="'PACKAGES.EMPTY_HINT' | translate" />
+  } @else {
+    <div class="sp-cards" [attr.aria-busy]="service.loading()">
+      @for (item of service.rows(); track item.id) {
+        <app-package-card
+          [item]="item"
+          [stopped]="stoppedIn(item)"
+          [busy]="service.busy()"
+          (edited)="editing.set(item)"
+          (toggled)="toggle(item, $event)"
+          (deleted)="remove(item)"
+        />
+      }
+    </div>
+    @if ((service.meta()?.totalPages ?? 0) > 1) {
+      <p-paginator [rows]="service.query().pageSize" [totalRecords]="service.total()" [first]="(service.query().pageNumber - 1) * service.query().pageSize" (onPageChange)="turn($event)" />
+    }
+  }
+
+  <sp-side-panel
+    [heading]="(editing() ? 'PACKAGES.EDIT_TITLE' : 'PACKAGES.NEW_TITLE') | translate"
+    [open]="editing() !== undefined"
+    (openChange)="!$event && editing.set(undefined)"
+  >
+    @if (editing() !== undefined) {
+      <app-package-form [item]="editing() ?? null" [branchId]="editing()?.branchId ?? branch.id()" [branchName]="branch.name()" (done)="editing.set(undefined)" />
+    }
+  </sp-side-panel>
+</div>

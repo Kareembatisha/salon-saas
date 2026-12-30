@@ -1,0 +1,29 @@
+<div class="bar">
+  @if (searchLabel()) {
+    <label class="search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input #box type="search" [value]="text()" [placeholder]="searchLabel()" [attr.aria-label]="searchLabel()" (input)="type(box.value)" />
+    </label>
+  }
+  @if (hasFilters()) {
+    <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+      <span>{{ 'COMMON.FILTER' | translate }}</span>
+      @if (activeCount()) {
+        <span class="count">{{ activeCount() }}</span>
+      }
+      <i class="pi pi-angle-down chevron" [class.chevron--up]="open()" aria-hidden="true"></i>
+    </button>
+  }
+  <ng-content select="[toolbarEnd]" />
+</div>
+
+<div class="drawer" [class.drawer--open]="open()">
+  <div class="drawer__clip">
+    <div class="filters">
+      <ng-content />
+      @if (activeCount()) {
+        <button type="button" class="clear" (click)="cleared.emit()">{{ 'COMMON.CLEAR_ALL' | translate }}</button>
+      }
+    </div>
+  </div>
+</div>

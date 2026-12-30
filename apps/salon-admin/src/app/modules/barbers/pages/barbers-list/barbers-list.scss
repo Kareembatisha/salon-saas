@@ -1,0 +1,20 @@
+@use 'variables' as v;
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  font-weight: v.$fw-medium;
+
+  &__face {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: v.$control-height-sm;
+    height: v.$control-height-sm;
+    border-radius: v.$radius-full;
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+    object-fit: cover;
+  }
+}

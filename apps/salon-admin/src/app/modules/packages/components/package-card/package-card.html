@@ -1,0 +1,33 @@
+<article class="sp-card sp-offer" [class.sp-card--clickable]="canEdit" (click)="open($event)">
+  <header>
+    <strong>{{ name(item()) }}</strong>
+    <sp-status [tone]="item().isActive ? 'success' : 'neutral'">{{ (item().isActive ? 'COMMON.ACTIVE' : 'PACKAGES.STOPPED') | translate }}</sp-status>
+  </header>
+  <p class="sp-offer__muted">{{ contents() }}</p>
+  <p class="sp-offer__muted">{{ 'PACKAGES.DURATION' | translate: { count: item().durationMinutes } }}</p>
+  <p class="sp-offer__price">{{ 'COMMON.MONEY' | translate: { amount: item().price } }}</p>
+  <p class="sp-offer__was"><s>{{ 'COMMON.MONEY' | translate: { amount: item().originalPrice } }}</s></p>
+  <p class="sp-offer__save">{{ 'PACKAGES.SAVE' | translate: { amount: item().originalPrice - item().price } }}</p>
+  @if (stopped().length) {
+    <p class="sp-warn">
+      <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+      {{ 'PACKAGES.STOPPED_SERVICE' | translate: { names: stoppedNames() } }}
+    </p>
+  }
+  <footer class="sp-card-actions sp-card-actions--row">
+    @if (canEdit) {
+      <sp-status-switch
+        #control
+        [on]="item().isActive"
+        [text]="(item().isActive ? 'PACKAGES.ON' : 'PACKAGES.OFF') | translate"
+        [label]="('PACKAGES.ON' | translate) + ' ' + name(item())"
+        [disabled]="busy()"
+        (flipped)="toggled.emit(control)"
+      />
+    }
+    <span class="sp-card-icons">
+      <button *appCan="can.Edit" spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="edited.emit()"></button>
+      <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="deleted.emit()"></button>
+    </span>
+  </footer>
+</article>

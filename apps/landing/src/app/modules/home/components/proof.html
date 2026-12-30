@@ -1,0 +1,17 @@
+@if (quotes.length) {
+  <section class="proof">
+    <div class="wrap center">
+      <h2 class="reveal" appReveal>{{ t.title }}</h2>
+      <ul class="stagger" appReveal>
+        @for (item of quotes; track $index) {
+          <li>
+            @if (item.photo) { <img [src]="item.photo" [alt]="item.salon" loading="lazy" /> } @else { <i>{{ t.photo }}</i> }
+            <p>«{{ item.quote }}»</p>
+            <b>{{ item.salon }}</b>
+          </li>
+        }
+      </ul>
+      @if (placeholder) { <p class="note">{{ t.note }}</p> }
+    </div>
+  </section>
+}

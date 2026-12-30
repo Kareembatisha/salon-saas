@@ -1,0 +1,25 @@
+<div class="scroll">
+  <table>
+    <caption>{{ 'REPORTS.PEAK' | translate }}</caption>
+    <thead>
+      <tr>
+        <td></td>
+        @for (hour of data().hours; track hour) {
+          <th scope="col">{{ hour }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (day of data().days; track day.dayOfWeek) {
+        <tr>
+          <th scope="row">{{ 'DAYS.' + day.dayOfWeek | translate }}</th>
+          @for (count of day.counts; track $index) {
+            <td [style.--strength]="strength(count) + '%'" [title]="count">
+              <span>{{ count }}</span>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

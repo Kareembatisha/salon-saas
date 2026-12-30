@@ -1,0 +1,63 @@
+@let b = booking();
+<div class="mark" aria-hidden="true">
+  @for (i of marks; track i) {
+    <span>{{ 'BOOKINGS.RECEIPT_MARK' | translate: { number: b.bookingNumber, salon: salon() } }}</span>
+  }
+</div>
+<header>
+  <strong>{{ salon() }}</strong>
+  <small>{{ name(b.branch) }}</small>
+  <h3>{{ 'BOOKINGS.RECEIPT_TITLE' | translate }}</h3>
+</header>
+<dl>
+  <div>
+    <dt>{{ 'BOOKINGS.RECEIPT_NUMBER' | translate }}</dt>
+    <dd><bdi>#{{ b.bookingNumber }}</bdi></dd>
+  </div>
+  <div>
+    <dt>{{ 'BOOKINGS.NEW_WHEN' | translate }}</dt>
+    <dd>{{ when.date(b.startAt) }} · {{ when.time(b.startAt) }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'BOOKINGS.CUSTOMER' | translate }}</dt>
+    <dd>{{ b.customer.fullName }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'BARBERS.BARBER' | translate }}</dt>
+    <dd>{{ b.barber.fullName }}</dd>
+  </div>
+</dl>
+<dl class="lines">
+  @for (item of b.items; track $index) {
+    <div>
+      <dt>{{ name(item) }}</dt>
+      <dd>{{ 'COMMON.MONEY' | translate: { amount: item.price } }}</dd>
+    </div>
+  }
+  <div class="total">
+    <dt>{{ 'BOOKINGS.RECEIPT_TOTAL' | translate }}</dt>
+    <dd>{{ 'COMMON.MONEY' | translate: { amount: b.payment.totalPrice } }}</dd>
+  </div>
+</dl>
+<dl>
+  <div>
+    <dt>{{ 'BOOKINGS.RECEIPT_METHOD' | translate }}</dt>
+    <dd>{{ 'BOOKINGS.METHOD_3' | translate }}</dd>
+  </div>
+  @if (b.payment.paidAt; as paidAt) {
+    <div>
+      <dt>{{ 'BOOKINGS.RECEIPT_AT' | translate }}</dt>
+      <dd>{{ when.date(paidAt) }} · {{ when.time(paidAt) }}</dd>
+    </div>
+  }
+  @if (b.payment.paidByName) {
+    <div>
+      <dt>{{ 'BOOKINGS.RECEIPT_BY' | translate }}</dt>
+      <dd>{{ b.payment.paidByName }}</dd>
+    </div>
+  }
+</dl>
+<footer>
+  <strong>{{ 'BOOKINGS.RECEIPT_THANKS' | translate }}</strong>
+  <small>{{ 'BOOKINGS.RECEIPT_NOTE' | translate }}</small>
+</footer>

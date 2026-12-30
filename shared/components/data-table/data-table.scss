@@ -1,0 +1,306 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  gap: v.$space-3;
+  min-width: 0;
+}
+
+.loading__row {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: v.$space-4;
+  padding: v.$space-3 v.$space-4;
+
+  & + & {
+    border-block-start: 1px solid v.$border;
+  }
+
+  &--head {
+    background: v.$bg;
+  }
+}
+
+.loading__cell {
+  display: grid;
+  gap: v.$space-2;
+}
+
+tr.group th {
+  padding-block: v.$space-2;
+}
+
+// Nothing to list is a card too, like the table and a failed load.
+sp-state:not(.is-error),
+sp-no-results {
+  display: grid;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+}
+
+
+.frame {
+  overflow: hidden;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-2 v.$space-4;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-size: v.$text-sm;
+
+  &__clear {
+    display: grid;
+    place-items: center;
+    width: v.$control-height-sm;
+    height: v.$control-height-sm;
+    border: 0;
+    border-radius: v.$radius-md;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: v.$space-2;
+    margin-inline-start: auto;
+  }
+}
+
+table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: v.$space-3 v.$space-4;
+  text-align: start;
+}
+
+th {
+  background: v.$bg;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+  font-weight: v.$fw-medium;
+}
+
+td {
+  border-block-start: 1px solid v.$border;
+  font-size: v.$text-sm;
+}
+
+tbody tr:hover {
+  background: v.$bg;
+}
+
+tbody tr.selected {
+  background: v.$primary-soft;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+
+  &__body {
+    min-width: 0;
+  }
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: v.$radius-md;
+  background: v.$primary-soft;
+  color: v.$primary;
+}
+
+.selected .tile {
+  background: v.$surface;
+}
+
+.dimmed {
+  color: v.$text-muted;
+
+  .tile {
+    background: v.$fill;
+    color: v.$text-muted;
+  }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+  padding: v.$space-2 v.$space-4;
+  border-block-start: 1px solid v.$border;
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+}
+
+.select {
+  width: 1%;
+  padding-inline-end: 0;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+td[data-role='actions'] .cell {
+  justify-content: flex-end;
+}
+
+td[data-role='actions'] {
+  white-space: nowrap;
+}
+
+@media (max-width: v.$bp-sm) {
+  .frame {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .loading {
+    display: grid;
+    gap: v.$space-3;
+  }
+
+  // A card: what it is and its state, then two more lines.
+  .loading__row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid v.$border;
+    border-radius: v.$radius-lg;
+    background: v.$surface;
+
+    &--head,
+    > :nth-child(n + 5) {
+      display: none;
+    }
+  }
+
+  .bulk {
+    margin-block-end: v.$space-3;
+    border-radius: v.$radius-lg;
+  }
+
+  table,
+  tbody {
+    display: grid;
+    gap: v.$space-3;
+  }
+
+  thead {
+    display: none;
+  }
+
+  footer {
+    justify-content: center;
+    border: 0;
+  }
+
+  tbody tr,
+  tbody tr:hover {
+    background: v.$surface;
+  }
+
+  tbody tr.selected {
+    background: v.$primary-soft;
+  }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: v.$space-2;
+    padding: v.$space-4;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-lg;
+  }
+
+  td {
+    padding: 0;
+    border: 0;
+  }
+
+  td[data-role='select'] {
+    order: -1;
+    flex: none;
+    width: auto;
+  }
+
+  td[data-role='title'] {
+    order: 0;
+    flex: 1 1 50%;
+    font-weight: v.$fw-medium;
+  }
+
+  td[data-role='badge'] {
+    order: 1;
+  }
+
+  tbody tr.group {
+    padding: 0;
+    border: 0;
+    background: none;
+
+    th {
+      padding: 0;
+      background: none;
+    }
+  }
+
+  td[data-role='plain'] {
+    order: 2;
+    flex: 1 0 100%;
+  }
+
+  td[data-role='meta'] {
+    order: 2;
+  }
+
+  td[data-role='meta'] + td[data-role='meta'] {
+    margin-inline-start: auto;
+  }
+
+  td[data-role='line'] {
+    order: 2;
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-3;
+
+    &::before {
+      content: attr(data-label);
+      color: v.$text-muted;
+    }
+  }
+
+  td[data-role='actions'] {
+    order: 3;
+    flex: 1 0 100%;
+    padding-block-start: v.$space-2;
+    border-block-start: 1px solid v.$border;
+  }
+}

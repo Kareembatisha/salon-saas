@@ -37,11 +37,15 @@
                 "ignore": [
                   "**/.gitkeep"
                 ]
+              },
+              {
+                "glob": "*.svg",
+                "input": "shared/brand",
+                "output": "brand"
               }
             ],
             "styles": [
-              "apps/salon-admin/src/styles.scss",
-              "node_modules/primeicons/primeicons.css"
+              "apps/salon-admin/src/styles.scss"
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -63,7 +67,17 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "apps/salon-admin/src/environments/environment.ts",
+                  "with": "apps/salon-admin/src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "apps/salon-admin/src/app/app.providers.ts",
+                  "with": "apps/salon-admin/src/app/app.providers.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -127,11 +141,15 @@
                 "ignore": [
                   "**/.gitkeep"
                 ]
+              },
+              {
+                "glob": "*.svg",
+                "input": "shared/brand",
+                "output": "brand"
               }
             ],
             "styles": [
-              "apps/platform-admin/src/styles.scss",
-              "node_modules/primeicons/primeicons.css"
+              "apps/platform-admin/src/styles.scss"
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -153,7 +171,17 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "apps/platform-admin/src/environments/environment.ts",
+                  "with": "apps/platform-admin/src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "apps/platform-admin/src/app/app.providers.ts",
+                  "with": "apps/platform-admin/src/app/app.providers.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -217,6 +245,11 @@
                 "ignore": [
                   "**/.gitkeep"
                 ]
+              },
+              {
+                "glob": "*.svg",
+                "input": "shared/brand",
+                "output": "brand"
               }
             ],
             "styles": [
@@ -250,7 +283,17 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "apps/landing/src/environments/environment.ts",
+                  "with": "apps/landing/src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "apps/landing/src/app/app.providers.ts",
+                  "with": "apps/landing/src/app/app.providers.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,

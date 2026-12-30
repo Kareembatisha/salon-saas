@@ -1,0 +1,67 @@
+@use 'variables' as v;
+
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 130px;
+  align-items: center;
+  gap: v.$space-3;
+
+  &--head {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}
+
+.active {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.sp-error {
+  grid-column: 1 / -1;
+}
+
+// The column headings name the fields on a wide screen; a phone card names each one.
+.cell {
+  display: grid;
+  gap: v.$space-1;
+  font-size: v.$text-xs;
+  color: v.$text-muted;
+
+  > span {
+    display: none;
+  }
+}
+
+@media (max-width: v.$bp-sm) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+    padding: v.$space-3;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+  }
+
+  // The branch name heads its card.
+  .row > :first-child,
+  .row > .active {
+    grid-column: 1 / -1;
+  }
+
+  .row > span:empty {
+    display: none;
+  }
+
+  .row > p-button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .cell > span {
+    display: block;
+  }
+
+  .row--head {
+    display: none;
+  }
+}

@@ -1,0 +1,13 @@
+<section class="booking" id="features">
+  <div class="wrap split">
+    <div class="reveal" appReveal>
+      <h2>{{ t.title[0] }}<br />{{ t.title[1] }}</h2>
+      <p>{{ t.text }}</p>
+    </div>
+    <div class="photo reveal" appReveal>
+      <img src="img/phone.jpg" [alt]="t.imageAlt" width="1024" height="1024" loading="lazy" />
+      <div class="bubble b1"><i class="chip-ic"><app-icon name="check" /></i><span><b>{{ t.confirmed.title }}</b><small>{{ t.confirmed.note }}</small></span></div>
+      <div class="bubble b2"><i class="chip-ic"><app-icon name="check" /></i><span><b>{{ t.paid.title }}</b><small>{{ t.paid.note }}</small></span></div>
+    </div>
+  </div>
+</section>

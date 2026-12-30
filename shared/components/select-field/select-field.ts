@@ -4,7 +4,7 @@ import { SelectModule } from 'primeng/select';
 import { Field } from '../field/field';
 
 export interface SelectOption {
-  value: string;
+  value: string | number;
   label: string;
 }
 
@@ -16,7 +16,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Field, FormsModule, SelectModule],
   template: `
-    <sp-field [label]="label()" [controlId]="id" [disabled]="disabled()">
+    <sp-field [label]="label()" [controlId]="id" [disabled]="disabled()" [error]="error()">
       <p-select
         class="sp-bare"
         optionLabel="label"
@@ -26,7 +26,7 @@ let nextId = 0;
         [ariaLabel]="label()"
         [options]="options()"
         [filter]="options().length > 5"
-        [showClear]="true"
+        [showClear]="clearable()"
         [disabled]="disabled()"
         [ngModel]="value()"
         (ngModelChange)="commit($event)"
@@ -40,24 +40,26 @@ let nextId = 0;
 export class SelectField implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly options = input.required<SelectOption[]>();
+  readonly error = input('');
+  readonly clearable = input(true);
 
   protected readonly id = `sp-select-${nextId++}`;
-  protected readonly value = signal<string | null>(null);
+  protected readonly value = signal<string | number | null>(null);
   protected readonly disabled = signal(false);
 
-  private onChange: (value: string | null) => void = () => {};
+  private onChange: (value: string | number | null) => void = () => {};
   protected onTouched: () => void = () => {};
 
-  protected commit(value: string | null): void {
+  protected commit(value: string | number | null): void {
     this.value.set(value);
     this.onChange(value);
   }
 
-  writeValue(value: string | null): void {
+  writeValue(value: string | number | null): void {
     this.value.set(value);
   }
 
-  registerOnChange(fn: (value: string | null) => void): void {
+  registerOnChange(fn: (value: string | number | null) => void): void {
     this.onChange = fn;
   }
 

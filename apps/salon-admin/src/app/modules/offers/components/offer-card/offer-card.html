@@ -1,0 +1,40 @@
+<article class="sp-card sp-offer" [class.sp-card--clickable]="canEdit" (click)="open($event)">
+  <header>
+    <strong>{{ name(offer()) }}</strong>
+    <sp-status [tone]="tones[offer().status]">{{ 'OFFERS.STATUS_' + offer().status | translate }}</sp-status>
+  </header>
+  @if (offer().imageUrl) {
+    <img [src]="offer().imageUrl" [alt]="name(offer())" />
+  } @else {
+    <div class="sp-offer__blank" aria-hidden="true"></div>
+  }
+  <p class="sp-offer__muted">{{ contents() }}</p>
+  <p class="sp-offer__muted">
+    <bdi>{{ period() }}</bdi>
+  </p>
+  <p class="sp-offer__muted">
+    @if (offer().status === Status.Scheduled) {
+      {{ 'OFFERS.NOT_STARTED' | translate }}
+    } @else {
+      {{ (offer().maxBookings ? 'OFFERS.BOOKINGS_OF' : 'OFFERS.BOOKINGS') | translate: { count: offer().bookingsCount, max: offer().maxBookings } }}
+    }
+  </p>
+  <p class="sp-offer__price">{{ 'COMMON.MONEY' | translate: { amount: offer().price } }}</p>
+  <p class="sp-offer__was"><s>{{ 'COMMON.MONEY' | translate: { amount: offer().originalPrice } }}</s></p>
+  <p class="sp-offer__save">{{ 'OFFERS.SAVE' | translate: { percent: offer().savingPercent } }}</p>
+  <footer class="sp-card-actions sp-card-actions--row">
+    @if (canEdit && offer().status !== Status.Ended) {
+      <button type="button" class="sp-action" [disabled]="busy()" (click)="toggled.emit()">{{ (offer().stoppedAt ? 'COMMON.RESUME' : 'COMMON.STOP') | translate }}</button>
+    }
+    <span class="sp-card-icons">
+      <button *appCan="can.Edit" spRowAction="pi pi-pencil" [label]="'COMMON.EDIT' | translate" (click)="edited.emit()"></button>
+      @if (copyable()) {
+        <button *appCan="can.Create" spRowAction="pi pi-copy" [label]="'OFFERS.COPY' | translate" (click)="copied.emit()"></button>
+      }
+      <!-- An offer people booked is stopped, not deleted. -->
+      @if (!offer().bookingsCount) {
+        <button *appCan="can.Delete" spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="deleted.emit()"></button>
+      }
+    </span>
+  </footer>
+</article>

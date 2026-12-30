@@ -1,0 +1,22 @@
+@if (barberId() !== null && !details()) {
+  @if (failed()) {
+    <sp-load-error (retry)="load()" />
+  } @else {
+    <div class="sp-form" aria-busy="true" [spSkeleton]="['4rem', '3rem', '3rem', '3rem', '16rem']"></div>
+  }
+} @else {
+  <form class="sp-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (barberId() === null) {
+      <p class="sp-form__hint">{{ 'BARBERS.FORM_HINT' | translate }}</p>
+    }
+    <sp-image-upload [hint]="'BARBERS.IMAGE_HINT' | translate" formControlName="image" [label]="'BARBERS.IMAGE' | translate" [maxMb]="maxMb" [currentUrl]="currentImage()" (cleared)="removeImage.set(true)" />
+    <sp-select-field formControlName="branchId" [label]="('COMMON.BRANCH' | translate) + ' *'" [options]="branches()" [error]="error('branchId')" />
+    <sp-text-field formControlName="fullName" [label]="('BARBERS.FULL_NAME' | translate) + ' *'" [error]="error('fullName')" />
+    <sp-phone-field formControlName="phone" [label]="('BARBERS.PHONE' | translate) + ' *'" [validText]="'BARBERS.PHONE_OK' | translate" [hint]="'BARBERS.PHONE_HINT' | translate" [error]="error('phone')" />
+    <app-week-editor [(days)]="week" [hours]="branchHours()" />
+    @if (halfFilled()) {
+      <p class="sp-error" role="alert">{{ 'VALIDATION.requiredTimes' | translate }}</p>
+    }
+    <sp-form-actions [submitLabel]="(barberId() === null ? 'BARBERS.CREATE' : 'COMMON.SAVE') | translate" [busy]="busy()" (cancelled)="done.emit()" />
+  </form>
+}

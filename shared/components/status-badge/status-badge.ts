@@ -8,8 +8,10 @@ export type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content />',
   styleUrl: './status-badge.scss',
-  host: { '[attr.data-tone]': 'tone()' },
+  host: { '[attr.data-tone]': 'tone()', '[class.no-dot]': '!dot()' },
 })
 export class StatusBadge {
   readonly tone = input<StatusTone>('neutral');
+  /** Off for figures, or when an icon stands in its place. */
+  readonly dot = input(true);
 }

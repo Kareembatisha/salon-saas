@@ -1,0 +1,67 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'INVOICES.TITLE' | translate" [description]="'INVOICES.DESCRIPTION' | translate" />
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (tab of tabs; track tab.label) {
+      <button type="button" [attr.aria-pressed]="service.query().status === tab.status" (click)="service.setFilters({ status: tab.status })">
+        {{ tab.label | translate }}
+        @if (service.meta()) {
+          <span>{{ count(tab.count) }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar
+    hasFilters
+    [searchLabel]="'INVOICES.SEARCH' | translate"
+    [search]="service.query().search"
+    [activeCount]="activeFilters()"
+    (searched)="service.setFilters({ search: $event })"
+    (cleared)="clearFilters()"
+  >
+    <sp-filter-date [label]="'INVOICES.DATE_FROM' | translate" [value]="from()" (changed)="filterDate('from', $event)" />
+    <sp-filter-date [label]="'INVOICES.DATE_TO' | translate" [value]="to()" (changed)="filterDate('to', $event)" />
+  </sp-list-toolbar>
+
+  <sp-data-table
+    [noun]="'INVOICES.NOUN' | translate"
+    clickable
+    [columns]="columns()"
+    [rows]="service.rows()"
+    [meta]="service.meta()"
+    [loading]="service.loading()"
+    [error]="service.hasError()"
+    [filtered]="!!service.query().search || activeFilters() > 0"
+    (cleared)="clear()"
+    [emptyHeading]="'INVOICES.EMPTY' | translate"
+    [emptyText]="'INVOICES.EMPTY_HINT' | translate"
+    (retry)="service.load()"
+    (pageChange)="service.setPage($event)"
+    (opened)="open($event)"
+  >
+    <ng-template spCell="number" let-row><bdi dir="ltr">#{{ row.number }}</bdi></ng-template>
+    <ng-template spCell="salon" let-row>
+      <span><strong>{{ name({ nameAr: row.salonNameAr, nameEn: row.salonNameEn }) }}</strong>
+        @if (row.ownerName) {
+          <small class="sp-form__hint">{{ row.ownerName }}</small>
+        }
+      </span>
+    </ng-template>
+    <ng-template spCell="plan" let-row>
+      <span><strong>{{ name({ nameAr: row.planNameAr, nameEn: row.planNameEn }) }}</strong><small class="sp-form__hint">{{ 'PLANS.PERIOD_' + row.period | translate }}</small></span>
+    </ng-template>
+    <ng-template spCell="amount" let-row>{{ 'COMMON.MONEY' | translate: { amount: (row.amount | number) } }}</ng-template>
+    <ng-template spCell="method" let-row>{{ row.method === null ? '—' : ('INVOICES.METHOD_' + row.method | translate) }}</ng-template>
+    <ng-template spCell="date" let-row><bdi>{{ when.date(row.paidAt ?? row.createdAt) }}</bdi></ng-template>
+    <ng-template spCell="status" let-row>
+      <sp-status [tone]="tone(row.status)">{{ 'INVOICES.STATUS_' + row.status | translate }}</sp-status>
+    </ng-template>
+  </sp-data-table>
+
+  <sp-side-panel [heading]="'INVOICES.PANEL_TITLE' | translate: { number: openedNumber() }" [open]="opened() !== null" (openChange)="!$event && opened.set(null)">
+    @if (opened(); as id) {
+      <app-invoice-panel [id]="id" (closed)="opened.set(null)" />
+    }
+  </sp-side-panel>
+</div>

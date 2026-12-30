@@ -1,0 +1,53 @@
+@use 'variables' as v;
+
+// The bulge on the card's edge that folds and resizes it.
+.handle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: -19px;
+  translate: 0 -50%;
+  width: v.$space-5;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: v.$text-muted;
+  cursor: pointer;
+  touch-action: none;
+
+  &:hover,
+  &:focus-visible {
+    color: v.$primary;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+  }
+
+  &__skin {
+    fill: v.$surface;
+    stroke: v.$border;
+  }
+
+  &__chevron {
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: rotate v.$dur-base v.$ease-out;
+  }
+}
+
+:host(.is-collapsed) .handle__chevron {
+  rotate: 180deg;
+}
+
+// The bulge is drawn for a sidebar on the right; mirror it for left-to-right.
+:host-context([dir='ltr']) .handle svg {
+  scale: -1 1;
+}

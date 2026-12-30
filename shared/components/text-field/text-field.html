@@ -3,9 +3,12 @@
     <i [class]="icon()" aria-hidden="true"></i>
   }
   <input
+    [type]="revealed() ? 'text' : type()"
     #box
     class="sp-control"
-    autocomplete="off"
+    [class.sized]="suffix()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.dir]="ltr() ? 'ltr' : null"
     [id]="id"
     [value]="value()"
     [disabled]="disabled()"
@@ -14,7 +17,20 @@
     (input)="commit(box.value)"
     (blur)="onTouched()"
   />
-  @if (value() && !disabled()) {
+  @if (suffix() && value()) {
+    <span class="suffix">{{ suffix() }}</span>
+  }
+  @if (type() === 'password') {
+    <button
+      type="button"
+      class="sp-clear"
+      [attr.aria-label]="(revealed() ? 'COMMON.HIDE_PASSWORD' : 'COMMON.SHOW_PASSWORD') | translate"
+      [attr.aria-pressed]="revealed()"
+      (click)="revealed.set(!revealed())"
+    >
+      <i [class]="revealed() ? 'pi pi-eye' : 'pi pi-eye-slash'" aria-hidden="true"></i>
+    </button>
+  } @else if (clearable() && value() && !disabled()) {
     <button type="button" class="sp-clear" [attr.aria-label]="'COMMON.CLEAR' | translate" (click)="clear()">
       <i class="pi pi-times" aria-hidden="true"></i>
     </button>

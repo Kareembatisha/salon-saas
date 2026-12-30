@@ -1,0 +1,214 @@
+<div class="sp-page">
+  <!-- Once it is booked, only the result matters. -->
+  @if (!created()) {
+    <sp-page-header [heading]="'BOOKINGS.NEW_TITLE' | translate" [description]="'BOOKINGS.NEW_DESCRIPTION' | translate" [crumbs]="crumbs()" [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate" />
+  }
+
+  @if (created(); as booking) {
+    <section class="sp-card done" role="status" animate.enter="sp-enter">
+      <div class="done__body">
+        <span class="done__mark" aria-hidden="true">✓</span>
+        <h1>{{ 'BOOKINGS.NEW_DONE' | translate }} <bdi>#{{ booking.bookingNumber }}</bdi></h1>
+        <dl class="review done__summary">
+          <div>
+            <dt>{{ 'BOOKINGS.CUSTOMER' | translate }}</dt>
+            <dd>{{ fullName().trim() }}</dd>
+          </div>
+          <ng-container [ngTemplateOutlet]="facts" />
+          <div class="review__total" [class.is-paid]="paid()" [class.is-due]="!paid()">
+            <dt>{{ (paid() ? 'BOOKINGS.NEW_PAID_LINE' : 'BOOKINGS.NEW_DUE_LINE') | translate }}</dt>
+            <dd>{{ 'COMMON.MONEY' | translate: { amount: booking.totalPrice } }}</dd>
+          </div>
+        </dl>
+        @if (paymentFailed()) {
+          <p class="banner banner--warning" role="alert">{{ 'BOOKINGS.NEW_PAYMENT_FAILED' | translate }}</p>
+        }
+        <div class="done__actions">
+          @if (paid()) {
+            <p-button [fluid]="true" [label]="'BOOKINGS.PRINT_RECEIPT' | translate" [loading]="receiptLoading()" (onClick)="showReceipt(booking.id)" />
+          } @else if (canManage()) {
+            <p-button [fluid]="true" [label]="'BOOKINGS.PAY_AMOUNT' | translate: { amount: booking.totalPrice }" [loading]="saving()" (onClick)="paymentFailed() ? pay(booking.id) : recordPayment()" />
+          }
+          <div class="done__more">
+            <p-button [fluid]="true" severity="secondary" [outlined]="true" [label]="'BOOKINGS.NEW_AGAIN' | translate" (onClick)="another()" />
+            <p-button [fluid]="true" severity="secondary" [outlined]="true" [label]="'BOOKINGS.NEW_DETAILS' | translate" [routerLink]="['/bookings', booking.id]" />
+          </div>
+        </div>
+      </div>
+    </section>
+    <sp-side-panel [heading]="'BOOKINGS.RECEIPT_TITLE' | translate" [open]="receiptFor() !== null" (openChange)="!$event && receiptFor.set(null)">
+      <div class="sp-form">
+        @if (receiptFor(); as details) {
+          <app-payment-receipt #receipt [booking]="details" />
+          <p-button [fluid]="true" [label]="'BOOKINGS.PRINT' | translate" (onClick)="receipt.print()" />
+        }
+      </div>
+    </sp-side-panel>
+  } @else {
+    <ol class="steps" [attr.aria-label]="'BOOKINGS.PROGRESS' | translate">
+      @for (item of steps; track item.step) {
+        @let current = step() === item.step;
+        @let done = step() > item.step;
+        <li [class.is-current]="current" [class.is-done]="done" [attr.aria-current]="current ? 'step' : null">
+          <button type="button" [disabled]="!done" (click)="go(item.step)">
+            <strong>{{ done ? '✓' : item.step }} {{ item.label | translate }}</strong>
+            <small>
+              @if (current) {
+                {{ 'BOOKINGS.NEW_NOW' | translate }}
+              } @else if (!done) {
+                —
+              } @else {
+                @switch (item.step) {
+                  @case (1) { {{ picked().length }} · {{ 'COMMON.MONEY' | translate: { amount: total() } }} }
+                  @case (2) { <bdi>{{ time() }}</bdi> }
+                  @case (3) { {{ barber()?.fullName }} }
+                }
+                · {{ 'BOOKINGS.NEW_EDIT' | translate }}
+              }
+            </small>
+          </button>
+        </li>
+      }
+    </ol>
+    <p class="steps-short">{{ 'BOOKINGS.NEW_STEP_OF' | translate: { step: step() } }} · {{ 'BOOKINGS.NEW_STEP_' + step() | translate }}</p>
+
+    @if (problem() === 'taken' && step() === 2) {
+      <div class="banner banner--danger" role="alert">
+        <strong>{{ 'BOOKINGS.NEW_TAKEN' | translate: { time: takenTime() } }}</strong>
+        <span>{{ 'BOOKINGS.NEW_TAKEN_HINT' | translate }}</span>
+      </div>
+    }
+
+    @if (failed()) {
+      <sp-load-error (retry)="step() === 1 ? loadOptions() : go(step())" />
+    } @else {
+      @switch (step()) {
+        @case (1) {
+          @if (options(); as data) {
+            <section class="sp-card" animate.enter="sp-enter">
+              @if (empty()) {
+                <p>{{ 'BOOKINGS.NEW_NOTHING' | translate }}</p>
+              } @else {
+                <app-item-picker [options]="data" [picked]="picked()" (toggled)="toggle($event)" />
+              }
+            </section>
+          } @else {
+            <div class="sp-card" aria-busy="true" [spSkeleton]="[['30%', '1.25rem'], '2.75rem', '2.75rem', '2.75rem', '2.75rem']"></div>
+          }
+        }
+        @case (2) {
+          @if (slots(); as data) {
+            @if (data.slots.length) {
+              <app-slot-picker animate.enter="sp-enter" [data]="data" [selected]="startAt()" (picked)="pickTime($event)" />
+            } @else {
+              <section class="sp-card none" role="status" animate.enter="sp-enter">
+                <h2>{{ 'BOOKINGS.NEW_NO_SLOTS' | translate }}</h2>
+                <p>{{ 'BOOKINGS.NEW_NO_SLOTS_HINT' | translate: { count: data.durationMinutes } }}</p>
+                <div class="none__actions">
+                  <p-button [label]="'BOOKINGS.NEW_CHANGE_SERVICES' | translate" (onClick)="go(1)" />
+                  @if (otherBranches().length) {
+                    <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.NEW_CHANGE_BRANCH' | translate" (onClick)="toggleBranches($event)" />
+                    <p-menu #branchMenu [model]="otherBranches()" [popup]="true" appendTo="body" />
+                  }
+                </div>
+              </section>
+            }
+          } @else {
+            <div class="sp-card" aria-busy="true" [spSkeleton]="[['30%', '1.25rem'], '2.75rem', '2.75rem', '2.75rem']"></div>
+          }
+        }
+        @case (3) {
+          @if (barbers(); as data) {
+            <app-barber-picker animate.enter="sp-enter" [barbers]="data.barbers" [time]="time()" [selected]="barberId()" (picked)="pickBarber($event)" />
+          } @else {
+            <div class="sp-card" aria-busy="true" [spSkeleton]="[['30%', '1.25rem'], '5rem', '5rem']"></div>
+          }
+        }
+        @case (4) {
+          @if (problem() === 'unsure') {
+            <div class="banner banner--warning" role="alert">
+              <strong>{{ 'BOOKINGS.NEW_UNSURE' | translate }}</strong>
+              <span>{{ 'BOOKINGS.NEW_UNSURE_HINT' | translate }}</span>
+              <p-button [label]="'BOOKINGS.NEW_CHECK' | translate" [loading]="saving()" (onClick)="check()" />
+            </div>
+          }
+          <div class="last" animate.enter="sp-enter">
+            <section class="sp-card sp-form">
+              <h2 class="sp-step-title" data-step="4">{{ 'BOOKINGS.NEW_CUSTOMER' | translate }}</h2>
+              <div class="sp-tabs" role="group" [attr.aria-label]="'BOOKINGS.SOURCE' | translate">
+                <button type="button" [attr.aria-pressed]="source() === Source.Salon" (click)="source.set(Source.Salon)">{{ 'BOOKINGS.METHOD_3' | translate }}</button>
+                <button type="button" [attr.aria-pressed]="source() === Source.Phone" (click)="source.set(Source.Phone)">{{ 'BOOKINGS.SOURCE_2' | translate }}</button>
+              </div>
+              <div class="fields">
+                <sp-text-field [label]="'BOOKINGS.NEW_NAME' | translate" [error]="errors()['Customer.FullName'] || (nameError() ? (nameError() | translate) : '')" (focusout)="nameTouched.set(true)" [ngModel]="fullName()" (ngModelChange)="setName($event)" />
+                <sp-phone-field [label]="(phoneRequired() ? 'BOOKINGS.NEW_PHONE_REQUIRED' : 'BOOKINGS.NEW_PHONE_OPTIONAL') | translate" [validText]="'COMMON.VALID' | translate" [error]="errors()['Customer.PhoneNumber'] || (phoneError() ? (phoneError() | translate) : '')" (focusout)="phoneTouched.set(true)" [ngModel]="phone()" (ngModelChange)="setPhone($event)" />
+              </div>
+            </section>
+
+            <section class="sp-card">
+              <h2>{{ 'BOOKINGS.NEW_REVIEW' | translate }}</h2>
+              <dl class="review">
+                <ng-container [ngTemplateOutlet]="facts" />
+                <div class="review__total">
+                  <dt>{{ 'BOOKINGS.NEW_TOTAL' | translate }}</dt>
+                  <dd>{{ 'COMMON.MONEY' | translate: { amount: total() } }}</dd>
+                </div>
+              </dl>
+              @if (canManage()) {
+                <label class="paid-now">
+                  <input type="checkbox" [checked]="paidNow()" (change)="paidNow.set(!paidNow())" />
+                  <span>
+                    <strong>{{ 'BOOKINGS.NEW_PAID_NOW' | translate: { amount: total() } }}</strong>
+                    <small>{{ 'BOOKINGS.NEW_PAID_NOW_HINT' | translate }}</small>
+                  </span>
+                </label>
+              }
+            </section>
+          </div>
+        }
+      }
+    }
+
+    <footer class="sp-card bar">
+      <p-button severity="secondary" [outlined]="true" [label]="'BOOKINGS.NEW_PREVIOUS' | translate" [disabled]="step() === 1" (onClick)="go(step() === 4 ? 3 : step() === 3 ? 2 : 1)" />
+      <p class="bar__summary" aria-live="polite">
+        @if (problem() === 'taken' && step() === 2) {
+          {{ 'BOOKINGS.NEW_PICK_ANOTHER' | translate }} · {{ 'COMMON.MONEY' | translate: { amount: total() } }}
+        } @else if (step() === 4) {
+          <bdi>{{ time() }}</bdi> · {{ barber()?.fullName }} · {{ 'COMMON.MONEY' | translate: { amount: total() } }}
+        } @else if (picked().length) {
+          {{ (picked().length === 1 ? 'BOOKINGS.NEW_ONE_ITEM' : 'BOOKINGS.NEW_ITEMS') | translate: { count: picked().length } }} · {{ 'COMMON.MONEY' | translate: { amount: total() } }}
+          @if (slots(); as data) {
+            · {{ 'BOOKINGS.DURATION' | translate: { count: data.durationMinutes } }}
+          }
+        }
+      </p>
+      @if (step() === 4) {
+        <p-button [label]="(paidNow() ? 'BOOKINGS.NEW_CONFIRM_PAID' : 'BOOKINGS.NEW_CONFIRM') | translate" [disabled]="problem() === 'unsure'" [loading]="saving() && problem() === null" (onClick)="confirm()" />
+      } @else if (step() === 1 || answered() || (step() === 2 && slots()?.slots?.length === 0)) {
+        <p-button [label]="'BOOKINGS.NEW_NEXT' | translate: { step: ('BOOKINGS.NEW_STEP_' + (step() + 1) | translate) }" [disabled]="!answered()" (onClick)="go(step() === 1 ? 2 : step() === 2 ? 3 : 4)" />
+      } @else {
+        <span class="bar__hint">{{ 'BOOKINGS.NEW_AUTO' | translate }}</span>
+      }
+    </footer>
+  }
+
+  <ng-template #facts>
+    <div>
+      <dt>{{ 'BOOKINGS.SERVICES' | translate }}</dt>
+      <dd>
+        @for (choice of picked(); track choice.key) {
+          {{ name(choice) }}{{ $last ? '' : ('BOOKINGS.LIST_SEPARATOR' | translate) }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'BOOKINGS.NEW_WHEN' | translate }}</dt>
+      <dd>{{ 'BOOKINGS.TAB_1' | translate }} <bdi>{{ time() }}</bdi> · {{ 'BOOKINGS.DURATION' | translate: { count: slots()?.durationMinutes } }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'BARBERS.BARBER' | translate }}</dt>
+      <dd>{{ barber()?.fullName }}</dd>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,22 @@
+<form class="sp-form" [formGroup]="form()" (ngSubmit)="submit()" novalidate>
+  <p class="sp-form__hint">{{ 'PLANS.FORM_HINT' | translate }}</p>
+  <sp-text-field formControlName="nameAr" [label]="('COMMON.NAME_AR' | translate) + ' *'" [error]="error('nameAr') ? (error('nameAr') | translate) : ''" />
+  <sp-text-field formControlName="nameEn" ltr [label]="('COMMON.NAME_EN' | translate) + ' *'" [error]="error('nameEn') ? (error('nameEn') | translate) : ''" />
+  <div class="sp-form__row">
+    <sp-text-field formControlName="monthlyPrice" ltr [label]="('PLANS.MONTHLY_PRICE' | translate) + ' *'" [error]="error('monthlyPrice') ? (error('monthlyPrice') | translate) : ''" />
+    <sp-text-field formControlName="yearlyPrice" ltr [label]="('PLANS.YEARLY_PRICE' | translate) + ' *'" [error]="error('yearlyPrice') ? (error('yearlyPrice') | translate) : ''" />
+  </div>
+  <div class="sp-form__row">
+    <sp-text-field formControlName="maxBranches" ltr [label]="'PLANS.MAX_BRANCHES' | translate" [error]="error('maxBranches') ? (error('maxBranches') | translate) : ''" />
+    <sp-text-field formControlName="maxBarbers" ltr [label]="'PLANS.MAX_BARBERS' | translate" [error]="error('maxBarbers') ? (error('maxBarbers') | translate) : ''" />
+  </div>
+  <p class="sp-form__hint">{{ 'PLANS.LIMIT_HINT' | translate }}</p>
+  <fieldset class="sp-form__checks">
+    <legend>{{ 'PLANS.FEATURES' | translate }}</legend>
+    @for (feature of features; track feature) {
+      <label><input type="checkbox" [formControlName]="feature" /> {{ 'PLANS.FEATURE_' + feature | translate }}</label>
+    }
+  </fieldset>
+  <p class="sp-form__hint">{{ 'PLANS.PRICE_NOTE' | translate }}</p>
+  <sp-form-actions [submitLabel]="(editing() ? 'COMMON.SAVE_CHANGES' : 'PLANS.ADD_SUBMIT') | translate" [busy]="busy()" (cancelled)="done.emit()" />
+</form>

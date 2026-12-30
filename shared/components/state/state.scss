@@ -26,6 +26,24 @@ p {
   font-size: v.$text-sm;
 }
 
-:host(.is-error) i {
-  color: v.$danger-text;
+// A failure is a card of its own, with a warning it takes a glance to see.
+:host(.is-error) {
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: v.$radius-full;
+    background: v.$warning-bg;
+    color: v.$warning-text;
+  }
+
+  .title {
+    font-size: v.$text-lg;
+    font-weight: v.$fw-bold;
+  }
 }

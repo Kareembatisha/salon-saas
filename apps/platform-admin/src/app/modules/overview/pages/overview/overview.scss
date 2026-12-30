@@ -1,0 +1,177 @@
+@use 'variables' as v;
+
+.alerts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: v.$space-3;
+}
+
+.alert {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  color: v.$text;
+  text-decoration: none;
+
+  > span {
+    display: grid;
+  }
+}
+
+.alert__count {
+  font-size: v.$text-xl;
+}
+
+.alert__icon,
+.salon > i {
+  display: grid;
+  place-items: center;
+  width: v.$control-height-sm;
+  height: v.$control-height-sm;
+  border-radius: v.$radius-md;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+}
+
+.alert__icon--danger {
+  background: v.$danger-bg;
+  color: v.$danger-text;
+}
+
+.alert__icon--warning {
+  background: v.$warning-bg;
+  color: v.$warning-text;
+}
+
+.salon {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  color: v.$text;
+  text-decoration: none;
+
+  > span {
+    display: grid;
+  }
+
+  &:hover > span {
+    color: v.$primary-soft-text;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: v.$space-4;
+
+  @media (max-width: v.$bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: v.$space-4;
+  min-width: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+    font-weight: v.$fw-medium;
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: v.$space-2 v.$space-1;
+    border-block-end: 1px solid v.$border;
+  }
+
+  td small {
+    display: block;
+  }
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+
+  strong {
+    font-size: v.$text-xl;
+  }
+}
+
+.share {
+  display: flex;
+  gap: v.$space-1;
+  height: v.$space-2;
+
+  span {
+    border-radius: v.$radius-full;
+  }
+}
+
+.legend {
+  display: grid;
+  gap: v.$space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: v.$text-sm;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: v.$space-2;
+
+    strong {
+      margin-inline-start: auto;
+    }
+  }
+
+  i {
+    width: v.$space-2;
+    height: v.$space-2;
+    border-radius: v.$radius-full;
+  }
+}
+
+.share span,
+.legend i {
+  &[data-tone='success'] {
+    background: v.$success-text;
+  }
+
+  &[data-tone='primary'] {
+    background: v.$primary;
+  }
+
+  &[data-tone='muted'] {
+    background: v.$border-control;
+  }
+
+  &[data-tone='danger'] {
+    background: v.$danger-text;
+  }
+}
+
+.decide {
+  display: flex;
+  justify-content: flex-end;
+  gap: v.$space-2;
+}
+
+sp-bar-chart {
+  --bars-height: 140px;
+}
+
+// The arrow points onward, which is leftwards in Arabic.
+:host-context([dir='ltr']) .sp-flip {
+  transform: scaleX(-1);
+}

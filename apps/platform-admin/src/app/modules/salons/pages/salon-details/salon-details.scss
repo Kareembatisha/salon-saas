@@ -1,0 +1,88 @@
+@use 'variables' as v;
+
+.head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+
+  h1 {
+    margin: 0;
+    font-size: v.$text-xl;
+  }
+
+  @media (max-width: v.$bp-sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.head__text {
+  display: grid;
+  gap: v.$space-1;
+
+  p {
+    margin: 0;
+  }
+}
+
+.head__title,
+.owner,
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: v.$space-4;
+
+  @media (max-width: v.$bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: v.$space-4;
+  min-width: 0;
+}
+
+.owner__letter {
+  display: grid;
+  place-items: center;
+  width: v.$control-height;
+  height: v.$control-height;
+  border-radius: v.$radius-full;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-weight: v.$fw-medium;
+}
+
+.owner__text {
+  display: grid;
+}
+
+.lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-3;
+    padding-block: v.$space-2;
+
+    & + li {
+      border-block-start: 1px solid v.$border;
+    }
+  }
+
+  li > span:first-child {
+    display: grid;
+  }
+}

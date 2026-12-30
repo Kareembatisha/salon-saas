@@ -1,0 +1,110 @@
+@use 'variables' as v;
+
+.title {
+  margin: 0;
+  font-size: v.$text-base;
+}
+
+// Four choices that look like what they are: boxes to press, each saying what it covers.
+.when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: v.$space-2;
+
+  > span {
+    grid-column: 1 / -1;
+    font-size: v.$text-sm;
+    font-weight: v.$fw-medium;
+  }
+
+  button {
+    display: grid;
+    align-content: start;
+    gap: v.$space-1;
+    padding: v.$space-2 v.$space-3;
+    border: 1px solid v.$border-control;
+    border-radius: v.$radius-md;
+    background: v.$surface;
+    color: v.$text;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      border-color: v.$primary;
+    }
+
+    strong {
+      font-size: v.$text-sm;
+    }
+
+    small {
+      color: v.$text-muted;
+      font-size: v.$text-xs;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: v.$primary;
+      background: v.$primary-soft;
+      box-shadow: inset 0 0 0 1px v.$primary;
+      color: v.$primary-soft-text;
+
+      small {
+        color: inherit;
+      }
+    }
+  }
+}
+
+.summary {
+  margin: 0;
+  padding: v.$space-2 v.$space-3;
+  border-radius: v.$radius-md;
+  background: v.$fill;
+  font-size: v.$text-sm;
+  font-weight: v.$fw-medium;
+}
+
+.loading {
+  display: grid;
+  gap: v.$space-2;
+}
+
+.leaves {
+  display: grid;
+  gap: v.$space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-3;
+    padding: v.$space-2 v.$space-3;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+  }
+
+  span {
+    display: grid;
+    gap: v.$space-1;
+    font-size: v.$text-sm;
+  }
+
+  small {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: v.$space-2;
+  padding: v.$space-6 v.$space-4;
+  border: 1px dashed v.$border-control;
+  border-radius: v.$radius-lg;
+  text-align: center;
+}

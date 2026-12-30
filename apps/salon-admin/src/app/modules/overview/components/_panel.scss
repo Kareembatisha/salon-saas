@@ -1,0 +1,36 @@
+@use 'variables' as v;
+
+@mixin panel {
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-2;
+
+    &__title {
+      display: flex;
+      align-items: center;
+      gap: v.$space-2;
+    }
+  }
+
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$space-1;
+    color: v.$primary-soft-text;
+    font-size: v.$text-xs;
+    font-weight: v.$fw-medium;
+    text-decoration: none;
+  }
+
+  :host-context([dir='ltr']) .go i {
+    transform: scaleX(-1);
+  }
+
+  .muted {
+    margin: 0;
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}

@@ -1,0 +1,18 @@
+@use 'variables' as v;
+
+:host {
+  display: inline-flex;
+  align-items: baseline;
+  gap: v.$space-1;
+  white-space: nowrap;
+}
+
+small {
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+}
+
+// English reads the currency first.
+:host-context([dir='ltr']) small {
+  order: -1;
+}

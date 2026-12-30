@@ -1,0 +1,76 @@
+@use 'variables' as v;
+
+:host {
+  display: block;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: v.$control-height;
+  height: v.$control-height;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+  background: v.$surface;
+  color: v.$text;
+  text-decoration: none;
+
+  &:hover {
+    border-color: v.$primary;
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+  }
+}
+
+ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-2;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: v.$text-sm;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  min-width: 0;
+
+  a {
+    color: v.$text-muted;
+    text-decoration: none;
+
+    &:hover {
+      color: v.$primary-soft-text;
+      text-decoration: underline;
+    }
+  }
+}
+
+[aria-current] {
+  font-weight: 700;
+}
+
+.separator {
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+}
+
+// «Back» points to where reading starts, and the trail runs the way it is read.
+:host-context([dir='rtl']) {
+  .back i,
+  .separator {
+    transform: scaleX(-1);
+  }
+}

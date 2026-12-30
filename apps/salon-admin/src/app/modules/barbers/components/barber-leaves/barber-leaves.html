@@ -1,0 +1,86 @@
+<div class="sp-form">
+  @if (adding()) {
+    <form class="sp-form" ngNoForm novalidate (submit)="$event.preventDefault(); save()">
+      <h3 class="title">{{ 'BARBERS.NEW_LEAVE' | translate }}</h3>
+
+      <div class="when" role="group" [attr.aria-label]="'BARBERS.LEAVE_WHEN' | translate">
+        <span aria-hidden="true">{{ 'BARBERS.LEAVE_WHEN' | translate }}</span>
+        @for (choice of choices(); track choice.value) {
+          <button type="button" [attr.aria-pressed]="when() === choice.value" (click)="when.set(choice.value)">
+            <strong>{{ 'BARBERS.WHEN_' + choice.value | translate }}</strong>
+            <small>{{ choice.hint }}</small>
+          </button>
+        }
+      </div>
+
+      @if (when() === 'days') {
+        <div class="sp-form__row">
+          <sp-date-field [label]="'BARBERS.FROM_DAY' | translate" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" />
+          <sp-date-field [label]="'BARBERS.TO_DAY' | translate" [ngModel]="toDate()" (ngModelChange)="toDate.set($event)" />
+        </div>
+      }
+      @if (when() === 'hours') {
+        <sp-date-field [label]="'BARBERS.LEAVE_DAY' | translate" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" />
+        <p class="sp-form__hint">{{ 'BARBERS.LEAVE_HOURS_HINT' | translate }}</p>
+        <div class="sp-form__row">
+          <sp-date-field timeOnly [label]="'BARBERS.FROM' | translate" [ngModel]="fromTime()" (ngModelChange)="fromTime.set($event)" />
+          <sp-date-field timeOnly [label]="'BARBERS.TO' | translate" [ngModel]="toTime()" (ngModelChange)="toTime.set($event)" />
+        </div>
+      }
+      <sp-text-field [label]="'BARBERS.LEAVE_REASON' | translate" [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
+
+      @if (summary()) {
+        <p class="summary" role="status">{{ summary() }}</p>
+      }
+      @if (problem()) {
+        <p class="sp-error" role="alert">{{ problem() | translate }}</p>
+      }
+      @if (conflict()) {
+        <a class="sp-link" routerLink="/bookings">{{ 'BARBERS.SHOW_BOOKINGS' | translate }}</a>
+      }
+      <sp-form-actions wide [submitLabel]="'BARBERS.SAVE_LEAVE' | translate" [busy]="saving()" (cancelled)="adding.set(false)" />
+    </form>
+  } @else {
+    <div class="sp-section-head">
+      <h3 class="title">{{ 'BARBERS.LEAVES' | translate }}</h3>
+      <!-- With nothing coming, the button sits in the empty box instead. -->
+      @if (failed() || rows().length) {
+        <p-button icon="pi pi-plus" [label]="'BARBERS.ADD_LEAVE' | translate" (onClick)="start()" />
+      }
+    </div>
+    <p class="sp-form__hint">{{ 'BARBERS.LEAVE_HINT' | translate }}</p>
+
+    @if (failed()) {
+      <sp-load-error (retry)="load()" />
+    } @else if (loading()) {
+      <div class="loading" aria-busy="true" [spSkeleton]="['3.5rem', '3.5rem']"></div>
+    } @else if (rows().length) {
+      <ul class="leaves">
+        @for (leave of rows(); track leave.id) {
+          <li>
+            <span>
+              <strong>{{ leave.when }}</strong>
+              @if (leave.reason) {
+                <small>{{ leave.reason }}</small>
+              }
+            </span>
+            <p-button
+              icon="pi pi-trash"
+              severity="secondary"
+              [outlined]="true"
+              [ariaLabel]="('COMMON.DELETE' | translate) + ' ' + leave.when"
+              [disabled]="saving()"
+              (onClick)="remove(leave.id)"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty">
+        <strong>{{ 'BARBERS.NO_LEAVE' | translate }}</strong>
+        <span class="sp-form__hint">{{ 'BARBERS.NO_LEAVE_HINT' | translate }}</span>
+        <p-button icon="pi pi-plus" [label]="'BARBERS.ADD_LEAVE' | translate" (onClick)="start()" />
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,7 @@
+<form class="sp-form" (submit)="$event.preventDefault(); submit()" novalidate>
+  @if (!role()) {
+    <p class="sp-form__hint">{{ 'ROLES.FORM_HINT' | translate }}</p>
+  }
+  <sp-text-field [formControl]="name()" [label]="('ROLES.NAME' | translate) + ' *'" [error]="error()" [hint]="role() ? '' : ('ROLES.NEW_HINT' | translate)" />
+  <sp-form-actions [submitLabel]="(role() ? 'COMMON.SAVE' : 'ROLES.CREATE') | translate" [busy]="busy()" (cancelled)="done.emit()" />
+</form>

@@ -4,7 +4,7 @@ const until = (ar: string, en: string) => ({ ar, en });
 
 export const MOCK_BRANCHES: Branch[] = [
   {
-    id: 'maadi',
+    id: 1,
     name: { ar: 'فرع المعادي', en: 'Maadi branch' },
     area: { ar: 'شارع 9', en: 'Road 9' },
     closesAt: until('11 م', '11 pm'),
@@ -12,7 +12,7 @@ export const MOCK_BRANCHES: Branch[] = [
     today: { bookings: 12, busyChairs: 3, chairs: 5, revenue: 2450 },
   },
   {
-    id: 'nasr-city',
+    id: 2,
     name: { ar: 'فرع مدينة نصر', en: 'Nasr City branch' },
     area: { ar: 'عباس العقاد', en: 'Abbas El Akkad' },
     closesAt: until('12 ص', '12 am'),
@@ -20,7 +20,7 @@ export const MOCK_BRANCHES: Branch[] = [
     today: { bookings: 18, busyChairs: 4, chairs: 4, revenue: 3900 },
   },
   {
-    id: 'zayed',
+    id: 3,
     name: { ar: 'فرع الشيخ زايد', en: 'Sheikh Zayed branch' },
     area: { ar: 'الحي 16', en: 'District 16' },
     closesAt: null,

@@ -1,0 +1,106 @@
+// PrimeIcons, only the glyphs this project draws (the full set is 315).
+// New icon: add its line here. `icons.spec.ts` fails until you do, and prints the line.
+$icons: (
+  'angle-down': '\e930',
+  'angle-left': '\e931',
+  'angle-right': '\e932',
+  'arrow-left': '\e91a',
+  'bars': '\e91d',
+  'bell': '\e97c',
+  'box': '\e9d9',
+  'building': '\e9cf',
+  'calendar': '\e927',
+  'chart-bar': '\e96d',
+  'check': '\e909',
+  'check-circle': '\e90a',
+  'chevron-down': '\e902',
+  'chevron-up': '\e903',
+  'circle': '\e9dc',
+  'clock': '\e940',
+  'cog': '\e94a',
+  'copy': '\e957',
+  'credit-card': '\e9bf',
+  'ellipsis-h': '\e951',
+  'envelope': '\e979',
+  'exclamation-triangle': '\e922',
+  'eye': '\e966',
+  'eye-slash': '\e965',
+  'globe': '\e94f',
+  'id-card': '\e9aa',
+  'image': '\e972',
+  'inbox': '\e961',
+  'list': '\e967',
+  'lock': '\e95f',
+  'map-marker': '\e968',
+  'minus': '\e90f',
+  'moon': '\e9c7',
+  'palette': '\e995',
+  'pause': '\e9b2',
+  'pencil': '\e942',
+  'percentage': '\e9be',
+  'play': '\e9b3',
+  'plus': '\e90d',
+  'refresh': '\e938',
+  'search': '\e908',
+  'shield': '\e9b9',
+  'sign-out': '\e971',
+  'spinner': '\e926',
+  'star': '\e937',
+  'sun': '\e9c8',
+  'sync': '\e9e6',
+  'th-large': '\e918',
+  'ticket': '\e9a9',
+  'times': '\e90b',
+  'trash': '\e93d',
+  'undo': '\e994',
+  'user': '\e939',
+  'users': '\e941',
+);
+
+@font-face {
+  font-family: 'primeicons';
+  font-display: block;
+  src: url('primeicons/fonts/primeicons.woff2') format('woff2');
+}
+
+.pi {
+  display: inline-block;
+  font-family: 'primeicons';
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  speak: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pi::before {
+  backface-visibility: hidden;
+}
+
+@each $name, $code in $icons {
+  .pi-#{$name}::before {
+    content: $code;
+  }
+}
+
+.pi-fw {
+  width: 1.28571429em;
+  text-align: center;
+}
+
+.pi-spin {
+  animation: fa-spin 2s infinite linear;
+}
+
+@keyframes fa-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(359deg);
+  }
+}

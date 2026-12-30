@@ -1,0 +1,36 @@
+@use 'variables' as v;
+
+.hour {
+  display: block;
+  font-size: v.$text-lg;
+}
+
+// On a phone card the method sits on the amount's line.
+@media (max-width: v.$bp-sm) {
+  .pay small {
+    display: inline;
+    margin-inline-start: v.$space-1;
+
+    &::before {
+      content: '· ';
+    }
+  }
+}
+
+.unpaid {
+  justify-self: start;
+  min-height: v.$control-height-sm;
+  padding-inline: v.$space-3;
+  border: 1px solid transparent;
+  border-radius: v.$radius-full;
+  background: v.$warning-bg;
+  color: v.$warning-text;
+  font: inherit;
+  font-size: v.$text-sm;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: currentcolor;
+    font-weight: v.$fw-medium;
+  }
+}

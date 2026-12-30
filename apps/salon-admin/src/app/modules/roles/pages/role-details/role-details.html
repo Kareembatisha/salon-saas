@@ -1,0 +1,53 @@
+<div class="sp-page">
+  @if (role(); as item) {
+    <sp-page-header
+      [heading]="item.name"
+      [description]="'ROLES.SUMMARY' | translate: { users: item.countUsers, enabled: enabled(), total: total() }"
+      [crumbs]="[{ label: 'ROLES.TITLE' | translate, link: '/roles' }, { label: item.name }]"
+      [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+    >
+      @if (canEdit()) {
+        <button type="button" class="sp-link" (click)="renaming.set(true)">{{ 'ROLES.RENAME' | translate }}</button>
+      }
+    </sp-page-header>
+
+    @if (isOwnRole()) {
+      <p class="sp-form__hint">{{ 'ROLES.OWN_ROLE' | translate }}</p>
+    }
+
+    @for (module of matrix(); track module.module) {
+      <section class="sp-card sp-form">
+        <header class="sp-header-actions sp-middle">
+          @let count = enabledCount(module);
+          <label class="sp-header-actions sp-middle">
+            <input type="checkbox" [checked]="allEnabled(module)" [indeterminate]="count > 0 && !allEnabled(module)" [disabled]="!canEdit()" (change)="toggleModule(module)" />
+            <strong>{{ 'PERMISSIONS.MODULES.' + module.module | translate }}</strong>
+          </label>
+          <span class="sp-form__hint sp-end">{{ 'ROLES.OF' | translate: { enabled: count, total: module.permissions.length } }}</span>
+        </header>
+        <div class="sp-checks-row">
+          @for (permission of module.permissions; track permission.value) {
+            <label>
+              <input type="checkbox" [checked]="permission.isEnabled" [disabled]="!canEdit()" (change)="toggle(permission.value, $any($event.target).checked)" />
+              <span>{{ 'PERMISSIONS.ACTIONS.' + permission.name | translate }}</span>
+            </label>
+          }
+        </div>
+      </section>
+    }
+
+    @if (canEdit() && dirty()) {
+      <div class="sp-card sp-header-actions sp-save-bar">
+        <span class="sp-form__hint">{{ 'COMMON.UNSAVED' | translate }}</span>
+        <p-button severity="secondary" [outlined]="true" [label]="'ROLES.DISCARD' | translate" (onClick)="discard()" />
+        <p-button [label]="'ROLES.SAVE_PERMISSIONS' | translate" [loading]="busy()" (onClick)="save()" />
+      </div>
+    }
+
+    <sp-side-panel [heading]="'ROLES.RENAME' | translate" [(open)]="renaming">
+      @if (renaming()) {
+        <app-role-name-form [role]="item" (done)="renamed()" />
+      }
+    </sp-side-panel>
+  }
+</div>

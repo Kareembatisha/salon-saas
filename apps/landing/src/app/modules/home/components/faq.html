@@ -1,0 +1,13 @@
+<section class="faq" id="faq">
+  <div class="wrap narrow">
+    <h2 class="reveal" appReveal>{{ t.title }}</h2>
+    <div class="stagger" appReveal>
+      @for (item of t.items; track item.question; let i = $index) {
+        <div class="qa" [class.open]="open().has(i)">
+          <button type="button" [attr.aria-expanded]="open().has(i)" [attr.aria-controls]="'faq-' + i" (click)="toggle(i)">{{ item.question }}</button>
+          <div class="answer" [id]="'faq-' + i"><p>{{ item.answer }}</p></div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

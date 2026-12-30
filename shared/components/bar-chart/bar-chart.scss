@@ -1,0 +1,122 @@
+@use 'variables' as v;
+
+// Lets the columns narrow instead of pushing the card wider.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.chart {
+  // Set on the host: --bars-height for a taller chart.
+  --height: var(--bars-height, 96px);
+
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: v.$space-3;
+  height: var(--height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex: 0 1 56px;
+    flex-direction: column;
+    align-items: center;
+    gap: v.$space-1;
+    min-width: 0;
+  }
+
+  // A month of days still fits a phone.
+  &--dense {
+    gap: v.$space-1;
+
+    @media (max-width: v.$bp-sm) {
+      gap: 2px;
+    }
+  }
+
+  // Long words under many columns stand upright on a phone.
+  &--axis-only {
+    @media (max-width: v.$bp-md) {
+      gap: v.$space-1;
+    }
+  }
+
+  &--axis-only &__axis {
+    @media (max-width: v.$bp-md) {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      // One height for every word, so the columns share a baseline.
+      height: 5em;
+      text-align: center;
+    }
+  }
+
+  // A date under each of a month of columns: level when there is room, upright when not,
+  // and the chart scrolls once the columns reach their narrowest.
+  &--dense#{&}--axis-only {
+    container-type: inline-size;
+    justify-content: safe center;
+    overflow-x: auto;
+
+    li {
+      flex: 1 0 1rem;
+      max-width: 56px;
+    }
+
+    .chart__axis {
+      direction: ltr;
+
+      @container (max-width: 68rem) {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        height: 3.5em;
+        text-align: center;
+      }
+    }
+  }
+
+  &__track {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+  }
+
+  &__value,
+  &__axis {
+    font-size: v.$text-xs;
+    color: v.$text-muted;
+    white-space: nowrap;
+  }
+
+  &__value {
+    color: v.$text;
+  }
+
+  &__axis--current {
+    color: v.$primary-soft-text;
+    font-weight: v.$fw-bold;
+  }
+
+  &__bar {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    background: v.$primary;
+
+    &--muted {
+      border: 1px solid v.$primary;
+      border-bottom: 0;
+      background: v.$primary-soft;
+    }
+
+    &--past {
+      background: v.$border-control;
+    }
+  }
+}

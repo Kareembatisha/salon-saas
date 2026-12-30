@@ -1,0 +1,323 @@
+@use 'variables' as v;
+
+h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: v.$space-3;
+  margin: 0;
+  font-size: v.$text-xl;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+small {
+  display: block;
+}
+
+.big {
+  font-size: v.$text-lg;
+  font-weight: v.$fw-bold;
+}
+
+.summary__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-2;
+}
+
+.note {
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: v.$fill;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+.banner {
+  display: grid;
+  gap: v.$space-1;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: v.$danger-bg;
+  color: v.$danger-text;
+  font-size: v.$text-sm;
+}
+
+.progress {
+  display: flex;
+  gap: v.$space-2;
+  margin: 0;
+  padding: v.$space-3 0 0;
+  border-block-start: 1px solid v.$border;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: v.$space-2;
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: v.$space-2;
+      height: v.$space-2;
+      border-radius: v.$radius-full;
+      background: v.$border-control;
+    }
+  }
+
+  .is-reached::before {
+    background: v.$primary;
+  }
+
+  [aria-current] {
+    color: v.$text;
+    font-weight: v.$fw-medium;
+  }
+}
+
+// What happens (wide) beside who it is for (narrow).
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: v.$space-4;
+}
+
+.column {
+  display: grid;
+  gap: v.$space-4;
+  min-width: 0;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-3 v.$space-8;
+  margin: 0;
+  padding-block-start: v.$space-3;
+  border-block-start: 1px solid v.$border;
+
+  dt {
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: v.$fw-medium;
+  }
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: v.$control-height;
+  height: v.$control-height;
+  border-radius: v.$radius-full;
+  background: v.$primary-soft;
+  color: v.$primary-soft-text;
+  font-weight: v.$fw-bold;
+}
+
+.customer,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+.row {
+  font-size: v.$text-sm;
+}
+
+.invoice ul {
+  display: grid;
+  gap: v.$space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-3;
+  }
+
+  // A price never breaks in two; the name gives way.
+  li > :last-child {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+.invoice small {
+  display: inline;
+}
+
+// The rest of a long bill slides open under the first lines.
+.rest {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows v.$dur-base v.$ease-out,
+    visibility 0s v.$dur-base;
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  ul {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  li:first-child {
+    margin-block-start: v.$space-3;
+  }
+}
+
+.more {
+  justify-self: center;
+}
+
+.invoice .invoice__sums {
+  padding-block-start: v.$space-3;
+  border-block-start: 1px solid v.$border;
+  font-size: v.$text-sm;
+}
+
+.invoice .discount {
+  color: v.$success-text;
+}
+
+.invoice__total {
+  font-weight: v.$fw-bold;
+
+  .big {
+    font-size: v.$text-xl;
+  }
+}
+
+.failure {
+  color: v.$danger-text;
+  font-size: v.$text-sm;
+}
+
+.stack {
+  display: grid;
+  gap: v.$space-2;
+}
+
+summary {
+  color: v.$primary-soft-text;
+  font-size: v.$text-sm;
+  cursor: pointer;
+
+  & + dl {
+    margin-block-start: v.$space-3;
+  }
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-2;
+}
+
+.choices {
+  display: grid;
+  gap: v.$space-2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: v.$space-3;
+    padding: v.$space-3;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+    cursor: pointer;
+  }
+
+  .is-chosen {
+    border-color: v.$primary;
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: v.$space-4;
+}
+
+@media (max-width: v.$bp-lg) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: v.$bp-sm) {
+  // Two by two, so none is left on a line of its own.
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  // One under the other, the likely one on top; «⋯» sits beside the last of them.
+  .summary__actions {
+    width: 100%;
+
+    > p-button {
+      display: grid;
+      flex: 1 1 100%;
+    }
+
+    > p-button:has(+ .summary__more) {
+      flex-basis: 0;
+    }
+
+    > .summary__more {
+      flex: none;
+    }
+  }
+}
+
+// A link that acts as a button, at its own width.
+.link-button {
+  flex: none;
+  padding-inline: v.$space-4;
+}

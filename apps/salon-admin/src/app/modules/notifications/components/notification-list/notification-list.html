@@ -1,0 +1,75 @@
+<section class="panel" aria-labelledby="notifications-title">
+  <header class="panel__head">
+    <h2 id="notifications-title">{{ 'NOTIFICATIONS.TITLE' | translate }}</h2>
+    @if (service.unread()) {
+      <span class="panel__count" aria-hidden="true">{{ service.unread() }}</span>
+      <button type="button" class="sp-link panel__read-all" (click)="service.markRead()">{{ 'NOTIFICATIONS.READ_ALL' | translate }}</button>
+    }
+  </header>
+
+  <div class="panel__body">
+    @if (service.items().length) {
+      <ul>
+        @for (item of service.items(); track item.id) {
+          @let look = lookOf(item.type);
+          <li>
+            <button type="button" class="item" [class.item--unread]="!item.isRead" (click)="open(item)">
+              <span class="item__icon" [attr.data-tone]="look.tone" aria-hidden="true"><i [class]="look.icon"></i></span>
+              <span class="item__text">
+                <span class="item__title">{{ item.title }}</span>
+                <span class="item__body">{{ item.body }}</span>
+                <span class="item__meta">
+                  <span>
+                    {{ ago(item.createdAt) }}
+                    @if (branchOf(item); as branch) {
+                      · {{ branch }}
+                    }
+                  </span>
+                  @if (item.state === NotificationState.Open) {
+                    <sp-status tone="warning" [dot]="false">{{ 'NOTIFICATIONS.NEEDS_ACTION' | translate }}</sp-status>
+                  } @else if (item.state === NotificationState.Resolved) {
+                    <sp-status tone="success" [dot]="false">
+                      {{ (item.resolvedBy ? 'NOTIFICATIONS.RESOLVED_BY' : 'NOTIFICATIONS.RESOLVED') | translate: { name: item.resolvedBy } }}
+                    </sp-status>
+                  }
+                </span>
+              </span>
+              @if (!item.isRead) {
+                <span class="item__dot"><span class="sp-sr-only">{{ 'NOTIFICATIONS.UNREAD' | translate }}</span></span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (service.loading()) {
+      <div aria-busy="true">
+        @for (row of [1, 2, 3, 4]; track row) {
+          <div class="item item--skeleton">
+            <p-skeleton shape="circle" size="36px" />
+            <span class="item__text">
+              <p-skeleton width="9rem" height="0.75rem" />
+              <p-skeleton width="100%" height="0.625rem" />
+              <p-skeleton width="6rem" height="0.5rem" />
+            </span>
+          </div>
+        }
+      </div>
+    } @else if (service.failed()) {
+      <sp-load-error (retry)="service.load()" />
+    } @else {
+      <sp-state icon="pi pi-bell" [heading]="'NOTIFICATIONS.EMPTY' | translate" />
+    }
+  </div>
+
+  @if (desktop.supported) {
+    <footer class="panel__foot">
+      <span>
+        {{ 'NOTIFICATIONS.DESKTOP' | translate }}
+        @if (desktop.blocked()) {
+          <small>{{ 'NOTIFICATIONS.DESKTOP_BLOCKED' | translate }}</small>
+        }
+      </span>
+      <p-toggleswitch [ariaLabel]="'NOTIFICATIONS.DESKTOP' | translate" [ngModel]="desktopOn()" [disabled]="desktop.blocked()" (onChange)="toggleDesktop($event.checked)" />
+    </footer>
+  }
+</section>

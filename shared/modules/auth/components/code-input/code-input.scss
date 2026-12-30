@@ -1,0 +1,32 @@
+@use 'variables' as v;
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: v.$space-3;
+}
+
+.box {
+  width: v.$space-12;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-md;
+  background: v.$surface;
+  color: v.$text;
+  font: inherit;
+  font-size: v.$text-xl;
+  font-weight: v.$fw-bold;
+  text-align: center;
+
+  &:focus {
+    border-color: v.$primary;
+    outline: 2px solid v.$primary;
+    outline-offset: -1px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: v.$danger-text;
+  }
+}

@@ -1,0 +1,62 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'SUPPORT_MESSAGES.TITLE' | translate" [description]="'SUPPORT_MESSAGES.DESCRIPTION' | translate">
+    @if (contact(); as contact) {
+      <a pButton severity="secondary" [outlined]="true" [routerLink]="contact.link">{{ contact.labelKey | translate }}</a>
+    }
+  </sp-page-header>
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'SUPPORT_MESSAGES.TITLE' | translate">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" [attr.aria-pressed]="service.query().status === tab.status" (click)="picked.set([]); service.setFilters({ status: tab.status })">
+        {{ tab.key | translate }}
+        @if (tab.status === Status.New && service.extra('newCount')) {
+          ({{ service.extra('newCount') }})
+        }
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'SUPPORT_MESSAGES.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  @if (service.hasError() && !service.rows().length) {
+    <sp-load-error (retry)="service.load()" />
+  } @else if (service.loading() && !service.rows().length) {
+    <div class="sp-page" aria-busy="true" [spSkeleton]="['8rem', '8rem', '8rem']"></div>
+  } @else if (!service.rows().length && !service.loading() && (!!service.query().search)) {
+    <sp-no-results (cleared)="service.setFilters({ search: undefined })" />
+  } @else if (!service.rows().length && !service.loading()) {
+    <sp-state [heading]="emptyKey() | translate" [text]="emptyKey() + '_HINT' | translate" />
+  } @else {
+    @if (picked().length) {
+      <div class="sp-bulk" role="status">
+        <strong>{{ 'COMMON.SELECTED' | translate: { count: picked().length } }}</strong>
+        <p-button severity="secondary" [outlined]="true" [label]="'SUPPORT_MESSAGES.MARK' | translate" (onClick)="handleMany()" />
+        <p-button severity="danger" [outlined]="true" [label]="'COMMON.DELETE' | translate" (onClick)="removeMany()" />
+        <button type="button" class="sp-link" (click)="picked.set([])">{{ 'COMMON.CLEAR_SELECTION' | translate }}</button>
+      </div>
+    }
+    @for (row of service.rows(); track row.id) {
+      <article class="sp-card sp-form sp-record">
+        <header class="sp-header-actions sp-middle">
+          <input type="checkbox" [checked]="picked().includes(row.id)" [attr.aria-label]="row.customerName" (change)="pick(row.id, $any($event.target).checked)" />
+          <strong>{{ row.customerName }}</strong>
+          <sp-status [tone]="row.status === Status.New ? 'warning' : 'success'">{{ (row.status === Status.New ? 'SUPPORT_MESSAGES.NEW_ONE' : 'SUPPORT_MESSAGES.DONE') | translate }}</sp-status>
+        </header>
+        <p>{{ row.message }}</p>
+        <p class="sp-form__hint">
+          <a class="sp-link" [href]="'tel:' + row.phoneNumber"><bdi>{{ row.phoneNumber }}</bdi></a> ·
+          <a class="sp-link" [href]="'mailto:' + row.email">{{ row.email }}</a> · <bdi>{{ when.date(row.createdAt) }}</bdi>
+        </p>
+        <span class="sp-header-actions sp-record__actions">
+          @if (row.status === Status.New) {
+            <p-button severity="secondary" [outlined]="true" [label]="'SUPPORT_MESSAGES.MARK' | translate" [disabled]="service.busy()" (onClick)="service.markHandled(row.id).subscribe()" />
+          }
+          <button spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="delete(row)"></button>
+        </span>
+      </article>
+    }
+    @if ((service.meta()?.totalPages ?? 0) > 1) {
+      <p-paginator [rows]="service.query().pageSize" [totalRecords]="service.total()" [first]="(service.query().pageNumber - 1) * service.query().pageSize" (onPageChange)="turn($event)" />
+    }
+  }
+</div>

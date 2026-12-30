@@ -1,0 +1,23 @@
+<a class="skip" href="#content" (click)="focusContent($event)">{{ 'LAYOUT.SKIP' | translate }}</a>
+
+@if (loading()) {
+  <div class="progress" aria-hidden="true"></div>
+}
+
+<app-sidebar />
+
+@if (layout.drawerOpen()) {
+  <div class="scrim" aria-hidden="true" (click)="layout.closeDrawer()"></div>
+}
+
+<div class="column" [attr.inert]="layout.drawerOpen() ? '' : null">
+  <app-header>
+    <ng-container ngProjectAs="[shellStart]"><ng-content select="[shellStart]" /></ng-container>
+    <ng-container ngProjectAs="[shellActions]"><ng-content select="[shellActions]" /></ng-container>
+  </app-header>
+  <main #content id="content" class="content" tabindex="-1">
+    <router-outlet (activate)="scrollToTop()" />
+  </main>
+</div>
+
+

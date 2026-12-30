@@ -1,0 +1,10 @@
+<section class="steps">
+  <div class="wrap center">
+    <h2 class="reveal" appReveal>{{ t.title }}</h2>
+    <ol class="stagger" appReveal>
+      @for (step of t.items; track step.title; let i = $index) {
+        <li [style.--i]="i"><em>{{ i + 1 }}</em><b>{{ step.title }}</b><span>{{ step.note }}</span></li>
+      }
+    </ol>
+  </div>
+</section>

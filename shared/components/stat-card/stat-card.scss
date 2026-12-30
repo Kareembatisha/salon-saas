@@ -1,0 +1,31 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  align-content: start;
+  gap: v.$space-1;
+  min-width: 0;
+  padding: v.$space-3 v.$space-4;
+  border: 1px solid v.$border;
+  border-radius: v.$radius-lg;
+  background: v.$surface;
+}
+
+.label,
+.hint {
+  color: v.$text-muted;
+  font-size: v.$text-xs;
+}
+
+.hint--good {
+  color: v.$success-text;
+}
+
+.hint--bad {
+  color: v.$danger-text;
+}
+
+.value {
+  white-space: nowrap;
+  font-size: v.$text-xl;
+}

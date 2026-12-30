@@ -1,0 +1,23 @@
+@use 'variables' as v;
+
+// A button of the header, also used by what an app adds to it.
+@mixin header-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: v.$space-2;
+  min-width: v.$space-10;
+  height: v.$space-10;
+  padding-inline: v.$space-2;
+  border: 0;
+  border-radius: v.$radius-md;
+  background: transparent;
+  color: v.$text;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$fill;
+  }
+}

@@ -7,3 +7,26 @@
 i {
   color: v.$text-muted;
 }
+
+// As wide as what is typed, so the unit sits next to it.
+input.sized {
+  field-sizing: content;
+  flex: 0 0 auto;
+  min-width: 2ch;
+  max-width: 70%;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button {
+    display: none;
+  }
+}
+
+// Reads left to right but stays on the same side as the other fields.
+:host-context([dir='rtl']) input[dir='ltr'] {
+  text-align: right;
+}
+
+// Edge draws its own eye inside a password box, next to ours.
+input::-ms-reveal {
+  display: none;
+}

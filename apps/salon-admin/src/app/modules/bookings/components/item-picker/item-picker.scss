@@ -1,0 +1,138 @@
+@use 'variables' as v;
+
+:host {
+  display: grid;
+  gap: v.$space-3;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-3;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: v.$text-base;
+}
+
+.muted {
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+}
+
+// The room under the chips is theirs, so nothing is left when there are none.
+.find {
+  display: grid;
+}
+
+.chosen {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows v.$dur-base v.$ease-out,
+    visibility 0s v.$dur-base;
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: v.$space-2;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-block-end: v.$space-3;
+  }
+
+  button {
+    min-height: v.$control-height-sm;
+    padding-inline: v.$space-3;
+    border: 0;
+    border-radius: v.$radius-full;
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+    font: inherit;
+    font-size: v.$text-sm;
+    cursor: pointer;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: v.$space-2;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: v.$space-3;
+    min-height: v.$control-height;
+    padding: v.$space-2 v.$space-3;
+    border: 1px solid v.$border;
+    border-radius: v.$radius-md;
+    cursor: pointer;
+    transition:
+      border-color v.$dur-base v.$ease-out,
+      background-color v.$dur-base v.$ease-out;
+  }
+
+  .is-picked {
+    border-color: v.$primary;
+    background: v.$primary-soft;
+  }
+
+  .is-blocked {
+    background: v.$fill;
+    color: v.$text-muted;
+    cursor: default;
+  }
+
+  input {
+    flex: none;
+    width: v.$space-4;
+    height: v.$space-4;
+    accent-color: v.$primary;
+  }
+
+  strong {
+    flex: none;
+    font-size: v.$text-sm;
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+
+  small {
+    display: block;
+    color: v.$text-muted;
+    font-size: v.$text-xs;
+  }
+}
+
+.more {
+  justify-self: center;
+}
+
+@media (max-width: v.$bp-md) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

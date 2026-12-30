@@ -1,0 +1,19 @@
+<fieldset class="sp-form__checks">
+  <legend>{{ 'SERVICES.TITLE_SHORT' | translate }}</legend>
+  <p class="sp-form__hint">{{ hint() }}</p>
+  @for (option of options(); track option.id) {
+    <label>
+      <input type="checkbox" [checked]="selected().includes(option.id)" (change)="toggle(option.id, $any($event.target).checked)" />
+      <span>{{ name(option) }} · {{ 'COMMON.MONEY' | translate: { amount: option.pricing.price } }}</span>
+    </label>
+    @if (!option.pricing.isActive) {
+      <p class="sp-warn" role="status"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'SERVICES.STOPPED_HERE' | translate }}</p>
+    }
+  }
+  @if (total()) {
+    <p class="sp-form__hint">{{ 'SERVICES.BEFORE_DISCOUNT' | translate: { amount: total() } }}</p>
+  }
+  @if (error()) {
+    <p class="sp-error" role="alert">{{ error() }}</p>
+  }
+</fieldset>

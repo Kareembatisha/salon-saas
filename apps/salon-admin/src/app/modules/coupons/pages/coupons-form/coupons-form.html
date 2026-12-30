@@ -1,0 +1,163 @@
+<div class="sp-page">
+  <sp-page-header
+    [heading]="(id() ? 'COUPONS.EDIT_TITLE' : 'COUPONS.ADD') | translate"
+    [description]="'COUPONS.DESCRIPTION' | translate"
+    [crumbs]="[{ label: 'COUPONS.TITLE' | translate, link: '/coupons' }, { label: (id() ? 'COUPONS.EDIT_TITLE' : 'COUPONS.ADD') | translate }]"
+    [crumbsLabel]="'LAYOUT.BREADCRUMB' | translate"
+  />
+
+  @if (form(); as f) {
+    <div class="sp-aside-layout">
+    <form class="sp-page" [formGroup]="f" (ngSubmit)="submit(f)" novalidate>
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.BASICS' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.BASICS_HINT' | translate }}</p>
+        </div>
+        <sp-text-field formControlName="code" [label]="'COUPONS.CODE' | translate" [hint]="'COUPONS.CODE_HINT' | translate" [error]="error(f, 'code')" />
+        <div class="sp-form__row">
+          <sp-text-field formControlName="nameAr" [label]="'COMMON.NAME_AR' | translate" [error]="error(f, 'nameAr')" />
+          <sp-text-field formControlName="nameEn" [label]="'COMMON.NAME_EN' | translate" [error]="error(f, 'nameEn')" />
+        </div>
+      </section>
+
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.DISCOUNT' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.DISCOUNT_HINT' | translate }}</p>
+        </div>
+        <div class="sp-header-actions" role="group" [attr.aria-label]="'COUPONS.DISCOUNT' | translate">
+          @for (type of [DiscountType.Percent, DiscountType.Fixed]; track type) {
+            @let chosen = f.controls.discountType.value === type;
+            <p-button
+              type="button"
+              [severity]="chosen ? 'primary' : 'secondary'"
+              [outlined]="!chosen"
+              [ariaPressed]="chosen"
+              [label]="(type === DiscountType.Percent ? 'COUPONS.PERCENT' : 'COUPONS.FIXED') | translate"
+              (onClick)="f.controls.discountType.setValue(type)"
+            />
+          }
+        </div>
+        <div class="sp-form__row">
+          <label class="sp-labelled">
+            <span>{{ (f.controls.discountType.value === DiscountType.Percent ? 'COUPONS.RATE' : 'COUPONS.AMOUNT') | translate }}</span>
+            <input class="sp-input" type="number" formControlName="discountValue" />
+            <span class="sp-error">{{ error(f, 'discountValue') }}</span>
+          </label>
+          @if (f.controls.discountType.value === DiscountType.Percent) {
+            <label class="sp-labelled">
+              <span>{{ 'COUPONS.MAX_DISCOUNT' | translate }}</span>
+              <input class="sp-input" type="number" formControlName="maxDiscountAmount" />
+              @if (error(f, 'maxDiscountAmount'); as message) {
+                <span class="sp-error">{{ message }}</span>
+              } @else {
+                <span class="sp-form__hint">{{ 'COUPONS.MAX_DISCOUNT_HINT' | translate }}</span>
+              }
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.CONDITIONS' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.CONDITIONS_HINT' | translate }}</p>
+        </div>
+        <label class="sp-labelled">
+          <span>{{ 'COUPONS.MIN_ORDER' | translate }}</span>
+          <input class="sp-input" type="number" formControlName="minOrderAmount" />
+          @if (error(f, 'minOrderAmount'); as message) {
+            <span class="sp-error">{{ message }}</span>
+          } @else {
+            <span class="sp-form__hint">{{ 'COUPONS.MIN_ORDER_HINT' | translate }}</span>
+          }
+        </label>
+        <label class="sp-form__switch">
+          <span>{{ 'COUPONS.FIRST_ONLY' | translate }}<br /><small class="sp-form__hint">{{ 'COUPONS.FIRST_ONLY_HINT' | translate }}</small></span>
+          <p-toggleswitch formControlName="firstBookingOnly" />
+        </label>
+      </section>
+
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.VALIDITY' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.VALIDITY_HINT' | translate }}</p>
+        </div>
+        <div class="sp-form__row">
+          <sp-date-field formControlName="startDate" [label]="'COMMON.START_DATE' | translate" />
+          <sp-date-field formControlName="endDate" [label]="'COMMON.END_DATE' | translate" />
+        </div>
+        @if (error(f, 'startDate'); as message) {
+          <p class="sp-error" role="alert">{{ message }}</p>
+        }
+      </section>
+
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.LIMITS' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.LIMITS_HINT' | translate }}</p>
+        </div>
+        <div class="sp-form__row">
+          <label class="sp-labelled">
+            <span>{{ 'COUPONS.USAGE_LIMIT' | translate }}</span>
+            <input class="sp-input" type="number" formControlName="usageLimit" />
+            @if (error(f, 'usageLimit'); as message) {
+              <span class="sp-error">{{ message }}</span>
+            } @else {
+              <span class="sp-form__hint">{{ 'COUPONS.LIMIT_HINT' | translate }}</span>
+            }
+          </label>
+          <label class="sp-labelled">
+            <span>{{ 'COUPONS.PER_CUSTOMER' | translate }}</span>
+            <input class="sp-input" type="number" formControlName="perCustomerLimit" />
+            @if (error(f, 'perCustomerLimit'); as message) {
+              <span class="sp-error">{{ message }}</span>
+            } @else {
+              <span class="sp-form__hint">{{ 'COUPONS.LIMIT_HINT' | translate }}</span>
+            }
+          </label>
+        </div>
+      </section>
+
+      <section class="sp-card sp-form">
+        <div>
+          <h2>{{ 'COUPONS.BRANCHES' | translate }}</h2>
+          <p class="sp-form__hint">{{ 'COUPONS.BRANCHES_HINT' | translate }}</p>
+        </div>
+        @if (canUseAll()) {
+          <label class="sp-form__switch">
+            <span>{{ 'SERVICES.ALL_BRANCHES' | translate }}</span>
+            <p-toggleswitch formControlName="allBranches" />
+          </label>
+        }
+        @if (!f.controls.allBranches.value) {
+          <fieldset class="sp-form__checks">
+            @for (branch of branches(); track branch.value) {
+              <label>
+                <input type="checkbox" [checked]="f.controls.branchIds.value.includes(+branch.value)" (change)="pickBranch(f, +branch.value, $any($event.target).checked)" />
+                <span>{{ branch.label }}</span>
+              </label>
+            }
+          </fieldset>
+        }
+      </section>
+
+      @if (ruleError(f); as message) {
+        <p class="sp-error" role="alert">{{ message }}</p>
+      }
+      <sp-form-actions [submitLabel]="(id() ? 'COMMON.SAVE' : 'COUPONS.CREATE') | translate" [busy]="busy()" (cancelled)="back()" />
+    </form>
+    <aside class="sp-card sp-form sp-aside">
+      <h2>{{ 'COUPONS.PREVIEW' | translate }}</h2>
+      @for (line of summary(f); track $index; let first = $first) {
+        @if (first) {
+          <strong><bdi>{{ line }}</bdi></strong>
+        } @else {
+          <p class="sp-form__hint">{{ line }}</p>
+        }
+      }
+    </aside>
+    </div>
+  }
+</div>
