@@ -1,21 +1,21 @@
 :host { display: block; }
 .final { background: var(--lp-navy); color: var(--lp-white); overflow: hidden; }
-.split { grid-template-columns: 1fr 1fr; min-height: 760px; gap: 0; }
-.copy { padding-block: 80px; }
-.logo { height: 76px; width: auto; margin-bottom: 18px; }
-p { color: var(--lp-soft); font-size: 19px; margin-block: 8px 28px; }
-.row { display: flex; gap: 14px; flex-wrap: wrap; }
-dl { display: flex; gap: 44px; margin-top: 36px; flex-wrap: wrap; }
-dt { font-size: 13px; color: var(--lp-soft); }
+.split { grid-template-columns: 1fr 1fr; min-height: 47.5rem; gap: 0; }
+.copy { padding-block: 5rem; }
+.logo { height: 4.75rem; width: auto; margin-bottom: 1.125rem; }
+p { color: var(--lp-soft); font-size: 1.1875rem; margin-block: 0.5rem 1.75rem; }
+.row { display: flex; gap: 0.875rem; flex-wrap: wrap; }
+dl { display: flex; gap: 2.75rem; margin-top: 2.25rem; flex-wrap: wrap; }
+dt { font-size: max(12px, 0.8125rem); color: var(--lp-soft); }
 dd { font-weight: 700; }
 dd a:hover { color: var(--lp-gold); }
-.owner { align-self: end; height: 100%; position: relative; min-height: 520px; }
+.owner { align-self: end; height: 100%; position: relative; min-height: 32.5rem; }
 .owner img { position: absolute; bottom: 0; left: -20%; width: 135%; height: auto; max-width: none; mask-image: linear-gradient(90deg, #000 55%, transparent 92%), linear-gradient(transparent, #000 8%); mask-composite: intersect; }
 @media (max-width: 1020px) {
   .split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .owner { order: -1; width: min(560px, 100%); margin-inline: auto; height: auto; min-height: 0; aspect-ratio: 3/4; max-height: 460px; }
+  .owner { order: -1; width: min(35rem, 100%); margin-inline: auto; height: auto; min-height: 0; aspect-ratio: 3/4; max-height: 28.75rem; }
   .owner img { left: 0; width: 200%; mask-image: linear-gradient(#000 75%, transparent); }
-  .copy { padding-block: 0 60px; text-align: center; }
+  .copy { padding-block: 0 3.75rem; text-align: center; }
   .row, dl { justify-content: center; }
   .logo { margin-inline: auto; }
 }

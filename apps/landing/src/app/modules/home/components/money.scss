@@ -1,14 +1,14 @@
 :host { display: block; }
-.money { background: var(--lp-blue); color: var(--lp-white); padding-block: 120px; overflow: hidden; }
+.money { background: var(--lp-blue); color: var(--lp-white); padding-block: 7.5rem; overflow: hidden; }
 .split { grid-template-columns: 3fr 2fr; }
-p { color: var(--lp-soft); font-size: 19px; margin-top: 16px; max-width: 620px; }
-ol { display: grid; gap: 44px; }
-li { position: relative; display: flex; gap: 16px; align-items: center; background: rgba(255, 255, 255, 0.1); border-radius: 22px; padding: 20px; }
-li + li::before { content: ''; position: absolute; right: 43px; bottom: 100%; height: 44px; width: 3px; background: linear-gradient(var(--lp-gold) 50%, transparent 0) 0 0 / 3px 12px; animation: drip 0.8s linear infinite; }
+p { color: var(--lp-soft); font-size: 1.1875rem; margin-top: 1rem; max-width: 38.75rem; }
+ol { display: grid; gap: 2.75rem; }
+li { position: relative; display: flex; gap: 1rem; align-items: center; background: rgba(255, 255, 255, 0.1); border-radius: 1.375rem; padding: 1.25rem; }
+li + li::before { content: ''; position: absolute; right: 2.6875rem; bottom: 100%; height: 2.75rem; width: 3px; background: linear-gradient(var(--lp-gold) 50%, transparent 0) 0 0 / 3px 0.75rem; animation: drip 0.8s linear infinite; }
 .end { background: var(--lp-gold); color: var(--lp-navy); }
-i { width: 50px; height: 50px; border-radius: 15px; background: var(--lp-white); color: var(--lp-navy); display: grid; place-items: center; }
+i { width: 3.125rem; height: 3.125rem; border-radius: 0.9375rem; background: var(--lp-white); color: var(--lp-navy); display: grid; place-items: center; }
 span { display: grid; }
-small { font-size: 13px; opacity: 0.85; }
-@keyframes drip { to { background-position: 0 12px; } }
+small { font-size: max(12px, 0.8125rem); opacity: 0.85; }
+@keyframes drip { to { background-position: 0 0.75rem; } }
 @media (max-width: 1020px) { .split { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .money { padding-block: 72px; } p { font-size: 16px; } }
+@media (max-width: 640px) { .money { padding-block: 4.5rem; } p { font-size: max(12px, 1rem); } }

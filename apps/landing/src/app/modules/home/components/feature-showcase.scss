@@ -1,19 +1,19 @@
 :host { display: block; }
-.show { padding-block: 100px; overflow: hidden; }
+.show { padding-block: 6.25rem; overflow: hidden; }
 .alt { background: var(--lp-cream); }
 .split { grid-template-columns: 396fr 820fr; }
 .alt .split { grid-template-columns: 820fr 396fr; }
 .alt .copy { order: 2; }
-h2 { font-size: clamp(32px, 3.6vw, 50px); }
-p { color: var(--lp-muted); font-size: 18px; margin-top: 10px; }
-.checks { display: grid; gap: 12px; margin-block: 24px; }
-.checks li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; font-size: 15px; }
-.checks li::before { content: '✓'; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--lp-gold); display: grid; place-items: center; font-weight: 900; font-size: 12px; margin-top: 2px; }
-.gain { background: var(--lp-navy); color: var(--lp-white); border-radius: 20px; padding: 20px 24px; display: grid; gap: 4px; }
-.gain small { color: var(--lp-gold); font-weight: 700; font-size: 13px; }
-.gain b { font-size: 18px; }
-.media { perspective: 1800px; }
-.window { --tilt: 14deg; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 70px rgba(10, 17, 80, 0.18); transform: translateY(calc((1 - var(--p, 1)) * 90px)) rotateY(calc((1 - var(--p, 1)) * var(--tilt))) scale(calc(0.92 + var(--p, 1) * 0.08)); opacity: calc(0.25 + var(--p, 1) * 0.75); }
+h2 { font-size: clamp(2rem, 3.6vw, 3.125rem); }
+p { color: var(--lp-muted); font-size: 1.125rem; margin-top: 0.625rem; }
+.checks { display: grid; gap: 0.75rem; margin-block: 1.5rem; }
+.checks li { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 500; font-size: max(12px, 0.9375rem); }
+.checks li::before { content: '✓'; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--lp-gold); display: grid; place-items: center; font-weight: 900; font-size: max(12px, 0.75rem); margin-top: 2px; }
+.gain { background: var(--lp-navy); color: var(--lp-white); border-radius: 1.25rem; padding: 1.25rem 1.5rem; display: grid; gap: 0.25rem; }
+.gain small { color: var(--lp-gold); font-weight: 700; font-size: max(12px, 0.8125rem); }
+.gain b { font-size: 1.125rem; }
+.media { perspective: 112.5rem; }
+.window { --tilt: 14deg; border-radius: 1rem; overflow: hidden; box-shadow: 0 1.875rem 4.375rem rgba(10, 17, 80, 0.18); transform: translateY(calc((1 - var(--p, 1)) * 5.625rem)) rotateY(calc((1 - var(--p, 1)) * var(--tilt))) scale(calc(0.92 + var(--p, 1) * 0.08)); opacity: calc(0.25 + var(--p, 1) * 0.75); }
 .alt .window { --tilt: -14deg; }
 .window img { width: 100%; height: auto; }
 @media (max-width: 1020px) {
@@ -21,7 +21,7 @@ p { color: var(--lp-muted); font-size: 18px; margin-top: 10px; }
   .alt .copy { order: 0; }
 }
 @media (max-width: 640px) {
-  .show { padding-block: 64px; }
+  .show { padding-block: 4rem; }
   .window, .alt .window { --tilt: 0deg; }
-  .window img { height: 300px; object-fit: cover; object-position: right top; }
+  .window img { height: 18.75rem; object-fit: cover; object-position: right top; }
 }

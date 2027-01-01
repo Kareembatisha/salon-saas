@@ -1,15 +1,15 @@
 :host { display: block; }
-.booking { background: var(--lp-gold); overflow: hidden; scroll-margin-top: 60px; }
-.split { min-height: 720px; gap: 24px; }
-p { font-size: 19px; margin-top: 18px; color: #2b2405; }
-.photo { position: relative; align-self: end; max-width: 760px; width: 100%; margin-inline-start: auto; }
+.booking { background: var(--lp-gold); overflow: hidden; scroll-margin-top: 3.75rem; }
+.split { min-height: 45rem; gap: 1.5rem; }
+p { font-size: 1.1875rem; margin-top: 1.125rem; color: #2b2405; }
+.photo { position: relative; align-self: end; max-width: 47.5rem; width: 100%; margin-inline-start: auto; }
 .photo img { width: 100%; height: auto; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.bubble { position: absolute; display: flex; gap: 12px; align-items: center; background: var(--lp-white); border-radius: 18px; padding: 12px 18px; box-shadow: 0 18px 40px rgba(90, 60, 0, 0.22); }
+.bubble { position: absolute; display: flex; gap: 0.75rem; align-items: center; background: var(--lp-white); border-radius: 1.125rem; padding: 0.75rem 1.125rem; box-shadow: 0 1.125rem 2.5rem rgba(90, 60, 0, 0.22); }
 .bubble span { display: grid; line-height: 1.6; }
-.bubble small { font-size: 12px; color: var(--lp-muted); }
+.bubble small { font-size: max(12px, 0.75rem); color: var(--lp-muted); }
 .photo.in .bubble { animation: popIn 0.6s var(--lp-pop) 0.7s backwards, bob 5s ease-in-out 1.6s infinite; }
 .photo.in .b2 { animation-delay: 1.3s, 2.4s; }
 .b1 { right: 2%; top: 24%; }
 .b2 { left: 2%; bottom: 18%; }
-@media (max-width: 1020px) { .split { padding-top: 70px; gap: 12px; } .photo { margin-inline: auto; max-width: 560px; } }
-@media (max-width: 640px) { p { font-size: 16px; } .bubble { padding: 8px 12px; font-size: 13px; } }
+@media (max-width: 1020px) { .split { padding-top: 4.375rem; gap: 0.75rem; } .photo { margin-inline: auto; max-width: 35rem; } }
+@media (max-width: 640px) { p { font-size: max(12px, 1rem); } .bubble { padding: 0.5rem 0.75rem; font-size: max(12px, 0.8125rem); } }
