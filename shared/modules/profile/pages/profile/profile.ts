@@ -128,7 +128,7 @@ export class Profile {
       // The server cancels every session, this one included: sign in again with the new password.
       this.password.reset();
       this.details.markAsPristine();
-      this.feedback.success('PROFILE.PASSWORD_SAVED');
+      this.feedback.success(this.t('PROFILE.PASSWORD_SAVED'));
       this.auth.clearSession();
       void this.router.navigateByUrl('/login');
     });

@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 import { FeedbackService } from '@shared/core/feedback/feedback.service';
 import { ApiResponse } from '@shared/model/api-response.model';
@@ -9,6 +10,7 @@ import { SETTINGS_REPOSITORY } from '../repository/settings.repository';
 export class SettingsService {
   private readonly repository = inject(SETTINGS_REPOSITORY);
   private readonly feedback = inject(FeedbackService);
+  private readonly translate = inject(TranslateService);
 
   private readonly _busy = signal(false);
   readonly busy = this._busy.asReadonly();
@@ -32,7 +34,7 @@ export class SettingsService {
   private write(request: Observable<ApiResponse<null>>): Observable<boolean> {
     this._busy.set(true);
     return request.pipe(
-      tap(() => this.feedback.success('SETTINGS.SAVED')),
+      tap(() => this.feedback.success(this.translate.instant('SETTINGS.SAVED'))),
       map(() => true),
       // The error interceptor already told the user why.
       catchError(() => of(false)),
