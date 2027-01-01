@@ -8,7 +8,7 @@ import { CODE_LENGTH, CodeInput } from '../../components/code-input/code-input';
 import { AuthService } from '../../service/auth.service';
 import { PasswordRecovery } from '../../service/password-recovery';
 
-const RESEND_SECONDS = 45;
+const RESEND_SECONDS = 60;
 
 @Component({
   selector: 'app-verify-code',
@@ -30,7 +30,7 @@ export class VerifyCode {
   protected readonly resending = signal(false);
   protected readonly failure = signal('');
   protected readonly waiting = signal(RESEND_SECONDS);
-  protected readonly clock = computed(() => `0:${String(this.waiting()).padStart(2, '0')}`);
+  protected readonly clock = computed(() => `${Math.floor(this.waiting() / 60)}:${String(this.waiting() % 60).padStart(2, '0')}`);
   /** The code was never judged (no connection, server down): offer to send it again. */
   protected readonly retryable = computed(() => this.failure().startsWith('ERRORS.') && this.code().length === CODE_LENGTH);
 

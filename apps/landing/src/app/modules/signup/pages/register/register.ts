@@ -5,11 +5,13 @@ import { BRAND } from '@shared/brand/brand';
 import { environment } from '../../../../../environments/environment';
 import { COMMON, SIGNUP } from '../../../../content/landing.content';
 import { Icon } from '../../../../shared/icon';
-import { NAME_MAX_LENGTH } from '../../model/salon-request.model';
+import { NAME_MAX_LENGTH, SalonRequestField } from '../../model/salon-request.model';
 import { SignupService } from '../../service/signup.service';
 import { egyptianMobile, notBlank, toSalonRequest } from '../../utils/signup-rules';
 
-type Field = 'salonName' | 'ownerName' | 'phone' | 'agree';
+type Field = 'salonName' | 'contactName' | 'phone' | 'area' | 'agree';
+
+const SERVER_NAMES: Partial<Record<Field, SalonRequestField>> = { salonName: 'SalonName', contactName: 'ContactName', phone: 'Phone', area: 'Area' };
 
 @Component({
   selector: 'app-register',
@@ -29,14 +31,17 @@ export class Register {
   protected readonly submitted = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
     salonName: ['', notBlank],
-    ownerName: ['', notBlank],
+    contactName: ['', notBlank],
     phone: ['', egyptianMobile],
+    area: ['', notBlank],
     agree: [false, Validators.requiredTrue],
   });
 
-  protected invalid(field: Field): boolean {
-    const control = this.form.controls[field];
-    return control.invalid && this.submitted();
+  /** What to say under a field: the form's own rule first, then the server's answer. */
+  protected error(field: Field): string {
+    if (this.submitted() && this.form.controls[field].invalid) return this.t.errors[field];
+    const name = SERVER_NAMES[field];
+    return (name && this.signup.fields()[name]) || '';
   }
 
   protected submit(): void {

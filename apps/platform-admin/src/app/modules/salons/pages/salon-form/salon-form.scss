@@ -1,0 +1,64 @@
+@use 'variables' as v;
+
+form,
+.side {
+  display: grid;
+  gap: v.$space-4;
+  align-content: start;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-2;
+}
+
+.call {
+  padding-inline: v.$space-4;
+}
+
+.next {
+  display: grid;
+  gap: v.$space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  color: v.$text-muted;
+  font-size: v.$text-sm;
+
+  li {
+    display: flex;
+    gap: v.$space-2;
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: v.$space-6;
+      height: v.$space-6;
+      border-radius: v.$radius-full;
+      background: v.$primary-soft;
+      color: v.$primary-soft-text;
+      font-size: v.$text-xs;
+      font-weight: v.$fw-bold;
+    }
+  }
+}
+// Label over value, as drawn.
+.sp-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+
+  dt {
+    font-size: v.$text-xs;
+  }
+
+  dd {
+    margin-block-end: v.$space-2;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+}

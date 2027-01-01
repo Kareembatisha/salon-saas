@@ -11,9 +11,20 @@ export interface AuthBranch {
   nameEn: string;
 }
 
-/** What the user may do (role, permissions) and where (all branches, or a list). */
+/** The salon a staff account belongs to; its name and logo head the salon dashboard. */
+export interface AuthSalon {
+  id: number;
+  nameAr: string;
+  nameEn: string;
+  logoUrl: string | null;
+}
+
+/** Whose account it is (`salon`), what it may do (permissions) and where (all branches, or a list). */
 export interface AuthAccess {
+  /** A name to show only: salons make their own roles, so nothing depends on it. */
   role: string;
+  /** Null for the platform's own accounts. Each dashboard tells its accounts apart by this. */
+  salon: AuthSalon | null;
   permissions: string[];
   /** True: every branch, including ones added later. */
   allBranches: boolean;

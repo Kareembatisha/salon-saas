@@ -6,21 +6,23 @@ import { MessageStatus } from '@shared/modules/support/model/support-message.mod
 import { SUPPORT_MESSAGES_REPOSITORY } from '@shared/modules/support/repository/support-messages.repository';
 import { SupportMessagesService } from '@shared/modules/support/service/support-messages.service';
 import { ApiResponse } from '@shared/model/api-response.model';
-import { SalonStatus } from '../../salons/model/salon.model';
-import { SALON_REPOSITORY } from '../../salons/repository/salon.repository';
+import { RequestStatus } from '../../requests/model/request.model';
+import { REQUEST_REPOSITORY } from '../../requests/repository/request.repository';
+import { RequestsService } from '../../requests/service/requests.service';
 import { SalonsService } from '../../salons/service/salons.service';
 
 const REFRESH_MS = 60_000;
 
 /**
- * Sign-up requests and new messages beside their sidebar entries. Both lists send
+ * New join requests and new messages beside their sidebar entries. Both lists send
  * the count with any page, so one row of each is enough. Reads again every minute
- * and after a write on either list; a failed read keeps the last number.
+ * and after a write that can change them; a failed read keeps the last number.
  */
 @Injectable({ providedIn: 'root' })
 export class PlatformBadges extends NavBadges {
-  private readonly salons = inject(SALON_REPOSITORY);
+  private readonly requests = inject(REQUEST_REPOSITORY);
   private readonly messages = inject(SUPPORT_MESSAGES_REPOSITORY);
+  private readonly requestList = inject(RequestsService);
   private readonly salonList = inject(SalonsService);
   private readonly messageList = inject(SupportMessagesService);
   private readonly destroyRef = inject(DestroyRef);
@@ -34,7 +36,8 @@ export class PlatformBadges extends NavBadges {
   constructor() {
     super();
     effect(() => {
-      if (!this.salonList.busy() && !this.messageList.busy()) untracked(() => this.changed.next());
+      // A salon added from a request marks it joined.
+      if (!this.requestList.busy() && !this.salonList.busy() && !this.messageList.busy()) untracked(() => this.changed.next());
     });
   }
 
@@ -45,15 +48,15 @@ export class PlatformBadges extends NavBadges {
       .pipe(
         switchMap(() =>
           forkJoin({
-            salons: this.salons.list({ ...one, status: SalonStatus.Pending }).pipe(catchError(() => of(null))),
+            requests: this.requests.list({ ...one, status: RequestStatus.New }).pipe(catchError(() => of(null))),
             support: this.messages.messages({ ...one, status: MessageStatus.New }).pipe(catchError(() => of(null))),
           }),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ salons, support }) =>
+      .subscribe(({ requests, support }) =>
         this.state.update((last) => ({
-          salons: read(salons, 'pendingCount', last['salons']),
+          requests: read(requests, 'newCount', last['requests']),
           support: read(support, 'newCount', last['support']),
         })),
       );

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { ImageUpload } from '@shared/components/image-upload/image-upload';
@@ -28,6 +29,7 @@ export class Profile {
 
   protected readonly service = inject(ProfileService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly session = inject(SessionStore);
   private readonly feedback = inject(FeedbackService);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -73,9 +75,9 @@ export class Profile {
   private load(): void {
     this.service.get().subscribe(({ data }) => {
       if (!data) return;
-      this.countryCode = data.countryCode;
+      this.countryCode = data.countryCode ?? '+20';
       this.imageUrl.set(data.imageUrl ?? '');
-      this.details.reset({ fullName: data.fullName, email: data.email, phoneNumber: data.phoneNumber });
+      this.details.reset({ fullName: data.fullName, email: data.email, phoneNumber: data.phoneNumber ?? '' });
     });
   }
 
@@ -123,9 +125,12 @@ export class Profile {
     this.auth.changePassword(value).subscribe((problem) => {
       this.changing.set(false);
       if (problem) return this.passwordError.set(problem);
+      // The server cancels every session, this one included: sign in again with the new password.
       this.password.reset();
-      this.tried.update((tried) => ({ ...tried, password: false }));
+      this.details.markAsPristine();
       this.feedback.success('PROFILE.PASSWORD_SAVED');
+      this.auth.clearSession();
+      void this.router.navigateByUrl('/login');
     });
   }
 

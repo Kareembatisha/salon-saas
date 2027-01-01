@@ -16,10 +16,32 @@ import { AuthRepository } from '@shared/modules/auth/repository/auth.repository'
 export const MOCK_CODE = '123456';
 export const PLATFORM_OWNER = 'PlatformOwner';
 
+/** What the platform owner is given. `PlatformOverview.View` guards the home page. */
+const PERMISSIONS = [
+  'PlatformOverview.View',
+  'SupportMessage.View',
+  'SupportMessage.Edit',
+  'SupportMessage.Delete',
+  'Salon.View',
+  'Salon.Create',
+  'Salon.Edit',
+  'SalonRequest.View',
+  'SalonRequest.Edit',
+  'SalonRequest.Delete',
+  'Policy.View',
+  'Policy.Edit',
+];
+
 /** An email starting with "salon" is a salon's account, which this dashboard turns away. */
 function accessFor(email: string): AuthAccess {
-  const role = email.toLowerCase().startsWith('salon') ? 'صاحب الصالون' : PLATFORM_OWNER;
-  return { role, permissions: [], allBranches: true, branches: [] };
+  const staff = email.toLowerCase().startsWith('salon');
+  return {
+    role: staff ? 'SalonOwner' : PLATFORM_OWNER,
+    salon: staff ? { id: 3, nameAr: 'صالون الأناقة', nameEn: 'Elegance Salon', logoUrl: null } : null,
+    permissions: staff ? [] : PERMISSIONS,
+    allBranches: false,
+    branches: [],
+  };
 }
 
 const refuse = (field: string, message: string) =>

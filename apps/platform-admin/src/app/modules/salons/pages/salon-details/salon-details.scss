@@ -23,9 +23,7 @@
   }
 }
 
-.head__title,
-.owner,
-.total {
+.head__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -34,7 +32,7 @@
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: start;
   gap: v.$space-4;
 
@@ -49,23 +47,10 @@
   min-width: 0;
 }
 
-.owner__letter {
-  display: grid;
-  place-items: center;
-  width: v.$control-height;
-  height: v.$control-height;
-  border-radius: v.$radius-full;
-  background: v.$primary-soft;
-  color: v.$primary-soft-text;
-  font-weight: v.$fw-medium;
-}
-
-.owner__text {
-  display: grid;
-}
-
-.lines {
-  display: grid;
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-2 v.$space-6;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -73,16 +58,35 @@
   li {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: v.$space-3;
-    padding-block: v.$space-2;
-
-    & + li {
-      border-block-start: 1px solid v.$border;
-    }
+    gap: v.$space-2;
+    color: v.$text-muted;
   }
 
-  li > span:first-child {
-    display: grid;
+  .done {
+    color: v.$text;
+
+    i {
+      color: v.$success-text;
+    }
+  }
+}
+
+sp-status {
+  justify-self: start;
+}
+
+// Label over value, as drawn.
+.sp-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+
+  dt {
+    font-size: v.$text-xs;
+  }
+
+  dd {
+    margin-block-end: v.$space-2;
+    text-align: start;
+    overflow-wrap: anywhere;
   }
 }

@@ -28,7 +28,7 @@ describe('who gets into the platform dashboard', () => {
 
   it('sends a visitor to sign in, from any page', async () => {
     const router = TestBed.inject(Router);
-    for (const url of ['/', '/salons', '/salons/1', '/plans', '/invoices', '/support', '/profile']) {
+    for (const url of ['/', '/requests', '/salons', '/salons/new', '/salons/1', '/salons/1/edit', '/support', '/profile']) {
       await router.navigateByUrl(url);
       expect(router.url.startsWith('/login')).toBe(true);
     }

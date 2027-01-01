@@ -38,14 +38,15 @@ describe('Register', () => {
     const { page, submit } = open();
     submit();
     expect(sent).toHaveLength(0);
-    expect(page.querySelectorAll('label.bad')).toHaveLength(4);
+    expect(page.querySelectorAll('label.bad')).toHaveLength(5);
     expect(page.querySelector('[role="alert"]')).not.toBeNull();
   });
 
   it('sends a complete form and confirms it', () => {
     const { page, type, submit } = open();
     type('salonName', 'صالون الأسطى');
-    type('ownerName', 'كريم');
+    type('contactName', 'كريم');
+    type('area', 'المعادي');
     type('phone', '01012345678');
     type('agree', '');
     submit();

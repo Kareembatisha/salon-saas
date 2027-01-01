@@ -14,7 +14,7 @@ describe('PlatformBadges', () => {
     badges.start();
     await vi.advanceTimersByTimeAsync(2000);
 
-    expect(badges.counts()).toEqual({ salons: 2, support: 2 });
+    expect(badges.counts()).toEqual({ requests: 2, support: 2 });
     badges.stop();
     vi.useRealTimers();
   });

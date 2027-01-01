@@ -33,10 +33,28 @@ export class FeedbackService {
         acceptButtonProps: danger ? { severity: 'danger' } : {},
         acceptLabel: this.translate.instant(acceptKey),
         rejectLabel: this.translate.instant(rejectKey),
+        rejectVisible: true,
         rejectButtonProps: { severity: 'secondary', outlined: true },
         defaultFocus: 'reject',
         accept: () => resolve(true),
         reject: () => resolve(false),
+      });
+    });
+  }
+
+  /** Something the user has to read before going on; there is nothing to decide. */
+  notice(header: string, message: string, okKey: string): Promise<void> {
+    return new Promise((resolve) => {
+      this.confirmations.confirm({
+        header,
+        message,
+        icon: '',
+        acceptButtonProps: {},
+        acceptLabel: this.translate.instant(okKey),
+        rejectVisible: false,
+        defaultFocus: 'accept',
+        accept: () => resolve(),
+        reject: () => resolve(),
       });
     });
   }
@@ -63,6 +81,7 @@ export class FeedbackService {
         acceptLabel: this.translate.instant('COMMON.DELETE'),
         rejectLabel: this.translate.instant('COMMON.CANCEL'),
         acceptButtonProps: { severity: 'danger' },
+        rejectVisible: true,
         rejectButtonProps: { severity: 'secondary', outlined: true },
         defaultFocus: 'reject',
         accept: () => resolve(true),

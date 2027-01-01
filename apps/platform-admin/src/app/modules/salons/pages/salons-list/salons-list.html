@@ -1,5 +1,9 @@
 <div class="sp-page">
-  <sp-page-header [heading]="'SALONS.TITLE' | translate" [description]="'SALONS.DESCRIPTION' | translate" />
+  <sp-page-header [heading]="'SALONS.TITLE' | translate" [description]="'SALONS.DESCRIPTION' | translate">
+    @if (can().add) {
+      <p-button [label]="'SALONS.ADD' | translate" (onClick)="add()" />
+    }
+  </sp-page-header>
 
   <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
     @for (tab of tabs; track tab.label) {
@@ -12,65 +16,45 @@
     }
   </div>
 
-  <sp-list-toolbar
-    hasFilters
-    [searchLabel]="'SALONS.SEARCH' | translate"
-    [search]="service.query().search"
-    [activeCount]="service.query().planId === undefined ? 0 : 1"
-    (searched)="service.setFilters({ search: $event })"
-    (cleared)="service.setFilters({ planId: undefined })"
-  >
-    <sp-filter-select [label]="'SALONS.PLAN' | translate" [options]="plans()" [value]="service.query().planId" (changed)="service.setFilters({ planId: $any($event) })" />
-  </sp-list-toolbar>
+  <sp-list-toolbar [searchLabel]="'SALONS.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
 
-  <sp-data-table
-    [noun]="'SALONS.NOUN' | translate"
-    clickable
-    [columns]="columns()"
-    [rows]="service.rows()"
-    [meta]="service.meta()"
-    [loading]="service.loading()"
-    [error]="service.hasError()"
-    [filtered]="!!service.query().search || service.query().planId !== undefined"
-    (cleared)="clear()"
-    [emptyHeading]="'SALONS.EMPTY' | translate"
-    [emptyText]="'SALONS.EMPTY_HINT' | translate"
-    (retry)="service.load()"
-    (pageChange)="service.setPage($event)"
-    (opened)="open($event)"
-  >
-    <ng-template spCell="salon" let-row>
-      <span><strong>{{ name(row) }}</strong><small class="sp-form__hint"><bdi>{{ row.slug }}</bdi></small></span>
-    </ng-template>
-    <ng-template spCell="owner" let-row>
-      <span><strong>{{ row.ownerName }}</strong><small class="sp-form__hint"><bdi>{{ row.phoneNumber }}</bdi></small></span>
-    </ng-template>
-    <ng-template spCell="plan" let-row>{{ row.planNameAr ? name({ nameAr: row.planNameAr, nameEn: row.planNameEn }) : '—' }}</ng-template>
-    <ng-template spCell="ends" let-row>
-      <span><bdi>{{ row.endsAt ? when.date(row.endsAt) : '—' }}</bdi><app-days-left [status]="row.status" [endsAt]="row.endsAt" /></span>
-    </ng-template>
-    <ng-template spCell="status" let-row>
-      <sp-status [tone]="tone(row.status)">{{ statusKey(row.status) | translate }}</sp-status>
-    </ng-template>
-    <ng-template spCell="actions" let-row>
-      @if (can(row.status, 'approve')) {
-        <button spRowAction="pi pi-check" [label]="'SALONS.APPROVE' | translate" [disabled]="service.busy()" (click)="actions.approve(row)"></button>
+  @if (none()) {
+    <sp-state card [heading]="'SALONS.EMPTY' | translate" [text]="'SALONS.EMPTY_HINT' | translate">
+      @if (can().add) {
+        <p-button [label]="'SALONS.ADD' | translate" (onClick)="add()" />
       }
-      @if (can(row.status, 'reject')) {
-        <button spRowAction="pi pi-times" danger [label]="'SALONS.REJECT' | translate" [disabled]="service.busy()" (click)="rejecting.set(row)"></button>
-      }
-      @if (can(row.status, 'suspend')) {
-        <button spRowAction="pi pi-pause" [label]="'SALONS.SUSPEND' | translate" [disabled]="service.busy()" (click)="actions.suspend(row)"></button>
-      }
-      @if (can(row.status, 'reactivate')) {
-        <button spRowAction="pi pi-play" [label]="'SALONS.REACTIVATE' | translate" [disabled]="service.busy()" (click)="actions.reactivate(row)"></button>
-      }
-    </ng-template>
-  </sp-data-table>
-
-  <sp-side-panel [heading]="'SALONS.REJECT' | translate" [open]="rejecting() !== null" (openChange)="!$event && rejecting.set(null)">
-    @if (rejecting(); as salon) {
-      <app-reject-form [salon]="salon" (done)="rejecting.set(null)" />
-    }
-  </sp-side-panel>
+    </sp-state>
+  } @else {
+    <sp-data-table
+      [noun]="'SALONS.NOUN' | translate"
+      clickable
+      [columns]="columns()"
+      [rows]="service.rows()"
+      [meta]="service.meta()"
+      [loading]="service.loading()"
+      [error]="service.hasError()"
+      [filtered]="!!service.query().search || service.query().status !== undefined"
+      (cleared)="service.setFilters({ search: undefined, status: undefined })"
+      [emptyHeading]="'SALONS.EMPTY' | translate"
+      (retry)="service.load()"
+      (pageChange)="service.setPage($event)"
+      (opened)="open($event)"
+    >
+      <ng-template spCell="salon" let-row>
+        <span class="salon"><strong>{{ name(row) }}</strong><small class="sp-form__hint"><bdi>{{ row.phone ?? '—' }}</bdi></small></span>
+      </ng-template>
+      <ng-template spCell="status" let-row>
+        <sp-status [tone]="tones[row.status]">{{ 'SALONS.STATUS_' + row.status | translate }}</sp-status>
+      </ng-template>
+      <ng-template spCell="lastBooking" let-row><bdi>{{ row.lastBookingAt ? lastBooking(row.lastBookingAt) : ('SALONS.NO_BOOKING' | translate) }}</bdi></ng-template>
+      <ng-template spCell="added" let-row><bdi>{{ added(row.createdAt) }}</bdi></ng-template>
+      <ng-template spCell="actions" let-row>
+        @if (can().edit) {
+          <button type="button" class="sp-action toggle" [disabled]="service.busy()" (click)="actions.toggle(row)">
+            {{ (row.status === Status.Active ? 'SALONS.SUSPEND' : 'SALONS.REACTIVATE') | translate }}
+          </button>
+        }
+      </ng-template>
+    </sp-data-table>
+  }
 </div>

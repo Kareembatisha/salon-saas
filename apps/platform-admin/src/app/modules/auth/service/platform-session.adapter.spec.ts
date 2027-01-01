@@ -3,14 +3,16 @@ import { SessionStore } from '@shared/core/session/session.store';
 import { AuthAccess } from '@shared/modules/auth/model/auth.model';
 import { PlatformSessionAdapter } from './platform-session.adapter';
 
-const access = (role: string): AuthAccess => ({ role, permissions: [], allBranches: true, branches: [] });
+const SALON = { id: 1, nameAr: 'محل', nameEn: 'Salon', logoUrl: null };
+const access = (role: string, salon: AuthAccess['salon'] = null): AuthAccess => ({ role, salon, permissions: [], allBranches: false, branches: [] });
 
 describe('PlatformSessionAdapter', () => {
   const adapter = () => TestBed.inject(PlatformSessionAdapter);
 
-  it('lets only the platform owner in', () => {
+  it('lets in only an account that belongs to no salon, whatever its role is called', () => {
     expect(adapter().accepts(access('PlatformOwner'))).toBe(true);
-    for (const role of ['platformowner', 'SalonOwner', 'صاحب الصالون', '']) expect(adapter().accepts(access(role))).toBe(false);
+    expect(adapter().accepts(access('Any name'))).toBe(true);
+    expect(adapter().accepts(access('PlatformOwner', SALON))).toBe(false);
   });
 
   it('keeps its sign-in apart from the salon dashboard', () => {

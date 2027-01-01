@@ -1,0 +1,122 @@
+<div class="sp-page">
+  <sp-breadcrumb [crumbs]="crumbs()" [label]="'LAYOUT.BREADCRUMB' | translate" />
+  <h1 class="sp-sr-only">{{ (editing() ? 'SALONS.EDIT_TITLE' : 'SALONS.ADD') | translate }}</h1>
+
+  @if (ready()) {
+    <div class="sp-aside-layout">
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (failure()) {
+          <p class="sp-warn" role="alert">{{ failure() }}</p>
+        }
+        <section class="sp-card">
+          <h2>{{ 'SALONS.DETAILS' | translate }}</h2>
+          <div class="sp-form__row">
+            <sp-text-field formControlName="nameAr" [label]="'SALONS.NAME_AR' | translate" [hint]="'SALONS.NAME_AR_HINT' | translate" [error]="error('nameAr')" />
+            <sp-text-field ltr formControlName="nameEn" [label]="'SALONS.NAME_EN' | translate" [error]="error('nameEn')" />
+          </div>
+          <div class="sp-form__row">
+            <sp-phone-field formControlName="phone" [label]="'SALONS.PHONE' | translate" [validText]="'SALONS.PHONE_OK' | translate" [error]="error('phone')" />
+            <sp-text-field
+              ltr
+              formControlName="slug"
+              [label]="'SALONS.LINK' | translate"
+              [hint]="(editing() ? 'SALONS.SLUG_LOCKED' : 'SALONS.SLUG_HINT') | translate"
+              [error]="error('slug')"
+            />
+          </div>
+        </section>
+
+        <section class="sp-card">
+          <h2>{{ 'SALONS.OWNER' | translate }}</h2>
+          <div class="sp-form__row">
+            <sp-text-field formControlName="ownerName" [label]="'SALONS.OWNER_NAME' | translate" [error]="error('ownerName')" />
+            <sp-text-field
+              type="email"
+              ltr
+              formControlName="ownerEmail"
+              [label]="'SALONS.EMAIL' | translate"
+              [hint]="(salon()?.owner?.hasSignedIn ? 'SALONS.EMAIL_LOCKED' : 'SALONS.EMAIL_HINT') | translate"
+              [error]="error('ownerEmail')"
+            />
+          </div>
+        </section>
+
+        <div class="buttons">
+          <p-button type="submit" [label]="(editing() ? 'SALONS.SAVE' : 'SALONS.CREATE') | translate" [loading]="saving()" />
+          <p-button severity="secondary" [outlined]="true" [label]="'COMMON.CANCEL' | translate" (onClick)="cancel()" />
+        </div>
+      </form>
+
+      <aside class="sp-aside side">
+        @if (salon(); as s) {
+          <section class="sp-card">
+            <div class="sp-section-head">
+              <h2>{{ 'SALONS.SALON' | translate }}</h2>
+              <sp-status [tone]="salonTones[s.status]">{{ 'SALONS.STATUS_' + s.status | translate }}</sp-status>
+            </div>
+            <dl class="sp-facts">
+              <dt>{{ 'SALONS.ADDED' | translate }}</dt>
+              <dd><bdi>{{ added(s.createdAt) }}</bdi></dd>
+              <dt>{{ 'SALONS.LAST_BOOKING' | translate }}</dt>
+              <dd><bdi>{{ s.lastBookingAt ? day(s.lastBookingAt) : ('SALONS.NO_BOOKING' | translate) }}</bdi></dd>
+              <dt>{{ 'SALONS.BOOKINGS_7' | translate }}</dt>
+              <dd>{{ s.bookingsLast7Days }}</dd>
+              <dt>{{ 'SALONS.SETUP_SHORT' | translate }}</dt>
+              <dd>{{ 'SALONS.OF' | translate: { done: done(), total: total } }}</dd>
+            </dl>
+          </section>
+          <section class="sp-card">
+            <h2>{{ 'SALONS.NOTE_TITLE' | translate }}</h2>
+            <p class="sp-form__hint">{{ 'SALONS.NOTE_LINK' | translate }}</p>
+            <p class="sp-form__hint">{{ 'SALONS.NOTE_EMAIL' | translate }}</p>
+          </section>
+        } @else {
+          @if (request(); as r) {
+            <section class="sp-card">
+              <div class="sp-section-head">
+                <h2>{{ 'SALONS.REQUEST' | translate }}</h2>
+                <sp-status [tone]="requestTones[r.status]">{{ 'REQUESTS.STATUS_' + r.status | translate }}</sp-status>
+              </div>
+              <dl class="sp-facts">
+                <dt>{{ 'REQUESTS.SALON' | translate }}</dt>
+                <dd>{{ r.salonName }}</dd>
+                <dt>{{ 'REQUESTS.CONTACT' | translate }}</dt>
+                <dd>{{ r.contactName }}</dd>
+                <dt>{{ 'SALONS.MOBILE' | translate }}</dt>
+                <dd><bdi>{{ r.phone }}</bdi></dd>
+                <dt>{{ 'REQUESTS.AREA' | translate }}</dt>
+                <dd>{{ r.area }}</dd>
+                <dt>{{ 'REQUESTS.ARRIVED' | translate }}</dt>
+                <dd><bdi>{{ day(r.createdAt) }}</bdi></dd>
+              </dl>
+              <a class="sp-action call" [href]="'tel:' + r.phone">{{ 'SALONS.CALL' | translate }}</a>
+            </section>
+          }
+          <section class="sp-card">
+            <h2>{{ 'SALONS.NEXT_TITLE' | translate }}</h2>
+            <ol class="next">
+              @if (request()) {
+                <li>{{ 'SALONS.NEXT_JOINED' | translate }}</li>
+              }
+              <li>{{ 'SALONS.NEXT_PASSWORD' | translate }}</li>
+              <li>{{ 'SALONS.NEXT_SETUP' | translate }}</li>
+            </ol>
+          </section>
+        }
+      </aside>
+    </div>
+  } @else {
+    <sp-page-state
+      [failed]="failed()"
+      [missingTitle]="'SALONS.MISSING' | translate"
+      [missingText]="'SALONS.MISSING_TEXT' | translate"
+      backLink="/salons"
+      [backLabel]="'SALONS.BACK_TO_LIST' | translate"
+      [backOnError]="true"
+      (retry)="load()"
+    >
+      <div class="sp-card" aria-busy="true" [spSkeleton]="[['30%'], '2.5rem', '2.5rem']"></div>
+      <div class="sp-card" aria-busy="true" [spSkeleton]="[['30%'], '2.5rem']"></div>
+    </sp-page-state>
+  }
+</div>

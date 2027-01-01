@@ -13,7 +13,7 @@
       <div class="box" role="status">
         <div class="tick"><app-icon name="check" /></div>
         <h1>{{ t.sentTitle }}</h1>
-        <p>{{ t.sentText(request.salonName, '0' + request.phoneNumber) }}</p>
+        <p>{{ t.sentText(request.salonName, request.phone) }}</p>
         <ol class="timeline">
           @for (step of t.timeline; track step.title; let i = $index) {
             <li [class.done]="i === 0" [class.now]="i === 1"><em>{{ i === 0 ? '✓' : i + 1 }}</em><b>{{ step.title }}</b><span>{{ step.note }}</span></li>
@@ -28,26 +28,31 @@
         @if (submitted() && form.invalid) { <div class="alert" role="alert">{{ t.invalid }}</div> }
         @if (signup.error()) { <div class="alert" role="alert">{{ signup.error() }}</div> }
 
-        <label [class.bad]="invalid('salonName')">
+        <label [class.bad]="error('salonName')">
           {{ t.salonName }}
-          <input formControlName="salonName" autocomplete="organization" [attr.maxlength]="maxLength" [attr.aria-invalid]="invalid('salonName')" />
-          @if (invalid('salonName')) { <small>{{ t.errors.salonName }}</small> }
+          <input formControlName="salonName" autocomplete="organization" [attr.maxlength]="maxLength" [attr.aria-invalid]="!!error('salonName')" />
+          @if (error('salonName'); as message) { <small>{{ message }}</small> }
         </label>
         <div class="pair">
-          <label [class.bad]="invalid('ownerName')">
-            {{ t.ownerName }}
-            <input formControlName="ownerName" autocomplete="name" [attr.maxlength]="maxLength" [attr.aria-invalid]="invalid('ownerName')" />
-            @if (invalid('ownerName')) { <small>{{ t.errors.ownerName }}</small> }
+          <label [class.bad]="error('contactName')">
+            {{ t.contactName }}
+            <input formControlName="contactName" autocomplete="name" [attr.maxlength]="maxLength" [attr.aria-invalid]="!!error('contactName')" />
+            @if (error('contactName'); as message) { <small>{{ message }}</small> }
           </label>
-          <label [class.bad]="invalid('phone')">
+          <label [class.bad]="error('phone')">
             {{ t.phone }}
-            <input formControlName="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" [attr.aria-invalid]="invalid('phone')" />
-            @if (invalid('phone')) { <small>{{ t.errors.phone }}</small> }
+            <input formControlName="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" [attr.aria-invalid]="!!error('phone')" />
+            @if (error('phone'); as message) { <small>{{ message }}</small> }
           </label>
         </div>
-        <label class="agree" [class.bad]="invalid('agree')">
+        <label [class.bad]="error('area')">
+          {{ t.area }}
+          <input formControlName="area" autocomplete="address-level2" [attr.maxlength]="maxLength" [attr.aria-invalid]="!!error('area')" />
+          @if (error('area'); as message) { <small>{{ message }}</small> }
+        </label>
+        <label class="agree" [class.bad]="error('agree')">
           <input type="checkbox" formControlName="agree" />{{ t.agree }}
-          @if (invalid('agree')) { <small>{{ t.errors.agree }}</small> }
+          @if (error('agree'); as message) { <small>{{ message }}</small> }
         </label>
         <button class="btn btn-gold btn-lg" type="submit" [class.busy]="signup.sending()" [disabled]="signup.sending()">
           {{ signup.sending() ? t.sending : t.submit }}

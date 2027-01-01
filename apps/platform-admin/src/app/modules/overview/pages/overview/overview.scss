@@ -1,13 +1,21 @@
 @use 'variables' as v;
 
-.alerts {
+.alerts,
+.figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: v.$space-3;
 }
 
+.alerts {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.figures {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
 .alert {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   color: v.$text;
   text-decoration: none;
@@ -18,49 +26,31 @@
 }
 
 .alert__count {
-  font-size: v.$text-xl;
-}
-
-.alert__icon,
-.salon > i {
   display: grid;
   place-items: center;
-  width: v.$control-height-sm;
-  height: v.$control-height-sm;
+  width: v.$control-height;
+  height: v.$control-height;
   border-radius: v.$radius-md;
-  background: v.$primary-soft;
-  color: v.$primary-soft-text;
-}
+  font-size: v.$text-lg;
 
-.alert__icon--danger {
-  background: v.$danger-bg;
-  color: v.$danger-text;
-}
-
-.alert__icon--warning {
-  background: v.$warning-bg;
-  color: v.$warning-text;
-}
-
-.salon {
-  display: flex;
-  align-items: center;
-  gap: v.$space-2;
-  color: v.$text;
-  text-decoration: none;
-
-  > span {
-    display: grid;
+  &[data-tone='warning'] {
+    background: v.$warning-bg;
+    color: v.$warning-text;
   }
 
-  &:hover > span {
+  &[data-tone='neutral'] {
+    background: v.$border;
+  }
+
+  &[data-tone='primary'] {
+    background: v.$primary-soft;
     color: v.$primary-soft-text;
   }
 }
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: start;
   gap: v.$space-4;
 
@@ -92,79 +82,59 @@ table {
     border-block-end: 1px solid v.$border;
   }
 
-  td small {
-    display: block;
+  // A phone has no room for four columns: each salon becomes a block.
+  @media (max-width: v.$bp-sm) {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-block: v.$space-2;
+      border-block-end: 1px solid v.$border;
+    }
+
+    td {
+      border: 0;
+      padding-block: v.$space-1;
+    }
   }
 }
 
-.figure {
-  display: flex;
-  align-items: center;
-  gap: v.$space-2;
-
-  strong {
-    font-size: v.$text-xl;
-  }
-}
-
-.share {
-  display: flex;
-  gap: v.$space-1;
-  height: v.$space-2;
-
-  span {
-    border-radius: v.$radius-full;
-  }
-}
-
-.legend {
+.salon {
   display: grid;
-  gap: v.$space-2;
+  color: v.$text;
+  text-decoration: none;
+}
+
+.call {
+  padding-inline: v.$space-3;
+}
+
+.list {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: v.$text-sm;
 
-  li {
+  a {
     display: flex;
     align-items: center;
-    gap: v.$space-2;
-
-    strong {
-      margin-inline-start: auto;
-    }
+    justify-content: space-between;
+    gap: v.$space-3;
+    padding-block: v.$space-2;
+    color: v.$text;
+    text-decoration: none;
   }
 
-  i {
-    width: v.$space-2;
-    height: v.$space-2;
-    border-radius: v.$radius-full;
+  span {
+    display: grid;
   }
 }
 
-.share span,
-.legend i {
-  &[data-tone='success'] {
-    background: v.$success-text;
-  }
-
-  &[data-tone='primary'] {
-    background: v.$primary;
-  }
-
-  &[data-tone='muted'] {
-    background: v.$border-control;
-  }
-
-  &[data-tone='danger'] {
-    background: v.$danger-text;
-  }
-}
-
-.decide {
-  display: flex;
-  justify-content: flex-end;
-  gap: v.$space-2;
+.number {
+  color: v.$primary-soft-text;
 }
 
 sp-bar-chart {

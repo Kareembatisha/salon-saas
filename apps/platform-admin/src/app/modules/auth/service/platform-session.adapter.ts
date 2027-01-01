@@ -4,8 +4,6 @@ import { SessionStore } from '@shared/core/session/session.store';
 import { AuthAccess } from '@shared/modules/auth/model/auth.model';
 import { SessionAdapter, StoredAuth } from '@shared/modules/auth/service/session-adapter';
 
-/** The role the API gives the platform's own accounts. */
-const PLATFORM_OWNER = 'PlatformOwner';
 const ROLE_NAME = { ar: 'مالك المنصة', en: 'Platform owner' };
 
 /** Only the platform's accounts get in. The API refuses the rest with a 403 whatever the app does. */
@@ -15,8 +13,8 @@ export class PlatformSessionAdapter implements SessionAdapter {
 
   readonly storagePrefix = 'sp-platform';
 
-  accepts({ role }: AuthAccess): boolean {
-    return role === PLATFORM_OWNER;
+  accepts({ salon }: AuthAccess): boolean {
+    return salon === null;
   }
 
   apply({ user, permissions }: StoredAuth): void {

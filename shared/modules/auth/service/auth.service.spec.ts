@@ -10,7 +10,7 @@ import { SESSION_ADAPTER, SessionAdapter } from './session-adapter';
 
 const ok = <T>(data: T) => of<ApiResponse<T>>({ status: true, statusCode: 200, message: '', data, meta: null, errors: null });
 
-const access = (role: string): AuthAccess => ({ role, permissions: ['Thing.View'], allBranches: true, branches: [] });
+const access = (role: string): AuthAccess => ({ role, salon: null, permissions: ['Thing.View'], allBranches: true, branches: [] });
 
 /** What is left in storage: a cleared key stays behind, empty. */
 const kept = () => Object.keys(localStorage).filter((key) => localStorage.getItem(key));
@@ -93,6 +93,23 @@ describe('AuthService', () => {
     expect(await firstValueFrom(auth.refreshToken())).toBe(true);
     expect(auth.accessToken()).toBe('second');
     expect(localStorage.getItem('test-refresh-token')).toBe('keep');
+  });
+
+  it('does not spend a refresh token another tab already used', async () => {
+    const { auth, repository } = setup();
+    await signIn(auth);
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: (_name: string, task: () => Promise<unknown>) => {
+          localStorage.setItem('test-refresh-token', 'newer');
+          return task();
+        },
+      },
+    });
+    expect(await firstValueFrom(auth.refreshToken())).toBe(true);
+    expect(repository.refreshToken).not.toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, 'locks');
   });
 
   it('keeps the session when the refresh fails for a moment', async () => {

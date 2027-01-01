@@ -1,5 +1,8 @@
 {
   "COMMON": {
+    "BACK": "رجوع",
+    "LIST_AND": " و",
+    "OK": "تمام",
     "SHOWING_RANGE": "عرض {{from}}–{{to}} من {{total}}",
     "SELECTED": "تم تحديد {{count}}",
     "CLEAR_SELECTION": "إلغاء التحديد",
@@ -267,7 +270,7 @@
     "NEW": "كلمة المرور الجديدة",
     "CONFIRM": "تأكيد كلمة المرور",
     "UPDATE_PASSWORD": "تحديث كلمة المرور",
-    "PASSWORD_SAVED": "تم تغيير كلمة المرور",
+    "PASSWORD_SAVED": "تم تغيير كلمة المرور. سجّل الدخول من جديد",
     "PERMISSIONS": "صلاحياتك · {{count}} صلاحية",
     "REQUIRED": "مطلوب",
     "INVALID_fullName": "100 حرف كحد أقصى",

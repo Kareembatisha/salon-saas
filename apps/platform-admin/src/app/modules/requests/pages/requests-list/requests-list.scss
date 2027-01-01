@@ -1,0 +1,66 @@
+@use 'variables' as v;
+
+.person {
+  display: grid;
+}
+
+.status {
+  padding: v.$space-1 v.$space-3;
+  border: 1px solid v.$border-control;
+  border-radius: v.$radius-full;
+  font: inherit;
+  font-size: v.$text-xs;
+  font-weight: v.$fw-medium;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &[data-tone='warning'] {
+    background: v.$warning-bg;
+    color: v.$warning-text;
+  }
+
+  &[data-tone='neutral'] {
+    background: v.$primary-soft;
+    color: v.$primary-soft-text;
+  }
+
+  &[data-tone='success'] {
+    background: v.$success-bg;
+    color: v.$success-text;
+  }
+
+  &[data-tone='danger'] {
+    background: v.$danger-bg;
+    color: v.$danger-text;
+  }
+
+  option {
+    background: v.$surface;
+    color: v.$text;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: v.$space-2;
+
+  .sp-action {
+    flex: none;
+    padding-inline: v.$space-3;
+    text-decoration: none;
+  }
+}
+
+.primary {
+  border-color: transparent;
+  background: v.$primary;
+  color: v.$on-primary;
+}
+
+.delete {
+  padding-inline: v.$space-3;
+}

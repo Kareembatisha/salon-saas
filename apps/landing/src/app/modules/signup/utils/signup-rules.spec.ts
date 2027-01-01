@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl } from '@angular/forms';
-import { egyptianMobile, notBlank, toSalonRequest } from './signup-rules';
+import { egyptianMobile, failureMessage, fieldFailures, notBlank, toSalonRequest } from './signup-rules';
 
 const text = (value: string) => new FormControl(value, { nonNullable: true });
 
@@ -13,13 +14,14 @@ describe('signup rules', () => {
     for (const value of ['0100123456', '0221234567', '']) expect(egyptianMobile(text(value))).not.toBeNull();
   });
 
-  it('sends trimmed names and the number without its zero', () => {
-    expect(toSalonRequest({ salonName: ' صالون ', ownerName: ' كريم ', phone: '01012345678', agree: true })).toEqual({
-      salonName: 'صالون',
-      ownerName: 'كريم',
-      countryCode: '+20',
-      phoneNumber: '1012345678',
-      acceptTerms: true,
-    });
+  it('sends the trimmed fields the API asks for', () => {
+    const value = { salonName: ' صالون ', contactName: ' كريم ', phone: '+20 101 234 5678', area: ' المعادي ', agree: true };
+    expect(toSalonRequest(value)).toEqual({ salonName: 'صالون', contactName: 'كريم', phone: '01012345678', area: 'المعادي' });
+  });
+
+  it('reads the server’s field errors and its rate limit message', () => {
+    const refused = new HttpErrorResponse({ status: 400, error: { errors: { Area: ['طويلة'], phone: 'غلط', Other: 'x' } } });
+    expect(fieldFailures(refused)).toEqual({ Area: 'طويلة', Phone: 'غلط' });
+    expect(failureMessage(new HttpErrorResponse({ status: 429, error: { message: 'استنى' } }))).toBe('استنى');
   });
 });

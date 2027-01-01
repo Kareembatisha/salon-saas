@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DOCUMENT, DestroyRef, Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
+import { Observable, catchError, defer, finalize, firstValueFrom, map, of, shareReplay, throwError } from 'rxjs';
 import { AuthGateway } from '@shared/core/auth/auth-gateway';
 import { backendMessage } from '@shared/core/interceptors/error-notifier';
 import { retryAfterSeconds } from '@shared/core/interceptors/retry-after';
@@ -32,6 +32,7 @@ export class AuthService extends AuthGateway {
   private readonly keys = storageKeys(this.adapter.storagePrefix);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   private syncedAt = 0;
 
   private readonly current = signal<StoredAuth | null>(null);
@@ -98,7 +99,17 @@ export class AuthService extends AuthGateway {
     const token = readPreference(this.keys.refresh);
     if (!token) return of(false);
 
-    this.refreshing = this.repository.refreshToken(token).pipe(
+    this.refreshing = this.oneTabAtATime(token, () => this.renew(token)).pipe(
+      // False ends the session, so a lost connection is passed on as the error it is.
+      catchError((error: HttpErrorResponse) => (temporary(error) ? throwError(() => error) : of(false))),
+      finalize(() => (this.refreshing = null)),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    return this.refreshing;
+  }
+
+  private renew(token: string): Observable<boolean> {
+    return this.repository.refreshToken(token).pipe(
       map(({ data }) => {
         const user = this.current()?.user;
         if (!data?.accessToken || !user) return false;
@@ -114,12 +125,24 @@ export class AuthService extends AuthGateway {
         this.apply({ ...access, user });
         return true;
       }),
-      // False ends the session, so a lost connection is passed on as the error it is.
-      catchError((error: HttpErrorResponse) => (temporary(error) ? throwError(() => error) : of(false))),
-      finalize(() => (this.refreshing = null)),
-      shareReplay({ bufferSize: 1, refCount: false }),
     );
-    return this.refreshing;
+  }
+
+  /**
+   * A refresh token works once, and using an old one signs the user out everywhere. Tabs
+   * take turns, and a tab whose token another one already replaced only reads the result.
+   */
+  private oneTabAtATime(token: string, renew: () => Observable<boolean>): Observable<boolean> {
+    const locks = this.document.defaultView?.navigator.locks;
+    if (!locks) return renew();
+    return defer(
+      async (): Promise<boolean> =>
+        await locks.request(this.keys.refresh, async () => {
+          if (readPreference(this.keys.refresh) === token) return firstValueFrom(renew());
+          this.restore();
+          return this.isAuthenticated();
+        }),
+    );
   }
 
   /** A name or email changed on the profile page shows in the header at once. */

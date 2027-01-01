@@ -1,5 +1,8 @@
 {
   "COMMON": {
+    "BACK": "Back",
+    "LIST_AND": " and ",
+    "OK": "OK",
     "SHOWING_RANGE": "Showing {{from}}–{{to}} of {{total}}",
     "SELECTED": "{{count}} selected",
     "CLEAR_SELECTION": "Clear selection",
@@ -267,7 +270,7 @@
     "NEW": "New password",
     "CONFIRM": "Confirm password",
     "UPDATE_PASSWORD": "Update password",
-    "PASSWORD_SAVED": "Password changed",
+    "PASSWORD_SAVED": "Password changed. Sign in again",
     "PERMISSIONS": "Your permissions · {{count}}",
     "REQUIRED": "Required",
     "INVALID_fullName": "100 characters at most",

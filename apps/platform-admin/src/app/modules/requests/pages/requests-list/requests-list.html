@@ -1,0 +1,70 @@
+<div class="sp-page">
+  <sp-page-header [heading]="'REQUESTS.TITLE' | translate" [description]="'REQUESTS.DESCRIPTION' | translate" />
+
+  <div class="sp-tabs" role="group" [attr.aria-label]="'COMMON.STATUS' | translate">
+    @for (tab of tabs; track tab.label) {
+      <button type="button" [attr.aria-pressed]="service.query().status === tab.status" (click)="service.setFilters({ status: tab.status })">
+        {{ tab.label | translate }}
+        @if (service.meta()) {
+          <span>{{ count(tab.status) }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <sp-list-toolbar [searchLabel]="'REQUESTS.SEARCH' | translate" [search]="service.query().search" (searched)="service.setFilters({ search: $event })" />
+
+  @if (none()) {
+    <sp-state card [heading]="'REQUESTS.EMPTY' | translate" [text]="'REQUESTS.EMPTY_HINT' | translate">
+      @if (can().add) {
+        <p-button [label]="'SALONS.ADD' | translate" (onClick)="add()" />
+      }
+    </sp-state>
+  } @else {
+    <sp-data-table
+      #table
+      [noun]="'REQUESTS.NOUN' | translate"
+      [selectable]="can().delete"
+      [columns]="columns()"
+      [rows]="service.rows()"
+      [meta]="service.meta()"
+      [loading]="service.loading()"
+      [error]="service.hasError()"
+      [filtered]="!!service.query().search || service.query().status !== undefined"
+      (cleared)="service.setFilters({ search: undefined, status: undefined })"
+      [emptyHeading]="'REQUESTS.EMPTY' | translate"
+      (retry)="service.load()"
+      (pageChange)="service.setPage($event)"
+    >
+      <button bulk type="button" class="sp-action sp-action--danger delete" [disabled]="service.busy()" (click)="remove(table.selected())">{{ 'REQUESTS.DELETE_SELECTED' | translate }}</button>
+
+      <ng-template spCell="salonName" let-row><strong>{{ row.salonName }}</strong></ng-template>
+      <ng-template spCell="contact" let-row>
+        <span class="person"><strong>{{ row.contactName }}</strong><small class="sp-form__hint"><bdi>{{ row.phone }}</bdi></small></span>
+      </ng-template>
+      <ng-template spCell="arrived" let-row><bdi>{{ day(row.createdAt) }}</bdi></ng-template>
+      <ng-template spCell="status" let-row>
+        <select
+          #box
+          class="status"
+          [attr.data-tone]="tones[row.status]"
+          [attr.aria-label]="'REQUESTS.STATUS_OF' | translate: { name: row.salonName }"
+          [disabled]="!can().edit || service.busy()"
+          (change)="setStatus(row, box)"
+        >
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="status === row.status">{{ 'REQUESTS.STATUS_' + status | translate }}</option>
+          }
+        </select>
+      </ng-template>
+      <ng-template spCell="actions" let-row>
+        <span class="actions">
+          <a class="sp-action" [href]="'tel:' + row.phone">{{ 'SALONS.CALL' | translate }}</a>
+          @if (can().add && row.status !== Status.Joined) {
+            <button type="button" class="sp-action primary" (click)="addAsSalon(row)">{{ 'REQUESTS.ADD_AS_SALON' | translate }}</button>
+          }
+        </span>
+      </ng-template>
+    </sp-data-table>
+  }
+</div>

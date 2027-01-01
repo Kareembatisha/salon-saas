@@ -6,179 +6,74 @@
       <div class="head__text">
         <div class="head__title">
           <h1>{{ name(s) }}</h1>
-          <sp-status [tone]="tone(s.status)">{{ statusKey(s.status) | translate }}</sp-status>
+          <sp-status [tone]="tones[s.status]">{{ 'SALONS.STATUS_' + s.status | translate }}</sp-status>
         </div>
-        <p class="sp-form__hint">
-          @switch (s.status) {
-            @case (Status.Pending) {
-              {{ 'SALONS.REQUESTED_ON' | translate: { date: when.date(s.createdAt) } }}
-            }
-            @case (Status.Trial) {
-              {{ 'SALONS.REGISTERED_TRIAL' | translate: { date: when.date(s.createdAt), end: s.endsAt ? when.date(s.endsAt) : '—' } }}
-            }
-            @default {
-              {{ 'SALONS.REGISTERED_PAID' | translate: { date: when.date(s.createdAt), end: s.endsAt ? when.date(s.endsAt) : '—' } }}
-            }
-          }
-        </p>
+        <p class="sp-form__hint">{{ 'SALONS.ADDED_ON' | translate: { date: added(s.createdAt) } }}</p>
       </div>
-      <div class="sp-header-actions">
-        @if (can(s.status, 'approve')) {
-          <p-button [label]="'SALONS.APPROVE_OK' | translate" [disabled]="salons.busy()" (onClick)="run('approve')" />
-        }
-        @if (can(s.status, 'reject')) {
-          <p-button severity="danger" [outlined]="true" [label]="'SALONS.REJECT' | translate" [disabled]="salons.busy()" (onClick)="panel.set('reject')" />
-        }
-        @if (can(s.status, 'freeMonths')) {
-          <p-button [label]="'SALONS.GRANT_TITLE' | translate" (onClick)="panel.set('months')" />
-        }
-        @if (can(s.status, 'suspend')) {
-          <p-button severity="secondary" [outlined]="true" [label]="'SALONS.SUSPEND' | translate" [disabled]="salons.busy()" (onClick)="run('suspend')" />
-        }
-        @if (can(s.status, 'reactivate')) {
-          <p-button [label]="'SALONS.REACTIVATE' | translate" [disabled]="salons.busy()" (onClick)="run('reactivate')" />
-        }
-      </div>
+      @if (canEdit()) {
+        <div class="sp-header-actions">
+          <p-button severity="secondary" [outlined]="true" [label]="'COMMON.EDIT' | translate" (onClick)="edit()" />
+          <p-button
+            [severity]="s.status === Status.Active ? 'secondary' : 'primary'"
+            [outlined]="s.status === Status.Active"
+            [label]="(s.status === Status.Active ? 'SALONS.SUSPEND' : 'SALONS.REACTIVATE') | translate"
+            [disabled]="salons.busy()"
+            (onClick)="toggle(s)"
+          />
+        </div>
+      }
     </header>
 
     <div class="columns">
       <div class="column">
         <section class="sp-card">
-          <h2>{{ 'SALONS.OWNER' | translate }}</h2>
-          <div class="owner">
-            <span class="owner__letter" aria-hidden="true">{{ s.ownerName.charAt(0) }}</span>
-            <div class="owner__text">
-              <strong>{{ s.ownerName }}</strong>
-              <small class="sp-form__hint"><bdi>{{ s.phoneNumber }}</bdi></small>
-            </div>
-            <a class="sp-link sp-end" [href]="'tel:' + s.countryCode + s.phoneNumber">{{ 'SALONS.CALL' | translate }}</a>
-          </div>
-          <dl class="sp-facts">
-            <dt>{{ 'SALONS.EMAIL' | translate }}</dt>
-            <dd><bdi>{{ s.email || '—' }}</bdi></dd>
-          </dl>
+          <h2>{{ 'SALONS.SETUP' | translate: { done: done(), total: steps().length } }}</h2>
+          <ul class="steps">
+            @for (step of steps(); track step.key) {
+              <li [class.done]="step.done">
+                <i [class]="step.done ? 'pi pi-check-circle' : 'pi pi-circle'" aria-hidden="true"></i>
+                <span>{{ 'SALONS.STEP_' + step.key | translate }}</span>
+                <span class="sp-sr-only">{{ (step.done ? 'SALONS.DONE' : 'SALONS.MISSING_STEP') | translate }}</span>
+              </li>
+            }
+          </ul>
         </section>
 
         <section class="sp-card">
-          <div class="sp-section-head">
-            <h2>{{ 'SALONS.SUBSCRIPTION' | translate }}</h2>
-            <sp-status [tone]="tone(s.status)">{{ statusKey(s.status) | translate }}</sp-status>
-          </div>
-          @if (s.status === Status.Pending) {
-            <p class="sp-form__hint">{{ 'SALONS.PENDING_HINT' | translate }}</p>
-          } @else if (s.status === Status.Rejected) {
-            <p class="sp-form__hint">{{ 'SALONS.REJECTED_REASON' | translate: { reason: s.rejectionReason || '—' } }}</p>
-          } @else {
-            <p>
-              <strong>
-                @if (s.subscription; as sub) {
-                  {{ s.planNameAr ? name({ nameAr: s.planNameAr, nameEn: s.planNameEn ?? '' }) : '—' }} · {{ 'PLANS.PERIOD_' + sub.period | translate }}
-                } @else {
-                  {{ 'SALONS.NO_PLAN' | translate }}
-                }
-              </strong>
-            </p>
-            @if (s.subscription; as sub) {
-              <p class="sp-form__hint">{{ 'SALONS.PRICE_UNTIL' | translate: { amount: (sub.price | number), date: s.endsAt ? when.date(s.endsAt) : '—' } }}</p>
-              @if (sub.freeMonths) {
-                <p class="sp-form__hint">{{ 'SALONS.FREE_MONTHS' | translate: { count: sub.freeMonths } }}</p>
+          <h2>{{ 'SALONS.DETAILS' | translate }}</h2>
+          <dl class="sp-facts">
+            <dt>{{ 'SALONS.NAME_EN' | translate }}</dt>
+            <dd><bdi>{{ s.nameEn }}</bdi></dd>
+            <dt>{{ 'SALONS.PHONE' | translate }}</dt>
+            <dd>
+              @if (s.phone) {
+                <a class="sp-link" [href]="'tel:' + s.phone"><bdi>{{ s.phone }}</bdi></a>
+              } @else {
+                —
               }
-            }
-          }
+            </dd>
+            <dt>{{ 'SALONS.LINK_FIXED' | translate }}</dt>
+            <dd><bdi dir="ltr">{{ link(s.slug) }}</bdi></dd>
+          </dl>
         </section>
-
-        @if (invoices().length) {
-          <section class="sp-card">
-            <div class="sp-section-head">
-              <h2>{{ 'SALONS.LAST_INVOICES' | translate }}</h2>
-              <a class="sp-link" routerLink="/invoices">{{ 'INVOICES.TITLE' | translate }}</a>
-            </div>
-            <ul class="lines">
-              @for (invoice of invoices(); track invoice.id) {
-                <li>
-                  <span>
-                    <strong>{{ 'INVOICES.PANEL_TITLE' | translate: { number: invoice.number } }}</strong>
-                    <small class="sp-form__hint">{{ when.date(invoice.paidAt ?? invoice.createdAt) }}@if (invoice.method !== null) { · {{ 'INVOICES.METHOD_' + invoice.method | translate }}}</small>
-                  </span>
-                  <strong>{{ 'COMMON.MONEY' | translate: { amount: (invoice.amount | number) } }}</strong>
-                </li>
-              }
-            </ul>
-          </section>
-        }
       </div>
 
       <div class="column">
         <section class="sp-card">
+          <h2>{{ 'SALONS.OWNER' | translate }}</h2>
           <dl class="sp-facts">
-            @if (s.status === Status.Pending) {
-              <dt>{{ 'SALONS.REQUEST_DATE' | translate }}</dt>
-              <dd>{{ when.date(s.createdAt) }}</dd>
-            } @else {
-              <dt>{{ (s.status === Status.Trial ? 'SALONS.TRIAL_ENDS' : 'SALONS.ENDS') | translate }}</dt>
-              <dd>{{ s.endsAt ? when.date(s.endsAt) : '—' }}</dd>
-              <dt>{{ 'SALONS.REGISTERED' | translate }}</dt>
-              <dd>{{ when.date(s.createdAt) }}</dd>
-            }
-            <dt>{{ 'SALONS.LINK' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ s.publicUrl }}</bdi></dd>
-            @if (s.status !== Status.Pending) {
-              <dt>{{ 'SALONS.USAGE' | translate }}</dt>
-              <dd>
-                @if (s.subscription) {
-                  {{ 'SALONS.USAGE_BRANCHES' | translate: { used: s.usage.branches, max: s.usage.maxBranches ?? ('PLANS.UNLIMITED' | translate) } }}
-                  ·
-                  {{ 'SALONS.USAGE_BARBERS' | translate: { used: s.usage.barbers, max: s.usage.maxBarbers ?? ('PLANS.UNLIMITED' | translate) } }}
-                } @else {
-                  {{ 'PLANS.BRANCHES' | translate: { count: s.usage.branches } }} · {{ 'PLANS.BARBERS' | translate: { count: s.usage.barbers } }}
-                }
-              </dd>
-            }
+            <dt>{{ 'SALONS.NAME' | translate }}</dt>
+            <dd>{{ s.owner.fullName }}</dd>
+            <dt>{{ 'SALONS.EMAIL' | translate }}</dt>
+            <dd><bdi>{{ s.owner.email }}</bdi></dd>
           </dl>
+          <sp-status [tone]="s.owner.hasSignedIn ? 'success' : 'danger'">{{ (s.owner.hasSignedIn ? 'SALONS.SIGNED_IN' : 'SALONS.NOT_SIGNED_IN') | translate }}</sp-status>
+          @if (!s.owner.hasSignedIn) {
+            <p class="sp-form__hint">{{ 'SALONS.FIRST_SIGN_IN' | translate }}</p>
+          }
         </section>
-
-        @if (s.status !== Status.Pending && s.status !== Status.Rejected) {
-          <section class="sp-card">
-            <h2>{{ 'SALONS.SETUP' | translate }}</h2>
-            <ul class="lines">
-              @for (step of steps(); track step.key) {
-                <li>
-                  <span>
-                    <strong>{{ 'SALONS.STEP_' + step.key | translate }}</strong>
-                    @if (!step.done) {
-                      <small class="sp-form__hint">{{ 'SALONS.STEP_' + step.key + '_MISSING' | translate }}</small>
-                    }
-                  </span>
-                  <sp-status [tone]="step.done ? 'success' : 'danger'">{{ (step.done ? 'SALONS.DONE' : 'SALONS.MISSING_STEP') | translate }}</sp-status>
-                </li>
-              }
-              <li>
-                <span><strong>{{ 'SALONS.COMPLETED' | translate }}</strong></span>
-                <span class="total">
-                  @if (done() < steps().length) {
-                    <sp-status tone="warning">{{ 'SALONS.HIDDEN' | translate }}</sp-status>
-                  }
-                  <strong>{{ 'SALONS.OF' | translate: { done: done(), total: steps().length } }}</strong>
-                </span>
-              </li>
-            </ul>
-          </section>
-        }
       </div>
     </div>
-
-    <sp-side-panel
-      [heading]="(panel() === 'reject' ? 'SALONS.REJECT' : 'SALONS.GRANT_TITLE') | translate"
-      [open]="panel() !== null"
-      (openChange)="!$event && panel.set(null)"
-    >
-      @if (panel() === 'reject') {
-        <app-reject-form [salon]="s" (done)="closed($event)" />
-      }
-      @if (panel() === 'months') {
-        <app-free-months-form [salon]="s" (done)="closed($event)" />
-      }
-    </sp-side-panel>
   } @else {
     <sp-page-state
       [failed]="failed()"
@@ -189,14 +84,14 @@
       [backOnError]="true"
       (retry)="load()"
     >
+      <div class="sp-card" aria-busy="true" [spSkeleton]="[['40%', '1.25rem'], ['25%']]"></div>
       <div class="columns" aria-busy="true">
         <div class="column">
-          <div class="sp-card" [spSkeleton]="[['40%', '1.25rem'], ['60%'], ['50%']]"></div>
-          <div class="sp-card" [spSkeleton]="[['30%'], '1rem', ['45%']]"></div>
+          <div class="sp-card" [spSkeleton]="[['30%'], '1rem']"></div>
+          <div class="sp-card" [spSkeleton]="['1rem', '1rem', '1rem']"></div>
         </div>
         <div class="column">
-          <div class="sp-card" [spSkeleton]="['1rem', '1rem', '1rem', '1rem']"></div>
-          <div class="sp-card" [spSkeleton]="[['30%'], '1.5rem', '1.5rem', '1.5rem']"></div>
+          <div class="sp-card" [spSkeleton]="[['40%'], '1rem', '1rem']"></div>
         </div>
       </div>
     </sp-page-state>

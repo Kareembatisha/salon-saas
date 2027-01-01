@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ListService } from '@shared/core/list/list-service';
-import { SalonListItem, SalonsQuery } from '../model/salon.model';
+import { SalonCreate, SalonListItem, SalonStatus, SalonUpdate, SalonsQuery } from '../model/salon.model';
 import { SALON_REPOSITORY } from '../repository/salon.repository';
 
 @Injectable({ providedIn: 'root' })
@@ -15,23 +16,15 @@ export class SalonsService extends ListService<SalonListItem, SalonsQuery> {
     return this.repository.byId(id);
   }
 
-  approve(id: number) {
-    return this.mutate(this.repository.approve(id), 'SALONS.APPROVED');
+  create(salon: SalonCreate, failed: (error: HttpErrorResponse) => void) {
+    return this.mutate(this.repository.create(salon), 'SALONS.CREATED', false, failed);
   }
 
-  reject(id: number, reason: string) {
-    return this.mutate(this.repository.reject(id, reason), 'SALONS.REJECTED');
+  update(id: number, salon: SalonUpdate, failed: (error: HttpErrorResponse) => void) {
+    return this.mutate(this.repository.update(id, salon), 'SALONS.UPDATED', false, failed);
   }
 
-  suspend(id: number) {
-    return this.mutate(this.repository.suspend(id), 'SALONS.SUSPENDED');
-  }
-
-  reactivate(id: number) {
-    return this.mutate(this.repository.reactivate(id), 'SALONS.REACTIVATED');
-  }
-
-  grantFreeMonths(id: number, months: number) {
-    return this.mutate(this.repository.grantFreeMonths(id, months), 'SALONS.MONTHS_GRANTED');
+  setStatus(id: number, status: SalonStatus) {
+    return this.mutate(this.repository.setStatus(id, status), status === SalonStatus.Active ? 'SALONS.REACTIVATED' : 'SALONS.SUSPENDED');
   }
 }

@@ -1,52 +1,52 @@
-import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { Breadcrumb } from '@shared/components/breadcrumb/breadcrumb';
 import { PageFailure, PageState } from '@shared/components/page-state/page-state';
-import { SidePanel } from '@shared/components/side-panel/side-panel';
 import { Skeleton } from '@shared/components/skeleton/skeleton';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { dateLabels } from '@shared/core/i18n/date-labels';
 import { localizedName } from '@shared/core/i18n/localized-name';
 import { translations } from '@shared/core/i18n/translations';
-import { Invoice } from '../../../invoices/model/invoice.model';
-import { InvoicesService } from '../../../invoices/service/invoices.service';
-import { FreeMonthsForm } from '../../components/free-months-form/free-months-form';
-import { RejectForm } from '../../components/reject-form/reject-form';
+import { SessionStore } from '@shared/core/session/session.store';
+import { asUtc } from '@shared/utils/date';
 import { SalonDetails, SalonStatus } from '../../model/salon.model';
 import { SalonActions } from '../../service/salon-actions.service';
 import { SalonsService } from '../../service/salons.service';
-import { can, salonStatusKey, salonTone, setupSteps } from '../../utils/salon-status';
+import { SALON_TONES, SETUP_STEPS, publicLink } from '../../utils/salon';
 
 @Component({
   selector: 'app-salon-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, RouterLink, TranslatePipe, ButtonModule, Breadcrumb, PageState, SidePanel, Skeleton, StatusBadge, FreeMonthsForm, RejectForm],
+  imports: [TranslatePipe, ButtonModule, Breadcrumb, PageState, Skeleton, StatusBadge],
   templateUrl: './salon-details.html',
   styleUrl: './salon-details.scss',
 })
-export class SalonDetailsPage {
+export class SalonDetailsPage implements OnInit {
   protected readonly salons = inject(SalonsService);
   private readonly actions = inject(SalonActions);
-  private readonly invoicesService = inject(InvoicesService);
+  private readonly session = inject(SessionStore);
+  private readonly router = inject(Router);
   private readonly t = translations();
+  private readonly when = dateLabels();
 
   readonly id = input.required<string>();
 
   protected readonly name = localizedName();
-  protected readonly when = dateLabels();
-  protected readonly tone = salonTone;
-  protected readonly statusKey = salonStatusKey;
-  protected readonly can = can;
+  protected readonly tones = SALON_TONES;
   protected readonly Status = SalonStatus;
+  protected readonly link = publicLink;
+  protected readonly added = (value: string) => this.when.date(asUtc(value));
 
   protected readonly salon = signal<SalonDetails | null>(null);
-  protected readonly invoices = signal<Invoice[]>([]);
   protected readonly failed = signal<PageFailure | null>(null);
-  protected readonly panel = signal<'reject' | 'months' | null>(null);
+  protected readonly canEdit = computed(() => {
+    this.session.session();
+    return this.session.can('Salon.Edit');
+  });
 
   protected readonly crumbs = computed(() => {
     const salon = this.salon();
@@ -54,9 +54,17 @@ export class SalonDetailsPage {
   });
   protected readonly steps = computed(() => {
     const setup = this.salon()?.setup;
-    return setup ? setupSteps.map((key) => ({ key, done: setup[key] })) : [];
+    return setup ? SETUP_STEPS.map((key) => ({ key, done: setup[key] })) : [];
   });
   protected readonly done = computed(() => this.steps().filter((step) => step.done).length);
+
+  constructor() {
+    const title = inject(Title);
+    effect(() => {
+      const salon = this.salon();
+      if (salon) title.setTitle(this.name(salon));
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -70,17 +78,13 @@ export class SalonDetailsPage {
       next: ({ data }) => (data ? this.salon.set(data) : this.failed.set('missing')),
       error: (error: HttpErrorResponse) => this.failed.set(error.status === 404 ? 'missing' : 'error'),
     });
-    // The page stands without them; the interceptor says when they fail.
-    this.invoicesService.latestOf(id).subscribe({ next: ({ data }) => this.invoices.set(data ?? []), error: () => {} });
   }
 
-  protected async run(action: 'approve' | 'suspend' | 'reactivate'): Promise<void> {
-    const salon = this.salon();
-    if (salon && (await this.actions[action](salon))) this.load();
+  protected edit(): void {
+    void this.router.navigate(['/salons', this.id(), 'edit']);
   }
 
-  protected closed(changed: boolean): void {
-    this.panel.set(null);
-    if (changed) this.load();
+  protected async toggle(salon: SalonDetails): Promise<void> {
+    if (await this.actions.toggle(salon)) this.load();
   }
 }

@@ -1,0 +1,11 @@
+@use 'variables' as v;
+
+.salon {
+  display: grid;
+}
+
+.toggle {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline: v.$space-3;
+}

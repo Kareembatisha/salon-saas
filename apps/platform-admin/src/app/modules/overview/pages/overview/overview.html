@@ -1,160 +1,118 @@
 <div class="sp-page">
-  <sp-page-header [heading]="'OVERVIEW.TITLE' | translate" [description]="'OVERVIEW.TODAY' | translate: { date: when.long(today) }" />
+  <sp-page-header [heading]="'OVERVIEW.TITLE' | translate" [description]="'OVERVIEW.TODAY' | translate: { date: date(today) }" />
 
   @if (service.failed()) {
     <sp-load-error (retry)="service.load()" />
-  } @else if (service.statistics() && service.requests()) {
+  } @else if (service.overview(); as data) {
     <div class="alerts">
-      <a class="sp-card sp-card--clickable alert" routerLink="/salons">
-        <i class="pi pi-calendar alert__icon alert__icon--danger" aria-hidden="true"></i>
-        <strong class="alert__count">{{ atRisk().length }}</strong>
-        <span>
-          <strong>{{ 'OVERVIEW.AT_RISK' | translate }}</strong>
-          <small class="sp-form__hint">{{ 'OVERVIEW.AT_RISK_HINT' | translate }}</small>
-        </span>
-        <i class="pi pi-angle-left sp-flip" aria-hidden="true"></i>
-      </a>
-      <a class="sp-card sp-card--clickable alert" routerLink="/salons" [queryParams]="{ status: Status.Pending }">
-        <i class="pi pi-star alert__icon alert__icon--warning" aria-hidden="true"></i>
-        <strong class="alert__count">{{ pending() }}</strong>
-        <span>
-          <strong>{{ 'OVERVIEW.REQUESTS' | translate }}</strong>
-          <small class="sp-form__hint">{{ 'OVERVIEW.REQUESTS_HINT' | translate }}</small>
-        </span>
-        <i class="pi pi-angle-left sp-flip" aria-hidden="true"></i>
-      </a>
+      @for (item of attention(); track item.key) {
+        <a class="sp-card sp-card--clickable alert" [routerLink]="item.link">
+          <strong class="alert__count" [attr.data-tone]="item.tone">{{ item.count }}</strong>
+          <span>
+            <strong>{{ 'OVERVIEW.' + item.key | translate }}</strong>
+            <small class="sp-form__hint">{{ 'OVERVIEW.' + item.key + '_HINT' | translate }}</small>
+          </span>
+        </a>
+      }
+    </div>
+
+    <div class="figures">
+      @for (figure of figures(); track figure.label) {
+        <sp-stat-card [label]="figure.label" [value]="figure.value" [hint]="figure.hint" [hintTone]="figure.tone" />
+      }
     </div>
 
     <div class="columns">
       <section class="sp-card">
-        <div class="sp-section-head">
-          <h2>{{ 'OVERVIEW.AT_RISK' | translate }}</h2>
-          <a class="sp-link" routerLink="/salons">{{ 'OVERVIEW.ALL_SALONS' | translate }}</a>
-        </div>
-        <p class="sp-form__hint">{{ 'OVERVIEW.AT_RISK_LONG' | translate }}</p>
-        @if (atRisk().length) {
+        <h2>{{ 'OVERVIEW.FOLLOW' | translate }}</h2>
+        @if (data.needsAttention.salons.length) {
           <table>
             <thead>
               <tr>
                 <th scope="col">{{ 'SALONS.SALON' | translate }}</th>
-                <th scope="col">{{ 'SALONS.ENDS' | translate }}</th>
-                <th scope="col">{{ 'COMMON.STATUS' | translate }}</th>
+                <th scope="col">{{ 'OVERVIEW.ISSUE' | translate }}</th>
+                <th scope="col">{{ 'OVERVIEW.DETAIL' | translate }}</th>
+                <th scope="col"><span class="sp-sr-only">{{ 'SALONS.CALL' | translate }}</span></th>
               </tr>
             </thead>
             <tbody>
-              @for (salon of atRisk(); track salon.id) {
+              @for (salon of data.needsAttention.salons; track salon.id) {
                 <tr>
-                  <td><a class="salon" [routerLink]="['/salons', salon.id]"><i class="pi pi-building" aria-hidden="true"></i><span>{{ name(salon) }}</span></a></td>
-                  <td>{{ when.date(salon.endsAt) }}<app-days-left [status]="salon.status" [endsAt]="salon.endsAt" /></td>
-                  <td><sp-status [tone]="tone(salon.status)">{{ statusKey(salon.status) | translate }}</sp-status></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        } @else {
-          <p class="sp-form__hint">{{ 'OVERVIEW.NONE_AT_RISK' | translate }}</p>
-        }
-
-        <div class="sp-section-head">
-          <h2>{{ 'OVERVIEW.WAITING' | translate }}</h2>
-          <a class="sp-link" routerLink="/salons" [queryParams]="{ status: Status.Pending }">{{ 'OVERVIEW.SHOW_ALL' | translate }}</a>
-        </div>
-        @if (service.requests()!.length) {
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'SALONS.SALON' | translate }}</th>
-                <th scope="col">{{ 'SALONS.OWNER' | translate }}</th>
-                <th scope="col">{{ 'OVERVIEW.DECISION' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (salon of service.requests(); track salon.id) {
-                <tr>
-                  <td><a class="salon" [routerLink]="['/salons', salon.id]"><i class="pi pi-building" aria-hidden="true"></i><span>{{ name(salon) }}<small class="sp-form__hint"><bdi>{{ salon.slug }}</bdi> · {{ 'DAYS.AGO_' + ago(salon).form | translate: { count: ago(salon).days } }}</small></span></a></td>
-                  <td>{{ salon.ownerName }}<small class="sp-form__hint"><bdi>{{ salon.phoneNumber }}</bdi></small></td>
                   <td>
-                    <span class="decide">
-                      <button spRowAction="pi pi-check" [label]="'SALONS.APPROVE' | translate" [disabled]="salons.busy()" (click)="approve(salon)"></button>
-                      <button spRowAction="pi pi-times" danger [label]="'SALONS.REJECT' | translate" [disabled]="salons.busy()" (click)="rejecting.set(salon)"></button>
-                    </span>
+                    <a class="salon" [routerLink]="['/salons', salon.id]">{{ name(salon) }}<small class="sp-form__hint"><bdi>{{ salon.phone }}</bdi></small></a>
+                  </td>
+                  <td><sp-status [tone]="tones[salon.issue]">{{ 'OVERVIEW.ISSUE_' + salon.issue | translate }}</sp-status></td>
+                  <td>{{ detail(salon) }}</td>
+                  <td>
+                    @if (salon.phone) {
+                      <a class="sp-action call" [href]="'tel:' + salon.phone">{{ 'SALONS.CALL' | translate }}</a>
+                    }
                   </td>
                 </tr>
               }
             </tbody>
           </table>
         } @else {
-          <p class="sp-form__hint">{{ 'OVERVIEW.NONE_WAITING' | translate }}</p>
+          <p class="sp-form__hint">{{ 'OVERVIEW.NONE_TO_FOLLOW' | translate }}</p>
         }
       </section>
 
       <div class="column">
         <section class="sp-card">
-          <div class="sp-section-head">
-            <h2>{{ 'OVERVIEW.REVENUE' | translate }}</h2>
-            <a class="sp-link" routerLink="/invoices">{{ 'INVOICES.TITLE' | translate }}</a>
-          </div>
-          <p class="figure">
-            <strong>{{ 'COMMON.MONEY' | translate: { amount: (revenue().value | number) } }}</strong>
-            @if (revenue().percent !== null) {
-              <sp-status [tone]="revenue().percent! < 0 ? 'danger' : 'success'"><bdi dir="ltr">{{ revenue().percent! > 0 ? '+' : '' }}{{ revenue().percent }}%</bdi></sp-status>
-            }
-          </p>
-          @if (revenue().previous !== null) {
-            <p class="sp-form__hint">{{ 'OVERVIEW.COMPARED' | translate: { month: lastMonth(), amount: (revenue().previous | number) } }}</p>
-          }
-        </section>
-
-        <section class="sp-card">
-          <div class="sp-section-head">
-            <h2>{{ 'OVERVIEW.BY_STATUS' | translate }}</h2>
-            <a class="sp-link" routerLink="/salons">{{ 'OVERVIEW.SALONS_TOTAL' | translate: { count: total() } }}</a>
-          </div>
-          <div class="share" aria-hidden="true">
-            @for (group of groups(); track group.key) {
-              @if (group.count) {
-                <span [attr.data-tone]="group.tone" [style.flex-grow]="group.count"></span>
-              }
-            }
-          </div>
-          <ul class="legend">
-            @for (group of groups(); track group.key) {
-              <li><i [attr.data-tone]="group.tone" aria-hidden="true"></i>{{ 'OVERVIEW.GROUP_' + group.key | translate }} <strong>{{ group.count }}</strong></li>
+          <h2>{{ 'OVERVIEW.TOP' | translate }}</h2>
+          <ul class="list">
+            @for (salon of data.topSalons; track salon.id) {
+              <li>
+                <a [routerLink]="['/salons', salon.id]">
+                  <span><strong>{{ name(salon) }}</strong><small class="sp-form__hint">{{ 'OVERVIEW.LAST_7' | translate }}</small></span>
+                  <strong class="number">{{ salon.bookingsLast7Days }}</strong>
+                </a>
+              </li>
+            } @empty {
+              <li class="sp-form__hint">{{ 'OVERVIEW.NONE_TOP' | translate }}</li>
             }
           </ul>
         </section>
 
         <section class="sp-card">
-          <h2>{{ 'OVERVIEW.BOOKINGS' | translate }}</h2>
-          <p class="figure"><strong>{{ bookings().value | number }}</strong></p>
-          @if (bookings().percent !== null) {
-            <p class="sp-form__hint"><bdi dir="ltr">{{ bookings().percent! > 0 ? '+' : '' }}{{ bookings().percent }}%</bdi> {{ 'OVERVIEW.THAN' | translate: { month: lastMonth() } }}</p>
-          }
+          <h2>{{ 'OVERVIEW.LATEST' | translate }}</h2>
+          <ul class="list">
+            @for (request of data.latestRequests; track request.id) {
+              <li>
+                <a routerLink="/requests">
+                  <span><strong>{{ request.salonName }}</strong><small class="sp-form__hint">{{ request.area }} · {{ day(request.createdAt) }}</small></span>
+                  <i class="pi pi-angle-left sp-flip" aria-hidden="true"></i>
+                </a>
+              </li>
+            } @empty {
+              <li class="sp-form__hint">{{ 'OVERVIEW.NONE_LATEST' | translate }}</li>
+            }
+          </ul>
         </section>
       </div>
     </div>
 
     <section class="sp-card">
-      <h2>{{ 'OVERVIEW.REVENUE_CHART' | translate }}</h2>
-      <sp-bar-chart [bars]="bars()" [label]="'OVERVIEW.REVENUE_CHART' | translate" />
+      <h2>{{ 'OVERVIEW.CHART' | translate }}</h2>
+      <sp-bar-chart [bars]="bars()" [label]="'OVERVIEW.CHART' | translate" />
     </section>
   } @else {
     <div class="alerts" aria-busy="true">
-      <div class="sp-card" [spSkeleton]="[['60%'], ['40%']]"></div>
-      <div class="sp-card" [spSkeleton]="[['60%'], ['40%']]"></div>
+      @for (item of [1, 2, 3]; track item) {
+        <div class="sp-card" [spSkeleton]="[['60%'], ['40%']]"></div>
+      }
+    </div>
+    <div class="figures" aria-busy="true">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="sp-card" [spSkeleton]="[['60%'], ['40%', '1.5rem']]"></div>
+      }
     </div>
     <div class="columns" aria-busy="true">
-      <div class="sp-card" [spSkeleton]="[['40%', '1.25rem'], '1rem', '1rem', '1rem', '1rem']"></div>
+      <div class="sp-card" [spSkeleton]="[['40%', '1.25rem'], '2rem', '2rem', '2rem']"></div>
       <div class="column">
-        <div class="sp-card" [spSkeleton]="[['40%'], ['60%', '1.5rem']]"></div>
-        <div class="sp-card" [spSkeleton]="[['40%'], '1rem']"></div>
+        <div class="sp-card" [spSkeleton]="[['40%'], '1rem', '1rem']"></div>
+        <div class="sp-card" [spSkeleton]="[['40%'], '1rem', '1rem']"></div>
       </div>
     </div>
   }
-
-  <sp-side-panel [heading]="'SALONS.REJECT' | translate" [open]="rejecting() !== null" (openChange)="!$event && rejecting.set(null)">
-    @if (rejecting(); as salon) {
-      <app-reject-form [salon]="salon" (done)="rejected($event)" />
-    }
-  </sp-side-panel>
 </div>

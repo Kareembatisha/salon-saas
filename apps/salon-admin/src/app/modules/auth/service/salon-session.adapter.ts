@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SessionStore } from '@shared/core/session/session.store';
+import { AuthAccess } from '@shared/modules/auth/model/auth.model';
 import { SessionAdapter, StoredAuth } from '@shared/modules/auth/service/session-adapter';
 import { BranchStore } from '../../../shared/branch/branch.store';
 import { SHELL_DATA } from '../../../shared/session/shell-data';
@@ -13,13 +14,16 @@ export class SalonSessionAdapter implements SessionAdapter {
 
   readonly storagePrefix = 'sp';
 
-  accepts(): boolean {
-    return true;
+  /** The platform's own accounts have no salon, and belong to the other dashboard. */
+  accepts({ salon }: AuthAccess): boolean {
+    return !!salon;
   }
 
-  apply({ user, role, permissions, branches }: StoredAuth): void {
+  apply({ user, role, salon, permissions, branches }: StoredAuth): void {
     const same = (text: string) => ({ ar: text, en: text });
-    const { name, logoUrl, plan } = this.shell.salon;
+    const name = { ar: salon!.nameAr, en: salon!.nameEn };
+    const logoUrl = salon!.logoUrl;
+    const { plan } = this.shell.salon;
     this.sessions.start({
       user: { name: same(user.fullName), role: same(role), email: user.email, phone: '' },
       workspace: { name, logoUrl },

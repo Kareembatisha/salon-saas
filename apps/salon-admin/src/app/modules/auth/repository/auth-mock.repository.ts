@@ -41,11 +41,18 @@ const MANAGER: Permission[] = [
   P.User.Create,
 ];
 
-/** An email starting with "manager" signs in as the manager of one branch; any other as the owner. */
+const SALON = { id: 1, nameAr: 'صالون تجريبي', nameEn: 'Demo Salon', logoUrl: null };
+
+/**
+ * An email starting with "manager" signs in as the manager of one branch, one starting with
+ * "platform" is the platform's account (turned away here), and any other is the owner.
+ */
 function accessFor(email: string): AuthAccess {
-  return email.toLowerCase().startsWith('manager')
-    ? { role: 'مدير فرع', permissions: MANAGER, allBranches: false, branches: BRANCHES.slice(0, 1) }
-    : { role: 'صاحب الصالون', permissions: ALL_PERMISSIONS, allBranches: true, branches: BRANCHES };
+  const name = email.toLowerCase();
+  if (name.startsWith('platform')) return { role: 'PlatformOwner', salon: null, permissions: [], allBranches: false, branches: [] };
+  return name.startsWith('manager')
+    ? { role: 'مدير فرع', salon: SALON, permissions: MANAGER, allBranches: false, branches: BRANCHES.slice(0, 1) }
+    : { role: 'صاحب الصالون', salon: SALON, permissions: ALL_PERMISSIONS, allBranches: true, branches: BRANCHES };
 }
 
 const reply = <T>(data: T): Observable<ApiResponse<T>> =>

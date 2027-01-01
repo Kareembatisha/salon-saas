@@ -34,6 +34,17 @@ describe('signing in to the salon dashboard', () => {
     expect(auth.hasAnyPermission([PERMISSIONS.Role.Delete])).toBe(true);
   });
 
+  it('turns the platform account away and keeps nothing of it', async () => {
+    const auth = setup();
+    expect(await signIn(auth, 'platform@salon.example')).toBe('AUTH.NOT_ALLOWED');
+    expect(localStorage.getItem('sp-access-token')).toBeNull();
+  });
+
+  it('heads the dashboard with the salon the account belongs to', async () => {
+    await signIn(setup(), 'owner@salon.example');
+    expect(TestBed.inject(SessionStore).session()?.workspace.name.en).toBe('Demo Salon');
+  });
+
   it('limits a branch manager to their branch and permissions', async () => {
     const auth = setup();
     await signIn(auth, 'manager@salon.example');
@@ -66,6 +77,7 @@ describe('signing in to the salon dashboard', () => {
           accessToken: 'next',
           refreshToken: null,
           role: 'Branch Manager',
+          salon: { id: 1, nameAr: 'صالون', nameEn: 'Salon', logoUrl: null },
           permissions: [PERMISSIONS.Branch.View],
           allBranches: false,
           branches: [{ id: 1, nameAr: 'المعادي', nameEn: 'Maadi' }],

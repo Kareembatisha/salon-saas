@@ -3,7 +3,7 @@
 
   <form class="sp-card sp-form" [formGroup]="details" (ngSubmit)="saveDetails()">
     <h2>{{ 'PROFILE.DETAILS' | translate }}</h2>
-    <sp-image-upload avatar [fallback]="initials()" formControlName="image" [label]="'PROFILE.PICTURE' | translate" [currentUrl]="imageUrl()" (cleared)="clearImage()" />
+    <sp-image-upload avatar maxMb="5" [fallback]="initials()" formControlName="image" [label]="'PROFILE.PICTURE' | translate" [currentUrl]="imageUrl()" (cleared)="clearImage()" />
     <div class="sp-form__row">
       <sp-text-field formControlName="fullName" [label]="'PROFILE.NAME' | translate" [error]="detailError('fullName')" />
       <sp-text-field type="email" ltr formControlName="email" [label]="'PROFILE.EMAIL' | translate" [error]="detailError('email')" />

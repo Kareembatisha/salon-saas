@@ -1,11 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { matches, mockFailure, reply, replyPage } from '@shared/mock/mock-responses';
 import { PlatformDb } from '../../../mock/platform-db';
-import { FREE_MONTHS, REJECT_REASON_MAX_LENGTH, SalonDetails, SalonListItem, SalonStatus, SalonsQuery } from '../model/salon.model';
-import { SALON_COUNTS, SalonAction, addMonths, can } from '../utils/salon-status';
+import { RequestStatus } from '../../requests/model/request.model';
+import { SalonCreate, SalonDetails, SalonListItem, SalonStatus, SalonUpdate, SalonsQuery } from '../model/salon.model';
 import { SalonRepository } from './salon.repository';
 
-const TRIAL_DAYS = 30;
+const TAKEN_SLUG = 'This link is already used by another salon.';
+const TAKEN_EMAIL = 'This email already belongs to an account.';
+
+const listItem = ({ slug: _slug, owner: _owner, setup: _setup, ...item }: SalonDetails): SalonListItem => item;
 
 /** Behaves like the platform's salon endpoints. */
 @Injectable({ providedIn: 'root' })
@@ -14,70 +17,78 @@ export class SalonMockRepository implements SalonRepository {
   private readonly fail = mockFailure();
 
   list(query: SalonsQuery) {
-    const plan = this.db.data.plans.find((item) => item.id === query.planId);
-    // The counts follow the search and the plan, not the open tab.
-    const found = this.db.data.salons.filter(
-      (salon) =>
-        matches(query.search, salon.nameAr, salon.nameEn, salon.ownerName, salon.phoneNumber) &&
-        (query.planId === undefined || salon.planNameEn === plan?.nameEn),
-    );
-    const counts = Object.fromEntries(
-      Object.entries(SALON_COUNTS).map(([status, key]) => [key, found.filter((salon) => salon.status === Number(status)).length]),
-    );
+    const found = this.db.data.salons
+      .filter((salon) => {
+        const owner = salon.owner.email;
+        return matches(query.search, salon.nameAr, salon.nameEn, salon.phone, owner);
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const rows = found.filter((salon) => query.status === undefined || salon.status === query.status);
-    return replyPage<SalonListItem>(rows, query, counts);
+    const count = (status: SalonStatus) => found.filter((salon) => salon.status === status).length;
+    return replyPage(rows.map(listItem), query, {
+      activeCount: count(SalonStatus.Active),
+      suspendedCount: count(SalonStatus.Suspended),
+    });
   }
 
   byId(id: number) {
     const salon = this.find(id);
-    return salon ? reply<SalonDetails>({ ...salon }) : this.fail(404, 'Not found.', null, true);
+    return salon ? reply(structuredClone(salon)) : this.fail(404, 'Not found.');
   }
 
-  approve(id: number) {
-    return this.change(id, 'approve', (salon) => {
-      salon.status = SalonStatus.Trial;
-      salon.endsAt = new Date(Date.now() + TRIAL_DAYS * 86_400_000).toISOString();
+  create({ requestId, slug, ownerName, ownerEmail, ...details }: SalonCreate) {
+    const salons = this.db.data.salons;
+    if (salons.some((salon) => salon.slug === slug)) return this.refuse('Slug', TAKEN_SLUG);
+    if (this.emailTaken(ownerEmail)) return this.refuse('OwnerEmail', TAKEN_EMAIL);
+
+    const request = this.db.data.requests.find((item) => item.id === requestId);
+    if (requestId !== null && !request) return this.refuse('RequestId', 'Not found.');
+    if (request) request.status = RequestStatus.Joined;
+
+    const id = Math.max(0, ...salons.map((salon) => salon.id)) + 1;
+    salons.push({
+      ...details,
+      id,
+      slug,
+      status: SalonStatus.Active,
+      bookingsLast7Days: 0,
+      lastBookingAt: null,
+      createdAt: new Date().toISOString().slice(0, 19),
+      owner: { fullName: ownerName, email: ownerEmail, hasSignedIn: false },
+      setup: { hasBranch: false, hasChair: false, hasBarber: false, hasService: false },
     });
+    return reply({ id });
   }
 
-  reject(id: number, reason: string) {
-    if (!reason.trim() || reason.length > REJECT_REASON_MAX_LENGTH) {
-      return this.fail(400, 'The reason is required.', { reason: 'The reason is required.' });
+  update(id: number, { ownerName, ownerEmail, ...details }: SalonUpdate) {
+    const salon = this.find(id);
+    if (!salon) return this.fail(404, 'Not found.');
+    if (ownerEmail !== salon.owner.email) {
+      if (salon.owner.hasSignedIn) return this.refuse('OwnerEmail', 'The email cannot change after the owner has signed in.');
+      if (this.emailTaken(ownerEmail)) return this.refuse('OwnerEmail', TAKEN_EMAIL);
     }
-    return this.change(id, 'reject', (salon) => {
-      salon.status = SalonStatus.Rejected;
-      salon.rejectionReason = reason;
-    });
+    Object.assign(salon, details);
+    salon.owner = { ...salon.owner, fullName: ownerName, email: ownerEmail };
+    return reply(null);
   }
 
-  suspend(id: number) {
-    return this.change(id, 'suspend', (salon) => (salon.status = SalonStatus.Suspended));
+  setStatus(id: number, status: SalonStatus) {
+    const salon = this.find(id);
+    if (!salon) return this.fail(404, 'Not found.');
+    salon.status = status;
+    return reply(null);
   }
 
-  reactivate(id: number) {
-    return this.change(id, 'reactivate', (salon) => (salon.status = salon.subscription ? SalonStatus.Active : SalonStatus.Trial));
-  }
-
-  grantFreeMonths(id: number, months: number) {
-    if (!Number.isInteger(months) || months < FREE_MONTHS.min || months > FREE_MONTHS.max) {
-      return this.fail(400, 'Months must be between 1 and 12.', { months: 'Months must be between 1 and 12.' });
-    }
-    return this.change(id, 'freeMonths', (salon) => {
-      salon.endsAt = addMonths(salon.endsAt ?? new Date().toISOString(), months);
-      if (salon.subscription) salon.subscription = { ...salon.subscription, freeMonths: salon.subscription.freeMonths + months };
-      if (salon.status === SalonStatus.Grace) salon.status = SalonStatus.Active;
-    });
-  }
-
-  private find(id: number): SalonDetails | undefined {
+  private find(id: number) {
     return this.db.data.salons.find((salon) => salon.id === id);
   }
 
-  private change(id: number, action: SalonAction, apply: (salon: SalonDetails) => void) {
-    const salon = this.find(id);
-    if (!salon) return this.fail(404, 'Not found.');
-    if (!can(salon.status, action)) return this.fail(409, 'This salon is not in a state that allows this.');
-    apply(salon);
-    return reply(null);
+  private emailTaken(email: string): boolean {
+    return this.db.data.salons.some((salon) => salon.owner.email.toLowerCase() === email.toLowerCase());
+  }
+
+  /** A field error: the form shows it, so no toast. */
+  private refuse(field: string, message: string) {
+    return this.fail(400, message, { [field]: message }, true);
   }
 }

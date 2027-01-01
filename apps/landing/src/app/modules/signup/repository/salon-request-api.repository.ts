@@ -8,7 +8,7 @@ import { ISalonRequestRepository } from './salon-request.repository';
 @Injectable()
 export class SalonRequestApiRepository implements ISalonRequestRepository {
   private readonly http = inject(HttpClient);
-  private readonly url = `${inject(API_CONFIG).apiUrl}/public/salon-requests`;
+  private readonly url = `${inject(API_CONFIG).apiUrl}/salon-requests`;
 
   send(request: SalonRequest) {
     return this.http.post<ApiResponse<null>>(this.url, request);
