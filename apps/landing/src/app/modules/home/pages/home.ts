@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SHOWCASES } from '../../../content/landing.content';
+import { SHOWCASES, SHOW_PRICING } from '../../../content/landing.content';
 import { SiteFooter } from '../../../layout/site-footer';
 import { SiteHeader } from '../../../layout/site-header';
 import { WhatsappButton } from '../../../layout/whatsapp-button';
@@ -33,7 +33,9 @@ import { Steps } from '../components/steps';
       <app-proof />
       <app-money />
       <app-concerns />
-      <app-pricing />
+      @if (showPricing) {
+        <app-pricing />
+      }
       <app-steps />
       <app-faq />
       <app-final-cta />
@@ -43,4 +45,5 @@ import { Steps } from '../components/steps';
 })
 export class Home {
   protected readonly showcases = SHOWCASES;
+  protected readonly showPricing = SHOW_PRICING;
 }

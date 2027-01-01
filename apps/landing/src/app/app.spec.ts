@@ -11,7 +11,8 @@ describe('landing routes', () => {
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement!;
     expect(page.querySelector('h1')?.textContent).toContain('كل كرسي');
-    for (const id of ['features', 'pricing', 'faq', 'contact']) expect(page.querySelector(`#${id}`), id).not.toBeNull();
+    for (const id of ['features', 'faq', 'contact']) expect(page.querySelector(`#${id}`), id).not.toBeNull();
+    expect(page.querySelector('#pricing')).toBeNull();
   });
 
   it('opens registration, and sends unknown addresses home', async () => {

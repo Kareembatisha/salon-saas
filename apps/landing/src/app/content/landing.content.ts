@@ -11,12 +11,15 @@ export const COMMON = {
   whatsappMessage: `السلام عليكم، عندي سؤال عن ${name}.`,
 } as const;
 
+/** Hidden until the plans and their prices are decided. Brings back the section and its menu link. */
+export const SHOW_PRICING: boolean = false;
+
 export const NAV = [
   { id: 'features', label: 'المميزات' },
   { id: 'pricing', label: 'الأسعار' },
   { id: 'faq', label: 'أسئلة شائعة' },
   { id: 'contact', label: 'تواصل معنا' },
-] as const;
+].filter((item) => SHOW_PRICING || item.id !== 'pricing');
 
 export const HERO = {
   lines: ['كل كرسي', 'مليان.'],
@@ -168,12 +171,12 @@ export const STEPS = {
 export const FAQ = {
   title: 'أسئلة بيسألها أصحاب المحلات',
   items: [
-    { question: 'بعد التجربة إيه اللي بيحصل؟', answer: 'تختار باقة وتدفع. لو اتأخرت عندك 7 أيام مهلة، وبعدها المحل بيقف عن استقبال حجوزات جديدة. الحجوزات المؤكدة بتكمل.' },
+    { plans: true, question: 'بعد التجربة إيه اللي بيحصل؟', answer: 'تختار باقة وتدفع. لو اتأخرت عندك 7 أيام مهلة، وبعدها المحل بيقف عن استقبال حجوزات جديدة. الحجوزات المؤكدة بتكمل.' },
     { question: 'لازم أشتري أجهزة؟', answer: 'لا. اللوحة بتفتح من أي موبايل أو كمبيوتر عليه متصفح.' },
     { question: 'زبوني لازم ينزّل التطبيق؟', answer: 'للحجز أونلاين أيوه. والزبون اللي بيتصل أو بييجي على طول تقدر تسجل حجزه من اللوحة.' },
-    { question: 'أقدر أغيّر الباقة؟', answer: 'أيوه، وقت ما تحب.' },
-  ],
-} as const;
+    { plans: true, question: 'أقدر أغيّر الباقة؟', answer: 'أيوه، وقت ما تحب.' },
+  ].filter((item) => SHOW_PRICING || !item.plans),
+};
 
 export const FINAL_CTA = {
   title: ['محلك يستاهل', 'نظام.'],
