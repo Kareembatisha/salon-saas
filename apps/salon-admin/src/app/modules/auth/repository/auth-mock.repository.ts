@@ -30,7 +30,6 @@ const MANAGER: Permission[] = [
   P.Booking.Create,
   P.Booking.Manage,
   P.Customer.View,
-  P.Review.View,
   P.Branch.View,
   P.Barber.View,
   P.Chair.View,

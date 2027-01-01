@@ -1,119 +1,41 @@
 <div class="sp-page">
   <sp-page-header [heading]="'SETTINGS.TITLE' | translate" [description]="'SETTINGS.DESCRIPTION' | translate" />
 
-  <div class="sp-tabs" role="group" [attr.aria-label]="'SETTINGS.TITLE' | translate">
-    <button type="button" [attr.aria-pressed]="tab() === 'general'" (click)="tab.set('general')">{{ 'SETTINGS.TAB_GENERAL' | translate }}</button>
-    <button type="button" [attr.aria-pressed]="tab() === 'policies'" (click)="tab.set('policies')">{{ 'SETTINGS.TAB_POLICIES' | translate }}</button>
-  </div>
-
   @if (failed()) {
     <sp-load-error (retry)="load()" />
-  } @else if (tab() === 'general') {
-    @if (draft(); as d) {
-      <div class="columns">
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.BOOKING' | translate }}</h2>
-          <div class="sp-form__row">
-            <sp-select-field [clearable]="false" [label]="'SETTINGS.AHEAD' | translate" [options]="windows()" [ngModel]="d.bookingWindowDays" (ngModelChange)="set('bookingWindowDays', $event)" />
-            <sp-text-field type="number" [label]="'SETTINGS.MIN_NOTICE' | translate" [error]="error('minimumNoticeMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.minimumNoticeMinutes" (ngModelChange)="number('minimumNoticeMinutes', $event)" />
-          </div>
-          <div class="sp-form__row">
-            <sp-text-field type="number" [label]="'SETTINGS.SLOT' | translate" [error]="error('slotMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.slotMinutes" (ngModelChange)="number('slotMinutes', $event)" />
-            <sp-text-field type="number" [label]="'SETTINGS.BUFFER' | translate" [error]="error('bufferMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.bufferMinutes" (ngModelChange)="number('bufferMinutes', $event)" />
-          </div>
-        </section>
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.PAYMENT' | translate }}</h2>
-          <label class="sp-switch-row">
-            <p-toggleswitch [ngModel]="d.cardEnabled" (ngModelChange)="set('cardEnabled', $event)" />
-            <span>{{ 'SETTINGS.CARD' | translate }}</span>
-          </label>
-          <label class="sp-switch-row">
-            <p-toggleswitch [ngModel]="d.walletEnabled" (ngModelChange)="set('walletEnabled', $event)" />
-            <span>{{ 'SETTINGS.WALLET' | translate }}</span>
-          </label>
-          <p class="sp-form__hint">{{ 'SETTINGS.PAYMENT_HINT' | translate }}</p>
-          @if (!d.cardEnabled && !d.walletEnabled) {
-            <p class="sp-notice" role="status">
-              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-              {{ (d.pointsEnabled ? 'SETTINGS.POINTS_ONLY' : 'SETTINGS.NO_ONLINE') | translate }}
-            </p>
-          }
-        </section>
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.CANCELLATION' | translate }}</h2>
-          <p class="sp-form__hint">{{ 'SETTINGS.BEFORE_HINT' | translate }}</p>
-          <sp-text-field type="number" [label]="'SETTINGS.PENALTY' | translate" [error]="error('noShowFeePercent')" [clearable]="false" [ngModel]="d.noShowFeePercent" (ngModelChange)="number('noShowFeePercent', $event)" />
-          @if (penaltyExample(); as example) {
-            <p class="sp-form__hint">{{ example }}</p>
-          }
-          <h3 class="caption">{{ 'SETTINGS.REASONS' | translate }}</h3>
-          @for (reason of d.cancelReasons; track $index) {
-            <div class="sp-reason">
-              <input class="sp-input" [attr.aria-label]="'SETTINGS.REASON_AR' | translate" [ngModel]="reason.nameAr" (ngModelChange)="rename($index, 'nameAr', $event)" />
-              <input class="sp-input" dir="ltr" [attr.aria-label]="'SETTINGS.REASON_EN' | translate" [ngModel]="reason.nameEn" (ngModelChange)="rename($index, 'nameEn', $event)" />
-              <button spRowAction="pi pi-chevron-up" [disabled]="$first" [label]="'SETTINGS.MOVE_UP' | translate" (click)="moveReason($index, -1)"></button>
-              <button spRowAction="pi pi-chevron-down" [disabled]="$last" [label]="'SETTINGS.MOVE_DOWN' | translate" (click)="moveReason($index, 1)"></button>
-              <button spRowAction="pi pi-trash" danger [label]="'COMMON.DELETE' | translate" (click)="removeReason($index)"></button>
-            </div>
-          }
-          @if (error('cancelReasons'); as problem) {
-            <p class="sp-error" role="alert">{{ problem }}</p>
-          }
-          @if (d.cancelReasons.length < reasonsMax) {
-            <button type="button" class="sp-link add" (click)="addReason()">+ {{ 'SETTINGS.ADD_REASON' | translate }}</button>
-          }
-        </section>
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.POINTS' | translate }}</h2>
-          <label class="sp-switch-row">
-            <p-toggleswitch [ngModel]="d.pointsEnabled" (ngModelChange)="set('pointsEnabled', $event)" />
-            <span>{{ 'SETTINGS.USE_POINTS' | translate }}</span>
-          </label>
-          <div class="sp-form__row">
-            <sp-text-field type="number" [label]="'SETTINGS.EARN' | translate" [error]="error('pointsEarnAmount')" [suffix]="'SETTINGS.UNIT_EGP' | translate" [clearable]="false" [ngModel]="d.pointsEarnAmount" (ngModelChange)="number('pointsEarnAmount', $event)" />
-            <sp-text-field type="number" [label]="'SETTINGS.VALUE' | translate" [error]="error('pointsValuePerTen')" [suffix]="'SETTINGS.UNIT_EGP' | translate" [clearable]="false" [ngModel]="d.pointsValuePerTen" (ngModelChange)="number('pointsValuePerTen', $event)" />
-          </div>
-          <div class="sp-form__row">
-            <sp-text-field type="number" [label]="'SETTINGS.MIN_POINTS' | translate" [error]="error('pointsMinToRedeem')" [clearable]="false" [ngModel]="d.pointsMinToRedeem" (ngModelChange)="number('pointsMinToRedeem', $event)" />
-            <sp-select-field [clearable]="false" [label]="'SETTINGS.EXPIRY' | translate" [options]="expiries()" [ngModel]="d.pointsExpiry" (ngModelChange)="set('pointsExpiry', $event)" />
-          </div>
-          <sp-select-field [clearable]="false" [label]="'SETTINGS.LIMIT' | translate" [options]="limits()" [ngModel]="d.pointsDiscountLimit" (ngModelChange)="set('pointsDiscountLimit', $event)" />
-          @if (d.pointsDiscountLimit !== Limit.None) {
-          <sp-text-field type="number" [label]="'SETTINGS.MAX_DISCOUNT' | translate" [error]="error('pointsDiscountLimitValue')" [clearable]="false" [ngModel]="d.pointsDiscountLimitValue" (ngModelChange)="number('pointsDiscountLimitValue', $event)" />
-          @if (maxExample(); as example) {
-            <p class="sp-form__hint">{{ example }}</p>
-          }
-          }
-          @if (customerSentence(); as sentence) {
-            <p class="sp-form__hint">{{ 'SETTINGS.CUSTOMER_VIEW' | translate }} <strong>{{ sentence }}</strong></p>
-          }
-        </section>
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.CUSTOMERS' | translate }}</h2>
-          <label class="sp-switch-row">
-            <p-toggleswitch [ngModel]="d.noShowAlertEnabled" (ngModelChange)="set('noShowAlertEnabled', $event)" />
-            <span>{{ 'SETTINGS.ALERT' | translate }}</span>
-          </label>
-          @if (d.noShowAlertEnabled) {
-          <sp-text-field type="number" [label]="'SETTINGS.ALERT_AFTER' | translate" [error]="error('noShowAlertThreshold')" [suffix]="'SETTINGS.UNIT_TIMES' | translate" [clearable]="false" [ngModel]="d.noShowAlertThreshold" (ngModelChange)="number('noShowAlertThreshold', $event)" />
-          }
-        </section>
-        <section class="sp-card sp-form">
-          <h2>{{ 'SETTINGS.NOTIFICATIONS' | translate }}</h2>
-          <div class="sp-form__row">
-            <sp-select-field [clearable]="false" [label]="'SETTINGS.REMINDER' | translate" [options]="reminders()" [ngModel]="d.reminderMinutesBefore" (ngModelChange)="set('reminderMinutesBefore', $event)" />
-            <sp-text-field type="number" [label]="'SETTINGS.REVIEW_DELAY' | translate" [error]="error('reviewRequestDelayMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.reviewRequestDelayMinutes" (ngModelChange)="number('reviewRequestDelayMinutes', $event)" />
-          </div>
-        </section>
-      </div>
-    }
-  } @else if (policies(); as p) {
-    @for (field of policyFields; track field) {
-      <section class="sp-card">
-        <sp-rich-editor [label]="'SETTINGS.' + field | translate" [value]="p[field]" [dir]="field.endsWith('En') ? 'ltr' : 'rtl'" (valueChange)="setPolicy(field, $event)" />
+  } @else if (draft(); as d) {
+    <div class="columns">
+      <section class="sp-card sp-form">
+        <h2>{{ 'SETTINGS.CANCELLATION' | translate }}</h2>
+        <sp-text-field type="number" [label]="'SETTINGS.CUTOFF' | translate" [error]="error('cancellationCutoffMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.cancellationCutoffMinutes" (ngModelChange)="number('cancellationCutoffMinutes', $event)" />
+        <p class="sp-form__hint">{{ 'SETTINGS.CUTOFF_HINT' | translate }}</p>
+        <sp-text-field type="number" [label]="'SETTINGS.PENALTY' | translate" [error]="error('noShowFeePercent')" [clearable]="false" [ngModel]="d.noShowFeePercent" (ngModelChange)="number('noShowFeePercent', $event)" />
+        @if (penaltyExample(); as example) {
+          <p class="sp-form__hint">{{ example }}</p>
+        }
       </section>
-    }
+      <section class="sp-card sp-form">
+        <h2>{{ 'SETTINGS.BOOKING' | translate }}</h2>
+        <div class="sp-form__row">
+          <sp-select-field [clearable]="false" [label]="'SETTINGS.AHEAD' | translate" [options]="windows()" [ngModel]="d.bookingWindowDays" (ngModelChange)="set('bookingWindowDays', $event)" />
+          <sp-text-field type="number" [label]="'SETTINGS.MIN_NOTICE' | translate" [error]="error('minimumNoticeMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.minimumNoticeMinutes" (ngModelChange)="number('minimumNoticeMinutes', $event)" />
+        </div>
+        <div class="sp-form__row">
+          <sp-text-field type="number" [label]="'SETTINGS.SLOT' | translate" [error]="error('slotMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.slotMinutes" (ngModelChange)="number('slotMinutes', $event)" />
+          <sp-text-field type="number" [label]="'SETTINGS.BUFFER' | translate" [error]="error('bufferMinutes')" [suffix]="'SETTINGS.UNIT_MINUTES' | translate" [clearable]="false" [ngModel]="d.bufferMinutes" (ngModelChange)="number('bufferMinutes', $event)" />
+        </div>
+      </section>
+      <section class="sp-card sp-form wide">
+        <h2>{{ 'SETTINGS.CUSTOMERS' | translate }}</h2>
+        <label class="sp-switch-row">
+          <p-toggleswitch [ngModel]="d.noShowAlertEnabled" (ngModelChange)="set('noShowAlertEnabled', $event)" />
+          <span>{{ 'SETTINGS.ALERT' | translate }}</span>
+        </label>
+        @if (d.noShowAlertEnabled) {
+        <sp-text-field type="number" [label]="'SETTINGS.ALERT_AFTER' | translate" [error]="error('noShowAlertThreshold')" [suffix]="'SETTINGS.UNIT_TIMES' | translate" [clearable]="false" [ngModel]="d.noShowAlertThreshold" (ngModelChange)="number('noShowAlertThreshold', $event)" />
+        }
+      </section>
+    </div>
   }
 
   @if (!failed() && dirty()) {

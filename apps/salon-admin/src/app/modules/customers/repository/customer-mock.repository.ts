@@ -3,7 +3,7 @@ import { cairoToday } from '@shared/utils/date';
 import { MockDb } from '../../../mock/db';
 import { matches, mockFailure, reply, replyPage } from '@shared/mock/mock-responses';
 import { BookingStatus } from '../../bookings/model/booking.model';
-import { CustomerTab, CustomersQuery, PointsEntryType } from '../model/customer.model';
+import { CustomerTab, CustomersQuery } from '../model/customer.model';
 import { CustomerRepository } from './customer.repository';
 
 const DAY_MS = 86_400_000;
@@ -45,30 +45,12 @@ export class CustomerMockRepository implements CustomerRepository {
       imageUrl: null,
       lastMissedDate: missed?.startAt ?? null,
       bookingsCount: bookings.length,
-      pointsBalance: 120,
       latestBookings: bookings.slice(0, 5).map((b) => {
         const row = this.db.bookingRow(b);
         const branch = this.db.branch(b.branchId)!;
-        const rating = this.db.reviews.find((review) => review.bookingId === b.id)?.barberRating ?? null;
-        return { ...row, totalPrice: row.payment.totalPrice, branch: { id: branch.id, nameAr: branch.nameAr, nameEn: branch.nameEn }, rating };
+        return { ...row, totalPrice: row.payment.totalPrice, branch: { id: branch.id, nameAr: branch.nameAr, nameEn: branch.nameEn } };
       }),
     });
-  }
-
-  points(id: number, pageNumber: number) {
-    const rows = this.db.bookings
-      .filter((b) => b.customerId === id && b.status === BookingStatus.Completed)
-      .sort((a, b) => b.startAt.localeCompare(a.startAt))
-      .map((b) => ({
-        id: b.id,
-        type: PointsEntryType.Earned,
-        points: 10,
-        bookingId: b.id,
-        bookingNumber: b.bookingNumber,
-        expiresAt: new Date(Date.parse(b.startAt) + 180 * DAY_MS).toISOString(),
-        createdAt: b.startAt,
-      }));
-    return replyPage(rows, { pageNumber, pageSize: 20 });
   }
 
   private stats(customerId: number, branchId?: number) {

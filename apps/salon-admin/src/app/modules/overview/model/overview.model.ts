@@ -53,15 +53,9 @@ export interface OverviewData {
     weekMissedRate: number | null;
     /** Percentage points against last week; positive is worse. */
     weekMissedRateChange: number | null;
-    averageRating: number | null;
-    reviewsCount: number;
   };
   inSession: OverviewSession[];
   next: OverviewNext[];
-  needsAction: {
-    cardRefundIssues: { count: number; amount: number };
-    lowRatings: { count: number; days: number };
-  };
   chairs: { total: number; busy: number };
   barbers: {
     presentCount: number;
@@ -81,6 +75,4 @@ export interface OverviewData {
 /** `GET /overview/counters`: the sidebar badges. */
 export interface OverviewCounters {
   todayBookingsCount: number;
-  lowRatingsCount: number;
-  cardRefundIssuesCount: number;
 }

@@ -31,8 +31,6 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: 'pi pi-calendar',
     items: [
       item('bookings', 'pi-calendar', 'BOOKINGS', P.Booking.View),
-      item('card-refunds', 'pi-sync', 'CARD_REFUNDS', P.Booking.View),
-      item('reviews', 'pi-star', 'REVIEWS', P.Review.View),
       item('customers', 'pi-users', 'CUSTOMERS', P.Customer.View),
     ],
   },
@@ -50,7 +48,6 @@ export const NAV_SECTIONS: NavSection[] = [
       item('services', 'pi-list', 'SERVICES', P.Service.View),
       item('packages', 'pi-box', 'PACKAGES', P.Package.View),
       item('offers', 'pi-percentage', 'OFFERS', P.Offer.View),
-      item('coupons', 'pi-ticket', 'COUPONS', P.Coupon.View),
     ],
   },
   {

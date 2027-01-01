@@ -80,12 +80,6 @@
   border-radius: v.$radius-full;
 }
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: v.$space-2;
-}
-
 .figure {
   display: grid;
   align-content: start;

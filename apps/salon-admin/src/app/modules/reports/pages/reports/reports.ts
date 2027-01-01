@@ -105,14 +105,12 @@ export class Reports {
     { key: 'money', label: this.t('REPORTS.REVENUE') },
     { key: 'bookingsCount', label: this.t('REPORTS.BOOKINGS') },
     { key: 'missed', label: this.t('REPORTS.MISSED_RATE') },
-    { key: 'rating', label: this.t('REPORTS.RATING') },
   ]);
   protected readonly barberColumns = computed<Column[]>(() => [
     { key: 'fullName', label: this.t('BARBERS.BARBER'), role: 'title', icon: 'pi pi-id-card' },
     { key: 'money', label: this.t('REPORTS.REVENUE') },
     { key: 'completedSessions', label: this.t('REPORTS.SESSIONS') },
     { key: 'noShows', label: this.t('REPORTS.NO_SHOWS') },
-    { key: 'rating', label: this.t('REPORTS.RATING') },
   ]);
 
   constructor() {

@@ -36,36 +36,6 @@
       </div>
     }
 
-    @let refunds = data.needsAction.cardRefundIssues;
-    @let ratings = data.needsAction.lowRatings;
-    <section class="attention" [attr.aria-label]="'OVERVIEW.ATTENTION' | translate">
-      @if (!refunds.count && !ratings.count) {
-        <p class="clear"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'OVERVIEW.ALL_CLEAR' | translate }}</p>
-      }
-      @if (refunds.count && canViewBookings()) {
-        <a class="chip chip--danger" routerLink="/card-refunds">
-          <i class="pi pi-credit-card chip__icon" aria-hidden="true"></i>
-          <strong class="chip__count">{{ refunds.count }}</strong>
-          <span class="chip__text">
-            <strong>{{ 'OVERVIEW.REFUNDS_TITLE' | translate }}</strong>
-            <small>{{ 'OVERVIEW.REFUNDS_HINT' | translate: { amount: hide(refunds.amount) } }}</small>
-          </span>
-          <i class="pi pi-angle-left chip__go" aria-hidden="true"></i>
-        </a>
-      }
-      @if (ratings.count && canViewReviews()) {
-        <a class="chip chip--warning" routerLink="/reviews">
-          <i class="pi pi-star chip__icon" aria-hidden="true"></i>
-          <strong class="chip__count">{{ ratings.count }}</strong>
-          <span class="chip__text">
-            <strong>{{ 'OVERVIEW.RATINGS_TITLE' | translate }}</strong>
-            <small>{{ 'OVERVIEW.RATINGS_HINT' | translate: { days: ratings.days } }}</small>
-          </span>
-          <i class="pi pi-angle-left chip__go" aria-hidden="true"></i>
-        </a>
-      }
-    </section>
-
     <div class="columns">
       <app-now-board
         [rows]="board().rows"
@@ -103,10 +73,6 @@
     <sp-load-error (retry)="load()" />
   } @else {
     <div class="skeleton" aria-busy="true" [attr.aria-label]="'OVERVIEW.LOADING' | translate">
-      <div class="attention">
-        <p-skeleton class="sk sk--chip" height="68px" />
-        <p-skeleton class="sk sk--chip" height="68px" />
-      </div>
       <div class="columns">
         <p-skeleton class="sk" height="420px" />
         <div class="stack">

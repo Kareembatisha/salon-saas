@@ -12,8 +12,6 @@ const SPEC = {
   Barber: ['View', 'Create', 'Edit', 'Delete', 'Schedule'],
   Chair: ['View', 'Create', 'Edit', 'ToggleStatus', 'Delete'],
   Offer: ['View', 'Create', 'Edit', 'Delete'],
-  Coupon: ['View', 'Create', 'Edit', 'Delete'],
-  Review: ['View', 'Edit'],
   Report: ['View'],
   Setting: ['View', 'Edit'],
   SupportMessage: ['View', 'Edit', 'Delete'],

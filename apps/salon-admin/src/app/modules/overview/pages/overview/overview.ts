@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { LoadError } from '@shared/components/load-error/load-error';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -25,11 +24,11 @@ import { BoardNext, BoardSession, nowBoard } from '../../utils/now-board';
 const HIDE_MONEY_KEY = 'sp.overview.hideMoney';
 const REFRESH_EVERY = 60_000;
 
-/** Today in one branch: what waits for an action, what is happening now and how the day is going. */
+/** Today in one branch: what is happening now and how the day is going. */
 @Component({
   selector: 'app-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, ButtonModule, SkeletonModule, BarChart, PageHeader, State, StatusBadge, NowBoard, TodaySummary, LoadError],
+  imports: [TranslatePipe, ButtonModule, SkeletonModule, BarChart, PageHeader, State, StatusBadge, NowBoard, TodaySummary, LoadError],
   templateUrl: './overview.html',
   styleUrl: './overview.scss',
 })
@@ -45,7 +44,6 @@ export class Overview {
   protected readonly noBranches = computed(() => !this.branches.branches().length);
   protected readonly canViewBookings = computed(() => this.auth.hasAnyPermission([PERMISSIONS.Booking.View]));
   protected readonly canManage = computed(() => this.auth.hasAnyPermission([PERMISSIONS.Booking.Manage]));
-  protected readonly canViewReviews = computed(() => this.auth.hasAnyPermission([PERMISSIONS.Review.View]));
   protected readonly board = computed(() => {
     const data = this.service.data();
     return data ? nowBoard(data) : { rows: [], off: [] };
@@ -90,10 +88,6 @@ export class Overview {
   /** "10 ص" on the hour, "10:30 ص" otherwise. */
   protected shortTime(value: string): string {
     return this.when.clock(value, value.slice(3, 5) !== '00');
-  }
-
-  protected hide(amount: number): string {
-    return this.moneyHidden() ? '•••' : amount.toLocaleString('en-US');
   }
 
   protected toggleMoney(): void {

@@ -36,14 +36,7 @@
         [hint]="missedChange().text"
         [hintTone]="missedChange().tone"
       />
-      <sp-stat-card [label]="'REPORTS.BRANCH_RATING' | translate" [value]="data.summary.averageRating ?? '—'" [hint]="'OVERVIEW.REVIEWS_COUNT' | translate: { count: data.summary.reviewsCount }" />
-    </div>
-    <div class="sp-stats sp-stats--fill">
       <sp-stat-card [label]="'REPORTS.PENALTIES' | translate" [value]="'COMMON.MONEY' | translate: { amount: number(data.summary.penaltiesTotal) }" />
-      <sp-stat-card [label]="'REPORTS.POINTS_USED' | translate" [value]="number(data.summary.pointsUsed)" [hint]="'COMMON.MONEY' | translate: { amount: number(data.summary.pointsDiscount) }" />
-      @if (data.summary.customersPointsBalance !== null) {
-        <sp-stat-card [label]="'REPORTS.POINTS_BALANCE' | translate" [value]="number(data.summary.customersPointsBalance)" />
-      }
     </div>
 
     <section class="sp-card sp-form">
@@ -59,7 +52,6 @@
         <ng-template spCell="name" let-row>{{ name(row) }}</ng-template>
         <ng-template spCell="money" let-row>{{ 'COMMON.MONEY' | translate: { amount: row.revenue.toLocaleString('en-US') } }}</ng-template>
         <ng-template spCell="missed" let-row>{{ row.missedRate === null ? '—' : row.missedRate + '%' }}</ng-template>
-        <ng-template spCell="rating" let-row>{{ row.averageRating ?? '—' }}</ng-template>
       </sp-data-table>
     }
 
@@ -67,9 +59,6 @@
     <sp-data-table [columns]="barberColumns()" [rows]="barberRows()" [emptyHeading]="'REPORTS.EMPTY' | translate">
       <ng-template spCell="fullName" let-row>{{ row.fullName }}{{ row.isActive ? '' : ' · ' + ('REPORTS.SUSPENDED' | translate) }}</ng-template>
       <ng-template spCell="money" let-row>{{ 'COMMON.MONEY' | translate: { amount: row.revenue.toLocaleString('en-US') } }}</ng-template>
-      <ng-template spCell="rating" let-row>
-        {{ row.averageRating === null ? '—' : row.averageRating + ' · ' + ('OVERVIEW.REVIEWS_COUNT' | translate: { count: row.reviewsCount }) }}
-      </ng-template>
     </sp-data-table>
 
     <section class="sp-card sp-form">

@@ -28,8 +28,6 @@ const PERMISSIONS = [
   'SalonRequest.View',
   'SalonRequest.Edit',
   'SalonRequest.Delete',
-  'Policy.View',
-  'Policy.Edit',
 ];
 
 /** An email starting with "salon" is a salon's account, which this dashboard turns away. */

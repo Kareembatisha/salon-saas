@@ -1,12 +1,9 @@
-@if (best(); as barber) {
+@if (first(); as barber) {
   <div class="suggest">
     <span>
       <strong>{{ 'BOOKINGS.NEW_ANY' | translate }}</strong>
       <small>
         {{ 'BOOKINGS.NEW_ANY_HINT' | translate: { name: barber.fullName } }}
-        @if (barber.averageRating !== null) {
-          <bdi>★ {{ barber.averageRating }}</bdi>
-        }
       </small>
     </span>
     <p-button [label]="'BOOKINGS.NEW_ANY_PICK' | translate" (onClick)="picked.emit(barber.id)" />
@@ -26,9 +23,6 @@
       <button type="button" [attr.aria-pressed]="selected() === barber.id" [disabled]="barber.status !== Status.Available" (click)="picked.emit(barber.id)">
         <span>
           <strong>{{ barber.fullName }}</strong>
-          @if (barber.averageRating !== null) {
-            <small><span class="sp-stars">★</span> <bdi>{{ barber.averageRating }}</bdi></small>
-          }
         </span>
         <sp-status [tone]="barber.status === Status.Available ? 'success' : 'neutral'">{{ 'BOOKINGS.NEW_BARBER_' + barber.status | translate }}</sp-status>
       </button>

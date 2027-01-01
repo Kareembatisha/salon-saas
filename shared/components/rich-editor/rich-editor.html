@@ -1,7 +1,0 @@
-<span class="label">{{ label() }}</span>
-<div class="bar" role="toolbar" [attr.aria-label]="label()">
-  @for (item of commands; track item.key) {
-    <button type="button" [title]="'EDITOR.' + item.key | translate" [attr.aria-label]="'EDITOR.' + item.key | translate" (mousedown)="$event.preventDefault()" (click)="run(item.command, item.value)">{{ item.label }}</button>
-  }
-</div>
-<div #area class="area" contenteditable="true" role="textbox" aria-multiline="true" [attr.aria-label]="label()" [dir]="dir()" (input)="emit()" (paste)="paste($event)" (drop)="$event.preventDefault()"></div>

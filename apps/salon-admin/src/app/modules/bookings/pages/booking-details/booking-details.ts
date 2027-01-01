@@ -14,7 +14,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { Subscription } from 'rxjs';
 import { Breadcrumb, Crumb } from '@shared/components/breadcrumb/breadcrumb';
 import { SidePanel } from '@shared/components/side-panel/side-panel';
-import { StatusBadge, StatusTone } from '@shared/components/status-badge/status-badge';
+import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { TextareaField } from '@shared/components/textarea-field/textarea-field';
 import { FeedbackService } from '@shared/core/feedback/feedback.service';
 import { cairoToday } from '@shared/utils/date';
@@ -23,22 +23,15 @@ import { PERMISSIONS } from '../../../../shared/auth/permissions';
 import { dateLabels } from '@shared/core/i18n/date-labels';
 import { localizedName } from '@shared/core/i18n/localized-name';
 import { translations } from '@shared/core/i18n/translations';
-import { CardRefundsService } from '../../../card-refunds/service/card-refunds.service';
 import { BARBER_REPOSITORY } from '../../../barbers/repository/barber.repository';
 import { PaymentReceipt } from '../../components/payment-receipt/payment-receipt';
-import { BookingDetails as Booking, BookingSource, BookingStatus, CANCEL_REASON_MAX, CardPaymentStatus, PaymentMethod } from '../../model/booking.model';
+import { BookingDetails as Booking, BookingSource, BookingStatus, CANCEL_REASON_MAX, PaymentMethod } from '../../model/booking.model';
 import { BookingsService } from '../../service/bookings.service';
 import { statusKey, statusTone } from '../../utils/booking-status';
 import { bookingSteps } from '../../utils/booking-steps';
 import { bookingDay, bookingEnd } from '../../utils/booking-time';
 
 type Panel = 'cancel' | 'barber' | 'receipt' | null;
-
-const CARD_TONES: Record<CardPaymentStatus, StatusTone> = {
-  [CardPaymentStatus.Paid]: 'success',
-  [CardPaymentStatus.Refunded]: 'neutral',
-  [CardPaymentStatus.RefundFailed]: 'danger',
-};
 
 @Component({
   selector: 'app-booking-details',
@@ -51,7 +44,6 @@ export class BookingDetails {
   private readonly service = inject(BookingsService);
   private readonly barberRepository = inject(BARBER_REPOSITORY);
   private readonly feedback = inject(FeedbackService);
-  private readonly refunds = inject(CardRefundsService);
   private readonly t = translations();
   private request?: Subscription;
 
@@ -66,9 +58,7 @@ export class BookingDetails {
   protected readonly name = localizedName();
   protected readonly tone = statusTone;
   protected readonly label = statusKey;
-  protected readonly cardTones = CARD_TONES;
   protected readonly Status = BookingStatus;
-  protected readonly CardStatus = CardPaymentStatus;
   protected readonly Method = PaymentMethod;
   protected readonly Source = BookingSource;
   protected readonly reasonMax = CANCEL_REASON_MAX;
@@ -106,15 +96,12 @@ export class BookingDetails {
   protected readonly crumbs = computed<Crumb[]>(() => {
     const from = this.from();
     const list =
-      from === 'card-refunds' ? { label: this.t('REFUNDS.TITLE'), link: '/card-refunds' }
-      : from === 'reviews' ? { label: this.t('REVIEWS.TITLE'), link: '/reviews' }
-      : from === 'customers' ? { label: this.t('CUSTOMERS.TITLE'), link: '/customers' }
+      from === 'customers' ? { label: this.t('CUSTOMERS.TITLE'), link: '/customers' }
       : { label: this.t('BOOKINGS.TITLE'), link: '/bookings' };
     const booking = this.booking();
     if (!booking) return [list];
     const id = this.customerId();
-    const base = from === 'reviews' ? '/reviews/customers' : '/customers';
-    const customer = id ? [{ label: booking.customer.fullName, link: `${base}/${id}` }] : [];
+    const customer = id ? [{ label: booking.customer.fullName, link: `/customers/${id}` }] : [];
     // The number is isolated, or Arabic words before it push the # to the wrong side.
     return [list, ...customer, { label: `${this.t('BOOKINGS.BOOKING')} \u2068#${booking.bookingNumber}\u2069` }];
   });
@@ -201,18 +188,6 @@ export class BookingDetails {
   protected reassign(): void {
     const barberId = this.chosen();
     if (barberId !== null) this.done(this.service.reassign(Number(this.id()), barberId));
-  }
-
-  protected async retryRefund(paymentId: number): Promise<void> {
-    if (await this.feedback.confirm(this.t('BOOKINGS.RETRY_REFUND'), this.t('BOOKINGS.RETRY_REFUND_HINT'))) {
-      this.done(this.refunds.retry(paymentId));
-    }
-  }
-
-  protected async markRefunded(paymentId: number): Promise<void> {
-    if (await this.feedback.confirm(this.t('BOOKINGS.MARK_REFUNDED'), this.t('BOOKINGS.MARK_REFUNDED_HINT'))) {
-      this.done(this.refunds.markRefunded(paymentId));
-    }
   }
 
   protected async setPayment(isPaid: boolean): Promise<void> {

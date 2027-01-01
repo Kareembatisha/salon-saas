@@ -15,7 +15,4 @@ export class CustomersService extends ListService<CustomerListItem, CustomersQue
     return this.repository.byId(id);
   }
 
-  points(id: number, pageNumber: number) {
-    return this.repository.points(id, pageNumber);
-  }
 }

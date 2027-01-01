@@ -22,13 +22,6 @@
       <button type="button" class="sp-link" (click)="showAll()">{{ 'BOOKINGS.SHOW_ALL' | translate }} ✕</button>
     </div>
   }
-  @if (couponId()) {
-    <div class="sp-applied" role="status">
-      <span>{{ 'BOOKINGS.COUPON_FILTER' | translate: { code: code() || '#' + couponId() } }}</span>
-      <button type="button" class="sp-link" (click)="showAll()">{{ 'BOOKINGS.SHOW_ALL' | translate }} ✕</button>
-    </div>
-  }
-
   <sp-list-toolbar
     hasFilters
     [searchLabel]="'BOOKINGS.SEARCH' | translate"
@@ -89,16 +82,12 @@
     <ng-template spCell="barber" let-row>{{ row.barber.fullName }}</ng-template>
     <ng-template spCell="amount" let-row>
       <span class="pay">
-        @if (row.payment.method === 2) {
-          {{ 'BOOKINGS.PAID_WITH_POINTS' | translate }}
-        } @else {
-          <strong>{{ 'COMMON.MONEY' | translate: { amount: row.payment.totalPrice } }}</strong>
-          <small class="sp-form__hint">{{ 'BOOKINGS.METHOD_' + row.payment.method | translate }}</small>
-          @if (unpaidBadge(row)) {
-            <sp-status tone="warning" [dot]="false">{{ 'BOOKINGS.UNPAID' | translate }}</sp-status>
-          } @else if (row.payment.method === Method.Salon && row.payment.isPaid) {
-            <sp-status tone="success" [dot]="false">{{ 'BOOKINGS.PAID_BADGE' | translate }}</sp-status>
-          }
+        <strong>{{ 'COMMON.MONEY' | translate: { amount: row.payment.totalPrice } }}</strong>
+        <small class="sp-form__hint">{{ 'BOOKINGS.METHOD_' + row.payment.method | translate }}</small>
+        @if (unpaidBadge(row)) {
+          <sp-status tone="warning" [dot]="false">{{ 'BOOKINGS.UNPAID' | translate }}</sp-status>
+        } @else if (row.payment.method === Method.Salon && row.payment.isPaid) {
+          <sp-status tone="success" [dot]="false">{{ 'BOOKINGS.PAID_BADGE' | translate }}</sp-status>
         }
       </span>
     </ng-template>

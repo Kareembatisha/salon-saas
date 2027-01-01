@@ -57,20 +57,14 @@ export interface ReportData {
     missedRate: number | null;
     missedRateChange: number | null;
     penaltiesTotal: number;
-    pointsUsed: number;
-    pointsDiscount: number;
-    /** Salon-wide, so null for someone limited to some branches. */
-    customersPointsBalance: number | null;
-    averageRating: number | null;
-    reviewsCount: number;
   };
   revenue: { granularity: RevenueGranularity; bars: { date: string; revenue: number; isClosed: boolean }[] };
   paymentMethods: { method: number; revenue: number; percent: number; bookingsCount: number }[];
-  /** Where the bookings were made: app, salon, phone, in that order. */
+  /** Where the bookings were made: old app, salon, phone, in that order. */
   sources: { source: number; revenue: number; percent: number; bookingsCount: number }[];
   mostBooked: (Named & { id: number; itemType: number; count: number })[];
   peakHours: PeakHours;
-  branches: (Named & { branchId: number; revenue: number; bookingsCount: number; missedRate: number | null; averageRating: number | null })[];
+  branches: (Named & { branchId: number; revenue: number; bookingsCount: number; missedRate: number | null })[];
 }
 
 export interface BarberReportRow {
@@ -80,8 +74,6 @@ export interface BarberReportRow {
   isActive: boolean;
   completedSessions: number;
   revenue: number;
-  averageRating: number | null;
-  reviewsCount: number;
   noShows: number;
 }
 

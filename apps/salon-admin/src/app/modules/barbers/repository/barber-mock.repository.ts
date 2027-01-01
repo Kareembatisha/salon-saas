@@ -101,7 +101,7 @@ export class BarberMockRepository implements BarberRepository {
     return this.db.bookings.some((booking) => {
       const start = new Date(booking.startAt);
       if (booking.barberId !== barberId || start.getTime() < Date.now()) return false;
-      if (booking.status !== BookingStatus.Confirmed && booking.status !== BookingStatus.AwaitingPayment) return false;
+      if (booking.status !== BookingStatus.Confirmed) return false;
       const day = cairoToday(start);
       if (day < fromDate || day > toDate) return false;
       const { time } = cairoNow(start);

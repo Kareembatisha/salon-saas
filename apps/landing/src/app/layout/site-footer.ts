@@ -10,7 +10,6 @@ import { COMMON, FOOTER } from '../content/landing.content';
         <img [src]="brand.wordmark" [alt]="common.brand" width="153" height="52" />
         <!-- Become links when the legal pages are written. -->
         <span>@for (item of t.legal; track item) { <span>{{ item }}</span> }</span>
-        <b>{{ t.customers }}</b>
         <small>© {{ year }} {{ common.brand }}</small>
       </div>
     </footer>
@@ -20,7 +19,6 @@ import { COMMON, FOOTER } from '../content/landing.content';
     .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
     .wrap > span { display: flex; gap: 16px; }
     img { height: 52px; width: auto; }
-    b { color: var(--lp-gold); }
     @media (max-width: 640px) { .wrap { justify-content: center; text-align: center; flex-direction: column; } }
   `,
 })

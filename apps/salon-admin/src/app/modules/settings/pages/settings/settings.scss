@@ -1,6 +1,6 @@
 @use 'variables' as v;
 
-// Two columns as drawn, however wide the screen: booking and payment, cancellation and points, customers and notifications.
+// Two columns as drawn, cancellation and booking, with the customers card across both.
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8,15 +8,8 @@
   gap: v.$space-4;
 }
 
-.caption {
-  margin: 0;
-  color: v.$text-muted;
-  font-size: v.$text-xs;
-  font-weight: v.$fw-medium;
-}
-
-.add {
-  justify-self: start;
+.wide {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: v.$bp-sm) {

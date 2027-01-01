@@ -35,8 +35,6 @@ export class BadgeCountersService {
         if (!data) return;
         this.state.set({
           bookings: data.todayBookingsCount,
-          'card-refunds': data.cardRefundIssuesCount,
-          reviews: data.lowRatingsCount,
         });
       });
 

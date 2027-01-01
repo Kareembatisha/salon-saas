@@ -17,9 +17,6 @@ import { PACKAGE_REPOSITORY } from './modules/packages/repository/package.reposi
 import { OfferApiRepository } from './modules/offers/repository/offer-api.repository';
 import { OFFER_REPOSITORY } from './modules/offers/repository/offer.repository';
 
-import { CouponApiRepository } from './modules/coupons/repository/coupon-api.repository';
-import { COUPON_REPOSITORY } from './modules/coupons/repository/coupon.repository';
-
 import { RoleApiRepository } from './modules/roles/repository/role-api.repository';
 import { ROLE_REPOSITORY } from './modules/roles/repository/role.repository';
 
@@ -34,12 +31,6 @@ import { BOOKING_REPOSITORY } from './modules/bookings/repository/booking.reposi
 
 import { CustomerApiRepository } from './modules/customers/repository/customer-api.repository';
 import { CUSTOMER_REPOSITORY } from './modules/customers/repository/customer.repository';
-
-import { CardRefundApiRepository } from './modules/card-refunds/repository/card-refund-api.repository';
-import { CARD_REFUND_REPOSITORY } from './modules/card-refunds/repository/card-refund.repository';
-
-import { ReviewApiRepository } from './modules/reviews/repository/review-api.repository';
-import { REVIEW_REPOSITORY } from './modules/reviews/repository/review.repository';
 
 import { OverviewApiRepository } from './modules/overview/repository/overview-api.repository';
 import { OVERVIEW_REPOSITORY } from './modules/overview/repository/overview.repository';
@@ -69,14 +60,11 @@ export const DATA_PROVIDERS: Provider[] = [
   { provide: SERVICE_REPOSITORY, useClass: ServiceApiRepository },
   { provide: PACKAGE_REPOSITORY, useClass: PackageApiRepository },
   { provide: OFFER_REPOSITORY, useClass: OfferApiRepository },
-  { provide: COUPON_REPOSITORY, useClass: CouponApiRepository },
   { provide: ROLE_REPOSITORY, useClass: RoleApiRepository },
   { provide: USER_REPOSITORY, useClass: UserApiRepository },
   { provide: BARBER_REPOSITORY, useClass: BarberApiRepository },
   { provide: BOOKING_REPOSITORY, useClass: BookingApiRepository },
   { provide: CUSTOMER_REPOSITORY, useClass: CustomerApiRepository },
-  { provide: CARD_REFUND_REPOSITORY, useClass: CardRefundApiRepository },
-  { provide: REVIEW_REPOSITORY, useClass: ReviewApiRepository },
   { provide: OVERVIEW_REPOSITORY, useClass: OverviewApiRepository },
   { provide: REPORT_REPOSITORY, useClass: ReportApiRepository },
   { provide: SETTINGS_REPOSITORY, useClass: SettingsApiRepository },

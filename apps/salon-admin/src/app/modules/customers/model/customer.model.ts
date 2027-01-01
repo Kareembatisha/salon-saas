@@ -32,7 +32,6 @@ export interface CustomerDetails {
   missedCount: number;
   lastMissedDate: string | null;
   bookingsCount: number;
-  pointsBalance: number;
   latestBookings: {
     id: number;
     bookingNumber: string;
@@ -40,30 +39,10 @@ export interface CustomerDetails {
     items: ItemName[];
     barber: { fullName: string };
     branch: { id: number; nameAr: string; nameEn: string };
-    /** The stars the customer gave the barber, when the visit was rated. */
-    rating: number | null;
     status: BookingStatus;
     isInProgress: boolean;
     totalPrice: number;
   }[];
-}
-
-export enum PointsEntryType {
-  Earned = 0,
-  Redeemed = 1,
-  Returned = 2,
-  Expired = 3,
-}
-
-export interface PointsEntry {
-  id: number;
-  type: PointsEntryType;
-  points: number;
-  bookingId: number | null;
-  bookingNumber: string | null;
-  /** When these points run out; null when they never do. */
-  expiresAt: string | null;
-  createdAt: string;
 }
 
 export interface CustomersQuery extends PageQuery {

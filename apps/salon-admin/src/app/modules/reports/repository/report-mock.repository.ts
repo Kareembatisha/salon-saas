@@ -61,7 +61,6 @@ export class ReportMockRepository implements ReportRepository {
       revenue: [24100, 17300, 6800][b.id - 1] ?? 0,
       bookingsCount: [205, 150, 57][b.id - 1] ?? 0,
       missedRate: [4, 6, 7][b.id - 1] ?? null,
-      averageRating: [4.7, 4.5, 4.4][b.id - 1] ?? null,
     }));
     const revenue = rows.reduce((sum, r) => sum + r.revenue, 0);
     const bookingsCount = rows.reduce((sum, r) => sum + r.bookingsCount, 0);
@@ -77,11 +76,6 @@ export class ReportMockRepository implements ReportRepository {
         missedRate: 5,
         missedRateChange: -1,
         penaltiesTotal: 540,
-        pointsUsed: 1200,
-        pointsDiscount: 120,
-        customersPointsBalance: 8400,
-        averageRating: 4.6,
-        reviewsCount: 180,
       },
       revenue: barsOf(period.from, period.to),
       paymentMethods: [
@@ -120,8 +114,6 @@ export class ReportMockRepository implements ReportRepository {
           isActive: b.isActive,
           completedSessions: Math.max(8, 124 - i * 13),
           revenue: Math.max(1200, 16800 - i * 1900),
-          averageRating: [4.8, 4.7, 4.6][i % 3],
-          reviewsCount: Math.max(4, 96 - i * 13),
           noShows: i % 4,
         })),
     );

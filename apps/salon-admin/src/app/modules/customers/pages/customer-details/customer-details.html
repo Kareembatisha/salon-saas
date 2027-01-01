@@ -26,86 +26,42 @@
     <div class="sp-stats">
       <sp-stat-card [label]="'CUSTOMERS.DONE_VISITS' | translate" [value]="c.visitsCount" />
       <sp-stat-card [label]="'CUSTOMERS.MISSED_BOOKINGS' | translate" [value]="c.missedCount" [hint]="c.lastMissedDate ? ('CUSTOMERS.LAST_MISSED' | translate: { date: when.date(c.lastMissedDate) }) : ''" />
-      <sp-stat-card [label]="'CUSTOMERS.POINTS_BALANCE' | translate" [value]="'CUSTOMERS.POINTS' | translate: { count: c.pointsBalance }" />
     </div>
     <p class="muted">{{ 'CUSTOMERS.ALL_BRANCHES_NOTE' | translate }}</p>
 
-    <div class="sp-tabs" role="group" [attr.aria-label]="c.fullName">
-      <button type="button" [attr.aria-pressed]="tab() === 'bookings'" (click)="tab.set('bookings')">{{ 'CUSTOMERS.TAB_BOOKINGS' | translate }}</button>
-      <button type="button" [attr.aria-pressed]="tab() === 'points'" (click)="tab.set('points')">{{ 'CUSTOMERS.TAB_POINTS' | translate }}</button>
-    </div>
-
-    @if (tab() === 'bookings') {
-      @if (c.latestBookings.length) {
-        <ul class="sp-card list">
-          @for (booking of c.latestBookings; track booking.id) {
-            <li>
-              <a class="row" [class.row--link]="canSeeBooking()" [routerLink]="canSeeBooking() ? [basePath(), c.id, 'bookings', booking.id] : null">
-                <span class="row__main">
-                  <strong><bdi>#{{ booking.bookingNumber }}</bdi> · {{ when.date(booking.startAt) }} {{ when.time(booking.startAt) }}</strong>
-                  <span class="muted">{{ services(booking.items) }} · {{ booking.barber.fullName }} · {{ name(booking.branch) }}</span>
-                </span>
-                <span class="row__end">
-                  @if (booking.rating) {
-                    <span class="sp-stars" role="img" [attr.aria-label]="'CUSTOMERS.RATED' | translate: { count: booking.rating }">{{ '★★★★★'.slice(0, booking.rating) }}{{ '☆☆☆☆☆'.slice(booking.rating) }}</span>
-                  }
-                  <span>{{ 'COMMON.MONEY' | translate: { amount: booking.totalPrice } }}</span>
-                  <sp-status [tone]="tone(booking.status, booking.isInProgress)">{{ label(booking.status, booking.isInProgress) | translate }}</sp-status>
-                </span>
-              </a>
-            </li>
-          }
-        </ul>
-      } @else {
-        <sp-state card [heading]="'BOOKINGS.EMPTY' | translate" />
-      }
-    } @else if (pointsState() === 'error') {
-      <sp-load-error [heading]="'CUSTOMERS.POINTS_ERROR' | translate" (retry)="loadPoints(pointsPage())" />
-    } @else if (pointsState() === 'loading') {
-      <div class="sp-card" aria-busy="true" [spSkeleton]="['8rem']"></div>
-    } @else if (points().length) {
+    @if (c.latestBookings.length) {
       <ul class="sp-card list">
-        @for (entry of points(); track entry.id) {
-          <li class="row">
-            <span class="row__main">
-              <strong>
-                @if (entry.bookingId && canSeeBooking()) {
-                  <a class="sp-link" [routerLink]="[basePath(), c.id, 'bookings', entry.bookingId]">{{ 'BOOKINGS.BOOKING' | translate }} <bdi>#{{ entry.bookingNumber }}</bdi></a> ·
-                } @else if (entry.bookingNumber) {
-                  {{ 'BOOKINGS.BOOKING' | translate }} <bdi>#{{ entry.bookingNumber }}</bdi> ·
-                }
-                {{ when.date(entry.createdAt) }}
-              </strong>
-              @if (entry.expiresAt) {
-                <span class="muted">{{ 'CUSTOMERS.EXPIRES' | translate: { date: when.date(entry.expiresAt) } }}</span>
-              }
-            </span>
-            <span class="row__end">
-              <sp-status [tone]="entry.type === Type.Earned ? 'success' : entry.type === Type.Redeemed ? 'warning' : 'neutral'">{{ 'CUSTOMERS.POINTS_TYPE_' + entry.type | translate }}</sp-status>
-              <strong><bdi>{{ entry.points > 0 ? '+' : '' }}{{ entry.points }}</bdi></strong>
-            </span>
+        @for (booking of c.latestBookings; track booking.id) {
+          <li>
+            <a class="row" [class.row--link]="canSeeBooking()" [routerLink]="canSeeBooking() ? ['/customers', c.id, 'bookings', booking.id] : null">
+              <span class="row__main">
+                <strong><bdi>#{{ booking.bookingNumber }}</bdi> · {{ when.date(booking.startAt) }} {{ when.time(booking.startAt) }}</strong>
+                <span class="muted">{{ services(booking.items) }} · {{ booking.barber.fullName }} · {{ name(booking.branch) }}</span>
+              </span>
+              <span class="row__end">
+                <span>{{ 'COMMON.MONEY' | translate: { amount: booking.totalPrice } }}</span>
+                <sp-status [tone]="tone(booking.status, booking.isInProgress)">{{ label(booking.status, booking.isInProgress) | translate }}</sp-status>
+              </span>
+            </a>
           </li>
         }
       </ul>
-      @if (pointsPages() > 1) {
-        <p-paginator [rows]="20" [totalRecords]="pointsTotal()" [first]="(pointsPage() - 1) * 20" (onPageChange)="loadPoints(($event.page ?? 0) + 1)" />
-      }
     } @else {
-      <sp-state card [heading]="'CUSTOMERS.NO_POINTS' | translate" />
+      <sp-state card [heading]="'BOOKINGS.EMPTY' | translate" />
     }
   } @else {
     <sp-page-state
       [failed]="failed()"
       [missingTitle]="'CUSTOMERS.NOT_FOUND' | translate"
       [missingText]="'CUSTOMERS.NOT_FOUND_TEXT' | translate"
-      [backLink]="parent().link"
-      [backLabel]="'CUSTOMERS.BACK_TO' | translate: { list: parent().label }"
+      backLink="/customers"
+      [backLabel]="'CUSTOMERS.BACK_TO' | translate: { list: 'CUSTOMERS.TITLE' | translate }"
       (retry)="load()"
     >
       <div class="sp-page" aria-busy="true">
         <div class="sp-card" [spSkeleton]="[['12rem', '1.5rem'], ['16rem', '0.75rem']]"></div>
         <div class="sp-stats">
-          @for (stat of [1, 2, 3]; track stat) {
+          @for (stat of [1, 2]; track stat) {
             <div class="sp-card" [spSkeleton]="[['40%', '0.75rem'], ['30%', '1.5rem']]"></div>
           }
         </div>

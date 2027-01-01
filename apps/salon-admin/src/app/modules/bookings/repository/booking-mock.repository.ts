@@ -16,10 +16,8 @@ import {
   CANCEL_REASON_MAX,
   CUSTOMER_NAME_MAX,
   CancelReason,
-  CardPaymentStatus,
   NewBooking,
   PaymentMethod,
-  RefundStatus,
   SlotsRequest,
 } from '../model/booking.model';
 import { bookingDay, bookingEnd, salonInstant, salonWallTime } from '../utils/booking-time';
@@ -30,7 +28,6 @@ const START_EARLY_MS = 15 * 60_000;
 const SLOT_MINUTES = 30;
 /** The mock keeps no rota, so these are the barbers who are off today. */
 const OFF_TODAY = [11, 12];
-const RATINGS = [4.9, 4.8, 4.7, 4.6, null];
 /** Who is signed in, as far as the mock goes. */
 const EMPLOYEE = 'أحمد سامي';
 
@@ -45,9 +42,7 @@ export class BookingMockRepository implements BookingRepository {
   list(query: BookingsQuery) {
     const today = cairoToday();
     const tab = query.tab ?? BookingTab.All;
-    // Never listed: the customer has not paid yet, or ran out of time to.
-    const listed = this.db.bookings.filter((b) => b.status !== BookingStatus.AwaitingPayment && b.status !== BookingStatus.PaymentExpired);
-    const scoped = listed.filter((b) => (query.branchId === undefined || b.branchId === query.branchId) && (query.customerId === undefined || b.customerId === query.customerId) && (query.couponId === undefined || b.couponId === query.couponId));
+    const scoped = this.db.bookings.filter((b) => (query.branchId === undefined || b.branchId === query.branchId) && (query.customerId === undefined || b.customerId === query.customerId));
     const soonestFirst = tab === BookingTab.Today || tab === BookingTab.Upcoming;
     const rows = scoped
       .filter((b) => tab === BookingTab.All || (tab === BookingTab.Today ? bookingDay(b.startAt) === today : this.upcoming(b) === (tab === BookingTab.Upcoming)))
@@ -61,7 +56,7 @@ export class BookingMockRepository implements BookingRepository {
         return matches(query.search, b.bookingNumber, customer.fullName, customer.phoneNumber);
       })
       .sort((a, b) => (soonestFirst ? a.startAt.localeCompare(b.startAt) : b.startAt.localeCompare(a.startAt)))
-      .map((b) => ({ ...this.db.bookingRow(b), refund: this.refundOf(b) }));
+      .map((b) => this.db.bookingRow(b));
     return replyPage(rows, query, { todayCount: scoped.filter((b) => bookingDay(b.startAt) === today).length });
   }
 
@@ -75,32 +70,13 @@ export class BookingMockRepository implements BookingRepository {
     const branch = this.db.branch(booking.branchId)!;
     const history = booking.customerId === null ? null : this.db.bookings.filter((item) => item.customerId === booking.customerId);
     const subtotal = items.reduce((sum, item) => sum + item.price, 0);
-    const failedRefund = this.db.refunds.find((r) => r.bookingId === booking.id);
-    const refund = this.refundOf(booking);
-    const byPoints = booking.method === PaymentMethod.Points;
-    const sent = refund && !failedRefund;
     const atSalon = booking.method === PaymentMethod.Salon;
-    const card = byPoints || atSalon
-      ? null
-      : {
-          paymentId: failedRefund?.paymentId ?? booking.id + 100,
-          reference: `SB-${booking.bookingNumber}`,
-          transactionId: 900000 + booking.id,
-          cardBrand: booking.method === PaymentMethod.Card ? 'Visa' : 'Wallet',
-          cardLast4: '4242',
-          paidAt: booking.startAt,
-          status: failedRefund ? CardPaymentStatus.RefundFailed : sent ? CardPaymentStatus.Refunded : CardPaymentStatus.Paid,
-          refundAmount: refund?.amount ?? null,
-          refundedAt: sent ? booking.startAt : null,
-          failureMessage: failedRefund?.failureMessage ?? null,
-        };
     const cancelled = booking.status === BookingStatus.Cancelled;
     const started = booking.isInProgress;
     return reply({
       ...row,
       startedAt: started ? booking.startAt : null,
       createdByName: booking.createdByName ?? null,
-      refund,
       cancellation: cancelled
         ? {
             cancelledAt: booking.startAt,
@@ -111,13 +87,15 @@ export class BookingMockRepository implements BookingRepository {
           }
         : null,
       durationMinutes,
-      barber: { id: booking.barberId, fullName: barber?.fullName ?? '', averageRating: 4.6 },
+      barber: { id: booking.barberId, fullName: barber?.fullName ?? '' },
       chair: { id: 1, name: 'كرسي 1' },
       branch: { id: branch.id, nameAr: branch.nameAr, nameEn: branch.nameEn },
       items,
-      payment: { ...row.payment, subtotal, couponCode: null, couponDiscount: 0, pointsUsed: byPoints ? subtotal : 0, pointsDiscount: byPoints ? subtotal : 0, card,
-        // Card, wallet and points bookings were paid as they were made.
-        paidAt: atSalon ? (booking.paidAt ?? null) : (card?.paidAt ?? null),
+      payment: {
+        ...row.payment,
+        subtotal,
+        // Card and wallet bookings are old app ones, paid as they were made.
+        paidAt: atSalon ? (booking.paidAt ?? null) : booking.startAt,
         paidByName: atSalon ? (booking.paidByName ?? null) : null,
       },
       customer: {
@@ -132,8 +110,6 @@ export class BookingMockRepository implements BookingRepository {
         canNoShow: this.allowed(booking, 'canNoShow'),
         canCancel: this.allowed(booking, 'canCancel'),
         canReassign: this.allowed(booking, 'canReassign'),
-        canRetryCardRefund: !!failedRefund && !failedRefund.manualRefundOnly,
-        canMarkCardRefunded: !!failedRefund,
         canMarkPaid: this.payable(booking) && !booking.paidAt,
         canUndoPayment: this.payable(booking) && !!booking.paidAt,
       },
@@ -201,12 +177,10 @@ export class BookingMockRepository implements BookingRepository {
     }
     const barbers = this.db.barbers
       .filter((b) => b.branchId === request.branchId && b.isActive)
-      .map((b, index) => ({
+      .map((b) => ({
         id: b.id,
         fullName: b.fullName,
         imageUrl: b.imageUrl,
-        averageRating: RATINGS[index % RATINGS.length],
-        reviewsCount: RATINGS[index % RATINGS.length] === null ? 0 : 40 - index * 3,
         status: OFF_TODAY.includes(b.id)
           ? BarberAvailability.NotWorking
           : this.busy(b.id, request.startAt, basket.durationMinutes)
@@ -332,7 +306,7 @@ export class BookingMockRepository implements BookingRepository {
     for (let index = 0, startAt = open; later(startAt, durationMinutes) <= close; index++, startAt = later(open, index * SLOT_MINUTES)) {
       if (startAt <= now) continue;
       const free = this.db.barbers.some((b) => b.branchId === branchId && b.isActive && !OFF_TODAY.includes(b.id) && !this.busy(b.id, startAt, durationMinutes));
-      // Every seventh is taken from the app, so a booked time can be seen.
+      // Every seventh is taken, so a booked time can be seen.
       slots.push({ startAt, endAt: later(startAt, durationMinutes), isAvailable: free && index % 7 !== 3 });
     }
     return slots;
@@ -353,16 +327,6 @@ export class BookingMockRepository implements BookingRepository {
   /** Confirmed and not over yet. */
   private upcoming(booking: MockBooking) {
     return booking.status === BookingStatus.Confirmed && bookingEnd(booking.startAt, this.durationOf(booking)) > new Date().toISOString();
-  }
-
-  /** A cancellation gives the price back; a missed booking keeps the fee. Points are not money. */
-  private refundOf(booking: MockBooking) {
-    const cancelled = booking.status === BookingStatus.Cancelled;
-    if ((!cancelled && booking.status !== BookingStatus.NoShow) || booking.method === PaymentMethod.Points || booking.method === PaymentMethod.Salon) return null;
-    const total = this.db.bookingRow(booking).payment.totalPrice;
-    const feeAmount = cancelled ? null : (total * this.db.noShowFeePercent) / 100;
-    const failed = this.db.refunds.some((r) => r.bookingId === booking.id);
-    return { status: failed ? RefundStatus.Waiting : RefundStatus.Sent, amount: total - (feeAmount ?? 0), feeAmount };
   }
 
   private change(id: number, action: 'canStart' | 'canComplete' | 'canNoShow' | 'canCancel' | 'canReassign', patch: Partial<MockBooking>) {

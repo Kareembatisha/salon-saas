@@ -21,9 +21,6 @@ import { PACKAGE_REPOSITORY } from './modules/packages/repository/package.reposi
 import { OfferMockRepository } from './modules/offers/repository/offer-mock.repository';
 import { OFFER_REPOSITORY } from './modules/offers/repository/offer.repository';
 
-import { CouponMockRepository } from './modules/coupons/repository/coupon-mock.repository';
-import { COUPON_REPOSITORY } from './modules/coupons/repository/coupon.repository';
-
 import { RoleMockRepository } from './modules/roles/repository/role-mock.repository';
 import { ROLE_REPOSITORY } from './modules/roles/repository/role.repository';
 
@@ -38,12 +35,6 @@ import { BOOKING_REPOSITORY } from './modules/bookings/repository/booking.reposi
 
 import { CustomerMockRepository } from './modules/customers/repository/customer-mock.repository';
 import { CUSTOMER_REPOSITORY } from './modules/customers/repository/customer.repository';
-
-import { CardRefundMockRepository } from './modules/card-refunds/repository/card-refund-mock.repository';
-import { CARD_REFUND_REPOSITORY } from './modules/card-refunds/repository/card-refund.repository';
-
-import { ReviewMockRepository } from './modules/reviews/repository/review-mock.repository';
-import { REVIEW_REPOSITORY } from './modules/reviews/repository/review.repository';
 
 import { OverviewMockRepository } from './modules/overview/repository/overview-mock.repository';
 import { OVERVIEW_REPOSITORY } from './modules/overview/repository/overview.repository';
@@ -75,14 +66,11 @@ export const DATA_PROVIDERS: Provider[] = [
   { provide: SERVICE_REPOSITORY, useClass: ServiceMockRepository },
   { provide: PACKAGE_REPOSITORY, useClass: PackageMockRepository },
   { provide: OFFER_REPOSITORY, useClass: OfferMockRepository },
-  { provide: COUPON_REPOSITORY, useClass: CouponMockRepository },
   { provide: ROLE_REPOSITORY, useClass: RoleMockRepository },
   { provide: USER_REPOSITORY, useClass: UserMockRepository },
   { provide: BARBER_REPOSITORY, useClass: BarberMockRepository },
   { provide: BOOKING_REPOSITORY, useClass: BookingMockRepository },
   { provide: CUSTOMER_REPOSITORY, useClass: CustomerMockRepository },
-  { provide: CARD_REFUND_REPOSITORY, useClass: CardRefundMockRepository },
-  { provide: REVIEW_REPOSITORY, useClass: ReviewMockRepository },
   { provide: OVERVIEW_REPOSITORY, useClass: OverviewMockRepository },
   { provide: REPORT_REPOSITORY, useClass: ReportMockRepository },
   { provide: SETTINGS_REPOSITORY, useClass: SettingsMockRepository },

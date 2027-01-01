@@ -5,8 +5,6 @@ export enum BookingStatus {
   Completed = 4,
   NoShow = 5,
   Cancelled = 6,
-  AwaitingPayment = 7,
-  PaymentExpired = 8,
 }
 
 export enum PaymentMethod {
@@ -48,36 +46,12 @@ export enum CancelReason {
   Other = 3,
 }
 
-export enum CardPaymentStatus {
-  Paid = 1,
-  Refunded = 3,
-  RefundFailed = 4,
-}
-
-export enum RefundStatus {
-  Waiting = 0,
-  Sent = 1,
-}
-
 /** The list's tabs, as the API numbers them. */
 export enum BookingTab {
   All = 0,
   Today = 1,
   Upcoming = 2,
   Past = 3,
-}
-
-export interface CardPayment {
-  paymentId: number;
-  reference: string;
-  transactionId: number;
-  cardBrand: string;
-  cardLast4: string;
-  paidAt: string;
-  status: CardPaymentStatus;
-  refundAmount: number | null;
-  refundedAt: string | null;
-  failureMessage: string | null;
 }
 
 /** The longest reason the API accepts when the salon cancels. */
@@ -115,14 +89,6 @@ export interface BookingListItem {
   isInProgress: boolean;
   /** `isPaid` is false only for a booking paid at the salon and not recorded yet. */
   payment: { method: PaymentMethod; totalPrice: number; isPaid: boolean };
-  refund: BookingRefund | null;
-}
-
-/** Money owed back after a cancellation or a missed booking. */
-export interface BookingRefund {
-  status: RefundStatus;
-  amount: number;
-  feeAmount: number | null;
 }
 
 export interface BookingDetails extends Omit<BookingListItem, 'customer' | 'barber' | 'items' | 'payment'> {
@@ -130,7 +96,7 @@ export interface BookingDetails extends Omit<BookingListItem, 'customer' | 'barb
   /** The employee who made it; null for app bookings. */
   createdByName: string | null;
   durationMinutes: number;
-  barber: { id: number; fullName: string; averageRating: number | null };
+  barber: { id: number; fullName: string };
   chair: { id: number; name: string };
   branch: { id: number; nameAr: string; nameEn: string };
   items: (ItemName & { durationMinutes: number; price: number })[];
@@ -138,14 +104,9 @@ export interface BookingDetails extends Omit<BookingListItem, 'customer' | 'barb
     method: PaymentMethod;
     totalPrice: number;
     subtotal: number;
-    couponCode: string | null;
-    couponDiscount: number;
-    pointsUsed: number;
-    pointsDiscount: number;
-    card: CardPayment | null;
     isPaid: boolean;
     paidAt: string | null;
-    /** The employee who recorded it; null for online payments. */
+    /** The employee who recorded it; null for old app payments. */
     paidByName: string | null;
   };
   cancellation: Cancellation | null;
@@ -157,8 +118,6 @@ export interface BookingDetails extends Omit<BookingListItem, 'customer' | 'barb
     canNoShow: boolean;
     canCancel: boolean;
     canReassign: boolean;
-    canRetryCardRefund: boolean;
-    canMarkCardRefunded: boolean;
     canMarkPaid: boolean;
     canUndoPayment: boolean;
   };
@@ -169,7 +128,6 @@ export interface BookingsQuery extends PageQuery {
   branchId?: number;
   customerId?: number;
   barberId?: number;
-  couponId?: number;
   statuses?: BookingStatus[];
   paymentMethods?: PaymentMethod[];
   sources?: BookingSource[];
@@ -228,8 +186,6 @@ export interface BookableBarber {
   id: number;
   fullName: string;
   imageUrl: string | null;
-  averageRating: number | null;
-  reviewsCount: number;
   status: BarberAvailability;
 }
 

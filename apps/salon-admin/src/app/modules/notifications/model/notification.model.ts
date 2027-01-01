@@ -3,8 +3,6 @@ import { PageQuery } from '@shared/core/list/list-service';
 export enum NotificationType {
   NewBooking = 3,
   BookingCancelledByCustomer = 4,
-  CardRefundFailed = 6,
-  LowRating = 7,
   NewSupportMessage = 8,
 }
 
@@ -27,7 +25,6 @@ export interface NotificationItem {
   branchNameEn: string | null;
   bookingId: number | null;
   bookingNumber: string | null;
-  cardPaymentId: number | null;
   supportMessageId: number | null;
   state: NotificationState;
   /** The staff member who resolved it. */

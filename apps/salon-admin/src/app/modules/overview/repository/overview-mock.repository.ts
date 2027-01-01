@@ -51,7 +51,6 @@ export class OverviewMockRepository implements OverviewRepository {
       }));
 
     const branch = this.db.branch(branchId)!;
-    const refunds = this.db.refunds.filter((r) => r.branchId === branchId);
     const chairs = this.db.chairs.filter((c) => c.branchId === branchId && c.isActive).length;
     const barbers = this.db.barbers.filter((b) => b.branchId === branchId && b.isActive);
     const count = (status: BookingStatus) => today.filter((b) => b.status === status).length;
@@ -81,15 +80,9 @@ export class OverviewMockRepository implements OverviewRepository {
         missedCount: missed,
         weekMissedRate: 8,
         weekMissedRateChange: -2,
-        averageRating: 4.7,
-        reviewsCount: this.db.reviews.length,
       },
       inSession,
       next,
-      needsAction: {
-        cardRefundIssues: { count: refunds.length, amount: refunds.reduce((sum, r) => sum + r.amount, 0) },
-        lowRatings: { count: this.db.reviews.filter((r) => r.branchId === branchId && (r.barberRating <= 2 || r.branchRating <= 2) && !r.isHidden).length, days: 7 },
-      },
       chairs: { total: chairs, busy: Math.min(chairs, inSession.length) },
       barbers: {
         presentCount: barbers.filter((b) => !OFF_TODAY.has(b.id)).length,
@@ -111,11 +104,8 @@ export class OverviewMockRepository implements OverviewRepository {
   counters(branchId?: number) {
     const inBranch = <T extends { branchId: number }>(rows: T[]) => (branchId === undefined ? rows : rows.filter((row) => row.branchId === branchId));
     const today = new Date().toDateString();
-    const weekAgo = Date.now() - 7 * 24 * 60 * MINUTE;
     return reply<OverviewCounters>({
       todayBookingsCount: inBranch(this.db.bookings).filter((b) => b.status !== BookingStatus.Cancelled && new Date(b.startAt).toDateString() === today).length,
-      lowRatingsCount: inBranch(this.db.reviews).filter((r) => (r.barberRating <= 2 || r.branchRating <= 2) && !r.isHidden).length,
-      cardRefundIssuesCount: inBranch(this.db.refunds).length,
     });
   }
 

@@ -4,7 +4,7 @@ import { SILENT_ERRORS } from '@shared/core/interceptors/error.interceptor';
 import { API_CONFIG } from '@shared/core/http/api-config';
 import { ApiResponse } from '@shared/model/api-response.model';
 import { toParams } from '@shared/utils/query';
-import { CustomerDetails, CustomerListItem, CustomersQuery, PointsEntry } from '../model/customer.model';
+import { CustomerDetails, CustomerListItem, CustomersQuery } from '../model/customer.model';
 import { CustomerRepository } from './customer.repository';
 
 /** The customer page says what went wrong itself, so no toast is added. */
@@ -23,7 +23,4 @@ export class CustomerApiRepository implements CustomerRepository {
     return this.http.get<ApiResponse<CustomerDetails>>(`${this.url}/${id}`, { context: silent() });
   }
 
-  points(id: number, pageNumber: number) {
-    return this.http.get<ApiResponse<PointsEntry[]>>(`${this.url}/${id}/points`, { params: toParams({ pageNumber, pageSize: 20 }), context: silent() });
-  }
 }

@@ -51,22 +51,12 @@
   </ul>
 </section>
 
-<div class="figures">
-  <div class="figure">
-    <span class="muted">{{ 'OVERVIEW.MISSED_RATE' | translate }}</span>
-    <strong>{{ summary.weekMissedRate === null ? '—' : summary.weekMissedRate + '%' }}</strong>
-    @if (summary.weekMissedRateChange !== null) {
-      <small [class.worse]="summary.weekMissedRateChange > 0"><bdi dir="ltr">{{ signed(summary.weekMissedRateChange) }}</bdi> {{ 'OVERVIEW.POINTS' | translate }}</small>
-    }
-  </div>
-  <div class="figure">
-    <span class="muted">{{ 'OVERVIEW.RATING' | translate }}</span>
-    <strong><bdi dir="ltr">{{ summary.averageRating === null ? '—' : summary.averageRating + ' / 5' }}</bdi></strong>
-  </div>
-  <div class="figure">
-    <span class="muted">{{ 'OVERVIEW.REVIEWS' | translate }}</span>
-    <strong>{{ summary.reviewsCount }}</strong>
-  </div>
+<div class="figure">
+  <span class="muted">{{ 'OVERVIEW.MISSED_RATE' | translate }}</span>
+  <strong>{{ summary.weekMissedRate === null ? '—' : summary.weekMissedRate + '%' }}</strong>
+  @if (summary.weekMissedRateChange !== null) {
+    <small [class.worse]="summary.weekMissedRateChange > 0"><bdi dir="ltr">{{ signed(summary.weekMissedRateChange) }}</bdi> {{ 'OVERVIEW.POINTS' | translate }}</small>
+  }
 </div>
 
 <section class="sp-card">

@@ -77,88 +77,6 @@
   font-weight: v.$fw-medium;
 }
 
-.attention {
-  display: flex;
-  flex-wrap: wrap;
-  gap: v.$space-3;
-
-  &:empty {
-    display: none;
-  }
-}
-
-.clear {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: v.$space-2;
-  margin: 0;
-  padding: v.$space-3 v.$space-4;
-  border-radius: v.$radius-lg;
-  background: v.$success-bg;
-  color: v.$success-text;
-  font-weight: v.$fw-medium;
-}
-
-.chip {
-  display: flex;
-  flex: 1 1 280px;
-  align-items: center;
-  gap: v.$space-3;
-  padding: v.$space-3 v.$space-4;
-  border: 1px solid v.$border;
-  border-radius: v.$radius-lg;
-  background: v.$surface;
-  color: v.$text;
-  text-decoration: none;
-
-  &__icon {
-    padding: v.$space-2;
-    border-radius: v.$radius-md;
-  }
-
-  &__count {
-    font-size: v.$text-xl;
-  }
-
-  &__text {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-
-    small {
-      color: v.$text-muted;
-      font-size: v.$text-xs;
-    }
-  }
-
-  &__go {
-    color: v.$text-muted;
-  }
-
-  &--danger &__icon {
-    background: v.$danger-bg;
-    color: v.$danger-text;
-  }
-
-  &--danger &__count {
-    color: v.$danger-text;
-  }
-
-  &--warning &__icon {
-    background: v.$warning-bg;
-    color: v.$warning-text;
-  }
-
-  &--warning &__count {
-    color: v.$warning-text;
-  }
-}
-
-:host-context([dir='ltr']) .chip__go {
-  transform: scaleX(-1);
-}
-
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 328px;
@@ -233,9 +151,6 @@
 .sk {
   border-radius: v.$radius-lg;
 
-  &--chip {
-    flex: 1 1 280px;
-  }
 }
 
 @container (max-width: 760px) {

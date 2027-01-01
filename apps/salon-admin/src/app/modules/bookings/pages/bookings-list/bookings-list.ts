@@ -40,10 +40,6 @@ export class BookingsList {
 
   /** From a customer's page: all of that customer's bookings. */
   readonly customerId = input<string>();
-  readonly couponId = input<string>();
-  /** The coupon's code, to name it above its bookings. */
-  readonly code = input<string>();
-
   protected readonly when = dateLabels();
   protected readonly tone = statusTone;
   protected readonly label = statusKey;
@@ -67,7 +63,7 @@ export class BookingsList {
   protected readonly unpaid = signal(0);
   protected readonly unpaidOnly = computed(() => !!this.service.query().completedUnpaid);
   protected readonly methods = computed(() =>
-    [PaymentMethod.Card, PaymentMethod.Wallet, PaymentMethod.Points, PaymentMethod.Salon].map((value) => ({ value, label: this.t(`BOOKINGS.METHOD_${value}`) })),
+    [PaymentMethod.Card, PaymentMethod.Wallet, PaymentMethod.Salon].map((value) => ({ value, label: this.t(`BOOKINGS.METHOD_${value}`) })),
   );
   protected readonly columns = computed<Column[]>(() => [
     { key: 'startAt', label: this.t('BOOKINGS.HOUR'), role: 'title' },
@@ -91,13 +87,12 @@ export class BookingsList {
   constructor() {
     effect(() => {
       const customer = this.customerId();
-      const coupon = this.couponId();
       const selected = this.branches.selected()?.id;
       untracked(() => {
-        // One customer's or one coupon's bookings are looked at across every branch.
-        const branchId = customer || coupon ? undefined : selected;
-        const tab = customer || coupon ? BookingTab.All : this.tab();
-        this.service.setFilters({ tab, branchId, customerId: customer ? Number(customer) : undefined, couponId: coupon ? Number(coupon) : undefined, barberId: undefined });
+        // One customer's bookings are looked at across every branch.
+        const branchId = customer ? undefined : selected;
+        const tab = customer ? BookingTab.All : this.tab();
+        this.service.setFilters({ tab, branchId, customerId: customer ? Number(customer) : undefined, barberId: undefined });
         this.service.unpaidCount(branchId).subscribe(({ meta }) => this.unpaid.set(meta?.totalCount ?? 0));
         this.barberRepository
           .list({ pageNumber: 1, pageSize: 100, branchId: selected })

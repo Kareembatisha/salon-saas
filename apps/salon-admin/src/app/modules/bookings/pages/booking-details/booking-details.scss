@@ -219,10 +219,6 @@ small {
   font-size: v.$text-sm;
 }
 
-.invoice .discount {
-  color: v.$success-text;
-}
-
 .invoice__total {
   font-weight: v.$fw-bold;
 
@@ -231,24 +227,9 @@ small {
   }
 }
 
-.failure {
-  color: v.$danger-text;
-  font-size: v.$text-sm;
-}
-
 .stack {
   display: grid;
   gap: v.$space-2;
-}
-
-summary {
-  color: v.$primary-soft-text;
-  font-size: v.$text-sm;
-  cursor: pointer;
-
-  & + dl {
-    margin-block-start: v.$space-3;
-  }
 }
 
 .panel-actions {

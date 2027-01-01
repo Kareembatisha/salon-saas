@@ -63,15 +63,6 @@
               | {{ 'BOOKINGS.CANCEL_REASON' | translate }}: {{ 'BOOKINGS.REASON_' + c.reason | translate }}
             }
           </span>
-          @if (b.refund; as refund) {
-            <strong>
-              @if (b.payment.card?.status === CardStatus.RefundFailed) {
-                {{ 'BOOKINGS.REFUND_NOT_RETURNED' | translate: { amount: refund.amount } }}
-              } @else {
-                {{ 'BOOKINGS.REFUND' | translate }} {{ 'COMMON.MONEY' | translate: { amount: refund.amount } }} · {{ 'BOOKINGS.REFUND_STATUS_' + refund.status | translate }}
-              }
-            </strong>
-          }
         </div>
       }
 
@@ -80,9 +71,6 @@
           <dt>{{ 'BARBERS.BARBER' | translate }}</dt>
           <dd>
             {{ b.barber.fullName }}
-            @if (b.barber.averageRating !== null) {
-              <span class="sp-stars">★</span> <bdi>{{ b.barber.averageRating }}</bdi>
-            }
           </dd>
         </div>
         <div>
@@ -134,22 +122,11 @@
             </button>
           }
           <ul class="invoice__sums">
-            @if (b.payment.couponDiscount || b.payment.pointsDiscount) {
+            @if (b.payment.subtotal > b.payment.totalPrice) {
+              <!-- Only an old app booking was sold below its price. -->
               <li class="muted">
                 <span>{{ 'BOOKINGS.SUBTOTAL' | translate }}</span>
                 <span>{{ 'COMMON.MONEY' | translate: { amount: b.payment.subtotal } }}</span>
-              </li>
-            }
-            @if (b.payment.couponDiscount) {
-              <li class="discount">
-                <span>{{ 'COUPONS.COUPON' | translate }} <bdi>{{ b.payment.couponCode }}</bdi></span>
-                <bdi>{{ 'COMMON.MONEY' | translate: { amount: -b.payment.couponDiscount } }}</bdi>
-              </li>
-            }
-            @if (b.payment.pointsDiscount) {
-              <li class="discount">
-                <span>{{ 'BOOKINGS.METHOD_2' | translate }}</span>
-                <bdi>{{ 'COMMON.MONEY' | translate: { amount: -b.payment.pointsDiscount } }}</bdi>
               </li>
             }
             <li class="invoice__total">
@@ -230,62 +207,6 @@
           </section>
         }
 
-        @if (b.payment.card; as card) {
-          <section class="sp-card">
-            <div class="sp-section-head">
-              <h2>{{ (b.payment.method === 1 ? 'BOOKINGS.WALLET_PAYMENT' : 'BOOKINGS.CARD_PAYMENT') | translate }}</h2>
-              <sp-status [tone]="cardTones[card.status]">{{ 'BOOKINGS.CARD_STATUS_' + card.status | translate }}</sp-status>
-            </div>
-            <p class="row">
-              <span class="muted">{{ 'BOOKINGS.CARD' | translate }}</span>
-              <bdi>{{ card.cardBrand }} •••• {{ card.cardLast4 }}</bdi>
-            </p>
-            @if (b.status === Status.NoShow && b.refund; as refund) {
-              <p class="row">
-                <span class="muted">{{ 'BOOKINGS.PAID' | translate }}</span>
-                <span>{{ 'COMMON.MONEY' | translate: { amount: refund.amount + (refund.feeAmount ?? 0) } }}</span>
-              </p>
-              <p class="row">
-                <span class="muted">{{ 'BOOKINGS.NO_SHOW_FEE' | translate }}</span>
-                <span>{{ 'COMMON.MONEY' | translate: { amount: refund.feeAmount ?? 0 } }}</span>
-              </p>
-              <p class="row">
-                <span class="muted">{{ 'BOOKINGS.REFUND' | translate }} · {{ 'BOOKINGS.REFUND_STATUS_' + refund.status | translate }}</span>
-                <strong>{{ 'COMMON.MONEY' | translate: { amount: refund.amount } }}</strong>
-              </p>
-            }
-            @if (card.failureMessage) {
-              <p class="failure"><bdi>{{ card.failureMessage }}</bdi></p>
-            }
-            <span class="stack" *appCan="can.Manage">
-              @if (b.actions.canRetryCardRefund) {
-                <p-button [fluid]="true" [label]="'BOOKINGS.RETRY_REFUND' | translate" [loading]="busy()" (onClick)="retryRefund(card.paymentId)" />
-              }
-              @if (b.actions.canMarkCardRefunded) {
-                <p-button [fluid]="true" severity="secondary" [outlined]="true" [label]="'BOOKINGS.MARK_REFUNDED' | translate" (onClick)="markRefunded(card.paymentId)" />
-              }
-            </span>
-            <details>
-              <summary>{{ 'BOOKINGS.PAYMENT_DETAILS' | translate }}</summary>
-              <dl class="sp-facts">
-                <dt>{{ 'BOOKINGS.REFERENCE' | translate }}</dt>
-                <dd><bdi>{{ card.reference }}</bdi></dd>
-                <dt>{{ 'BOOKINGS.TRANSACTION' | translate }}</dt>
-                <dd><bdi>{{ card.transactionId }}</bdi></dd>
-                <dt>{{ 'BOOKINGS.PAID_AT' | translate }}</dt>
-                <dd>{{ when.date(card.paidAt) }} · {{ when.time(card.paidAt) }}</dd>
-                @if (card.refundAmount !== null) {
-                  <dt>{{ 'BOOKINGS.REFUND_AMOUNT' | translate }}</dt>
-                  <dd>{{ 'COMMON.MONEY' | translate: { amount: card.refundAmount } }}</dd>
-                }
-                @if (card.refundedAt) {
-                  <dt>{{ 'BOOKINGS.REFUNDED_AT' | translate }}</dt>
-                  <dd>{{ when.date(card.refundedAt) }}</dd>
-                }
-              </dl>
-            </details>
-          </section>
-        }
       </div>
     </div>
 

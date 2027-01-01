@@ -11,14 +11,11 @@ const PAGES: Record<string, () => Promise<Type<unknown>>> = {
   services: () => import('./services/pages/services-list/services-list').then((m) => m.ServicesList),
   packages: () => import('./packages/pages/packages-list/packages-list').then((m) => m.PackagesList),
   offers: () => import('./offers/pages/offers-list/offers-list').then((m) => m.OffersList),
-  coupons: () => import('./coupons/pages/coupons-list/coupons-list').then((m) => m.CouponsList),
   users: () => import('./users/pages/users-list/users-list').then((m) => m.UsersList),
   roles: () => import('./roles/pages/roles-list/roles-list').then((m) => m.RolesList),
   barbers: () => import('./barbers/pages/barbers-list/barbers-list').then((m) => m.BarbersList),
   bookings: () => import('./bookings/pages/bookings-list/bookings-list').then((m) => m.BookingsList),
   customers: () => import('./customers/pages/customers-list/customers-list').then((m) => m.CustomersList),
-  'card-refunds': () => import('./card-refunds/pages/card-refunds-list/card-refunds-list').then((m) => m.CardRefundsList),
-  reviews: () => import('./reviews/pages/reviews-list/reviews-list').then((m) => m.ReviewsList),
   overview: () => import('./overview/pages/overview/overview').then((m) => m.Overview),
   reports: () => import('./reports/pages/reports/reports').then((m) => m.Reports),
   settings: () => import('./settings/pages/settings/settings').then((m) => m.Settings),
@@ -66,8 +63,6 @@ const branchForm = () => import('./branches/pages/branches-form/branches-form').
 
 const serviceForm = () => import('./services/pages/services-form/services-form').then((m) => m.ServicesForm);
 
-const couponForm = () => import('./coupons/pages/coupons-form/coupons-form').then((m) => m.CouponsForm);
-
 const bookingDetails = () => import('./bookings/pages/booking-details/booking-details').then((m) => m.BookingDetails);
 
 const customerDetails = () => import('./customers/pages/customer-details/customer-details').then((m) => m.CustomerDetails);
@@ -79,18 +74,10 @@ const detailPages: Routes = [
   child('support/contact', P.SupportMessage.View, () => import('./support/pages/support-contact/support-contact').then((m) => m.SupportContact)),
   child('bookings/new', P.Booking.Create, () => import('./bookings/pages/booking-new/booking-new').then((m) => m.BookingNew)),
   child('bookings/:id', P.Booking.View, bookingDetails),
-  // The same page, reached from the refunds: the sidebar and the way back stay there.
-  from('card-refunds', child('card-refunds/:id', P.Booking.View, bookingDetails)),
-  from('reviews', child('reviews/customers/:id', P.Customer.View, customerDetails)),
-  from('reviews', child('reviews/:id', P.Booking.View, bookingDetails)),
   child('customers/:id', P.Customer.View, customerDetails),
   from('customers', child('customers/:customerId/bookings/:id', P.Booking.View, bookingDetails)),
-  from('reviews', child('reviews/customers/:customerId/bookings/:id', P.Booking.View, bookingDetails)),
   child('barbers/attendance', P.Barber.View, () => import('./barbers/pages/barbers-attendance/barbers-attendance').then((m) => m.BarbersAttendance)),
   child('roles/:id', P.Role.View, () => import('./roles/pages/role-details/role-details').then((m) => m.RoleDetails)),
-  child('coupons/new', P.Coupon.Create, couponForm),
-  child('coupons/:id', P.Coupon.View, () => import('./coupons/pages/coupon-details/coupon-details').then((m) => m.CouponDetails)),
-  child('coupons/:id/edit', P.Coupon.Edit, couponForm),
   child('services/new', P.Service.Create, serviceForm),
   child('services/:id/edit', P.Service.Edit, serviceForm),
   child('branches/new', P.Branch.Create, branchForm),

@@ -54,7 +54,7 @@ describe('layout', () => {
   });
 
   async function sidebar(permissions = ['Booking.View']) {
-    const data = { todayBookingsCount: 12, cardRefundIssuesCount: 2, lowRatingsCount: 3 };
+    const data = { todayBookingsCount: 12 };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -75,7 +75,7 @@ describe('layout', () => {
     screen(1600);
     const { element } = await sidebar();
     const links = [...element.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/bookings', '/card-refunds']);
+    expect(links).toEqual(['/bookings']);
   });
 
   it('badges a folded section with the sum of its pages', async () => {
@@ -88,7 +88,7 @@ describe('layout', () => {
     await fixture.whenStable();
     // Folded pages stay rendered for the animation, but cannot be reached.
     expect(element.querySelector('.nav__fold.is-closed')?.hasAttribute('inert')).toBe(true);
-    expect(element.querySelector('.nav__total')?.textContent).toBe('14');
+    expect(element.querySelector('.nav__total')?.textContent).toBe('12');
   });
 
   it('lets several sections stay open and remembers them', async () => {
@@ -107,7 +107,7 @@ describe('layout', () => {
     const { fixture, element } = await sidebar();
     element.querySelector<HTMLButtonElement>('.rail__item')!.click();
     await fixture.whenStable();
-    expect(element.querySelectorAll('.flyout a').length).toBe(2);
+    expect(element.querySelectorAll('.flyout a').length).toBe(1);
   });
 
   it('takes a closed drawer out of the tab order', async () => {

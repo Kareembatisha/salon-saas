@@ -45,20 +45,11 @@ describe('BookingMockRepository', () => {
     expect(data!.cancellation).toMatchObject({ note: 'الحلاق اعتذر', reason: null });
   });
 
-  it('keeps the fee out of a missed booking refund', async () => {
-    db.bookings = [booking(1, minutes(-30))];
-    await firstValueFrom(repository.noShow(1));
-    const { data } = await firstValueFrom(repository.byId(1));
-    const total = data!.payment.totalPrice;
-    expect(data!.refund).toMatchObject({ amount: total * 0.75, feeAmount: total * 0.25 });
-  });
-
   it('splits the tabs into coming and gone, and counts today whatever the tab', async () => {
     db.bookings = [
       booking(1, minutes(60 * 48)),
       booking(2, minutes(-60 * 48)),
       booking(3, minutes(60 * 72), { status: BookingStatus.Cancelled }),
-      booking(4, minutes(1), { status: BookingStatus.AwaitingPayment }),
     ];
     const ids = async (tab: BookingTab) => (await firstValueFrom(repository.list({ pageNumber: 1, pageSize: 10, tab }))).data!.map((row) => row.id);
     expect(await ids(BookingTab.Upcoming)).toEqual([1]);

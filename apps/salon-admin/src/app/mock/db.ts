@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BranchDetails, WorkingHour } from '../modules/branches/model/branch.model';
 import { ServicePricing } from '../modules/services/model/service.model';
-import { CouponListItem } from '../modules/coupons/model/coupon.model';
 import { ALL_PERMISSIONS } from '../shared/auth/permissions';
 import { BarberTimeOff, BarberWorkingDay } from '../modules/barbers/model/barber.model';
 import { BookingSource, BookingStatus, PaymentMethod } from '../modules/bookings/model/booking.model';
@@ -92,20 +91,6 @@ const OFFERS: MockOffer[] = [
   offer(3, 'عرض الصيف', 'Summer offer', 260, '2026-06-01', '2026-08-31', null, 64),
 ];
 
-export type MockCoupon = Omit<CouponListItem, 'status'> & { branchIds: number[] };
-
-const coupon = (id: number, code: string, nameAr: string, nameEn: string, discountType: number, discountValue: number, startDate: string, endDate: string | null, usageLimit: number | null, usedCount: number): MockCoupon => ({
-  id, code, nameAr, nameEn, discountType, discountValue, startDate, endDate, usageLimit, usedCount,
-  maxDiscountAmount: null, minOrderAmount: null, perCustomerLimit: 1, firstBookingOnly: false, allBranches: true, branchIds: [], stoppedAt: null,
-});
-
-const COUPONS: MockCoupon[] = [
-  coupon(1, 'WELCOME', 'ترحيب', 'Welcome', 0, 10, '2026-12-01', null, null, 34),
-  coupon(2, 'EID25', 'العيد', 'Eid', 1, 25, '2026-12-20', '2027-01-05', 100, 12),
-  coupon(3, 'GOLD50', 'المميزين', 'Gold', 1, 50, '2027-01-01', '2027-01-31', 20, 0),
-  coupon(4, 'SUMMER', 'الصيف', 'Summer', 0, 15, '2026-06-01', '2026-08-31', 80, 80),
-];
-
 export interface MockRole {
   id: number;
   name: string;
@@ -172,7 +157,6 @@ export interface MockBooking {
   status: BookingStatus;
   isInProgress: boolean;
   method: PaymentMethod;
-  couponId?: number;
   /** What the salon wrote when it cancelled. */
   cancelNote?: string;
   /** Left out means it came from the app. */
@@ -242,11 +226,11 @@ const BOOKINGS: MockBooking[] = [
   { ...booking(45, 2, 2, fromNow(-10), BookingStatus.Confirmed, PaymentMethod.Wallet, [1]) },
   { ...booking(44, 3, 5, fromNow(-70), BookingStatus.Confirmed, PaymentMethod.Card, [3]), isInProgress: true },
   { ...booking(43, 1, 1, fromNow(-8), BookingStatus.Confirmed, PaymentMethod.Card), isInProgress: true },
-  { ...booking(42, 1, 1, at(0, 16), BookingStatus.Confirmed, PaymentMethod.Card), couponId: 1 },
-  booking(41, 2, 2, at(0, 17), BookingStatus.AwaitingPayment, PaymentMethod.Wallet),
-  booking(40, 3, 5, at(1, 18), BookingStatus.Confirmed, PaymentMethod.Points),
+  { ...booking(42, 1, 1, at(0, 16), BookingStatus.Confirmed, PaymentMethod.Card) },
+  booking(41, 2, 2, at(0, 17), BookingStatus.Confirmed, PaymentMethod.Salon),
+  booking(40, 3, 5, at(1, 18), BookingStatus.Confirmed, PaymentMethod.Salon),
   booking(39, 4, 1, at(-3, 14), BookingStatus.Cancelled, PaymentMethod.Card),
-  { ...booking(38, 1, 2, at(-7, 15), BookingStatus.Completed, PaymentMethod.Card, [1]), couponId: 1 },
+  { ...booking(38, 1, 2, at(-7, 15), BookingStatus.Completed, PaymentMethod.Card, [1]) },
   booking(37, 3, 1, at(-12, 13), BookingStatus.NoShow, PaymentMethod.Wallet, [4]),
   // Made from the dashboard: one waiting, one finished and unpaid, one paid.
   fromDashboard(58, BookingSource.Phone, { fullName: 'سامح فؤاد', phoneNumber: '+201012345678' }, 2, fromNow(90), BookingStatus.Confirmed),
@@ -273,27 +257,6 @@ const BOOKINGS: MockBooking[] = [
   },
 ];
 
-const REFUNDS = [
-  { paymentId: 1, bookingId: 39, bookingNumber: '1039', branchId: 1, canOpenBooking: true, customer: { fullName: 'مصطفى عادل', phoneNumber: '+201000000004' }, manualRefundOnly: false, paymentMethod: 0, cardBrand: 'Visa', cardLast4: '4242', reference: 'OD-001039', paidAt: at(-3, 10), amount: 150, failureMessage: 'Gateway timeout', failedAt: at(-2, 10) },
-  { paymentId: 2, bookingId: 37, bookingNumber: '1037', branchId: 1, canOpenBooking: true, customer: { fullName: 'كريم حسن', phoneNumber: '+201000000003' }, manualRefundOnly: true, paymentMethod: 1, cardBrand: 'Vodafone', cardLast4: '0003', reference: 'OD-001037', paidAt: at(-5, 10), amount: 200, failureMessage: 'Card expired', failedAt: at(-4, 10) },
-  // Paid after the time to pay ran out, so there is no booking to open.
-  { paymentId: 3, bookingId: 45, bookingNumber: '1045', branchId: 1, canOpenBooking: false, customer: { fullName: 'هاني سمير', phoneNumber: '+201000000007' }, manualRefundOnly: false, paymentMethod: 0, cardBrand: 'Visa', cardLast4: '1881', reference: 'OD-001045', paidAt: at(-6, 10), amount: 200, failureMessage: 'Gateway timeout', failedAt: at(-5, 10) },
-];
-
-const review = (id: number, bookingId: number, customerId: number, customerName: string, barberName: string, barberRating: number, branchRating: number, serviceIds: number[], comment: string | null, openReportsCount = 0) => ({
-  id, bookingId, bookingNumber: String(1000 + bookingId), customerId, customerName, barberName, barberRating, branchRating, serviceIds, comment, openReportsCount,
-  branchId: 1, isHidden: false, hiddenAt: null as string | null, hiddenByName: null as string | null, hideNote: null as string | null, createdAt: at(-id, 12),
-});
-
-const REVIEWS = [
-  review(1, 38, 1, 'أحمد سامي', 'محمود', 5, 5, [1], 'شغل محترم ومواعيد مظبوطة.'),
-  review(2, 57, 2, 'محمد علي', 'كريم', 2, 4, [1, 2], 'استنيت ربع ساعة.', 1),
-  review(3, 55, 3, 'كريم حسن', 'محمود', 4, 5, [1], null),
-  // A long one, to see what the card does with more than fits.
-  review(4, 49, 7, 'عبد الرحمن محمود السيد', 'محمود', 2, 3, [1, 2, 3, 4], 'الحلاق اتأخر عليا ربع ساعة كاملة رغم إني كنت حاجز من قبلها بيومين، وأول ما قعدت كان مستعجل جدًا عشان اللي بعدي. القصة نفسها طلعت كويسة بس تهذيب الدقن مش متساوي من الناحيتين. المكان نضيف والاستقبال محترم، بس لو المواعيد هتفضل كده مش هحجز تاني.', 3),
-  { ...review(5, 56, 4, 'مصطفى عادل', 'كريم', 1, 2, [2], 'كلام مش لائق.'), isHidden: true, hiddenAt: at(-1, 9), hiddenByName: 'أحمد سامي', hideNote: 'ألفاظ غير مقبولة.' },
-];
-
 /** The mock repositories' shared memory: a change in one screen shows in the others until a reload. */
 @Injectable({ providedIn: 'root' })
 export class MockDb {
@@ -302,17 +265,12 @@ export class MockDb {
   services: MockService[] = structuredClone(SERVICES);
   packages: MockPackage[] = structuredClone(PACKAGES);
   offers: MockOffer[] = structuredClone(OFFERS);
-  coupons: MockCoupon[] = structuredClone(COUPONS);
   roles: MockRole[] = structuredClone(ROLES);
   users: MockUser[] = structuredClone(USERS);
   barbers: MockBarber[] = structuredClone(BARBERS);
   timeOff: (BarberTimeOff & { barberId: number })[] = [];
   customers: MockCustomer[] = structuredClone(CUSTOMERS);
   bookings: MockBooking[] = structuredClone(BOOKINGS);
-  /** As in the settings mock. */
-  readonly noShowFeePercent = 25;
-  refunds = structuredClone(REFUNDS);
-  reviews = structuredClone(REVIEWS);
   chairs: Chair[] = [
     ['R1', 1], ['R2', 1], ['R4', 1], ['V2', 1], ['A1', 2], ['A2', 2], ['R3', 2], ['Z1', 3], ['Z2', 3],
   ].map(([name, branchId], index) => ({
